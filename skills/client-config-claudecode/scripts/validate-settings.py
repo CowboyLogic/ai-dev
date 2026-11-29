@@ -75,7 +75,8 @@ NO_MATCHER_EVENTS = {
 }
 # onFailure: "block" has no effect on these events (exit 2 there re-engages Claude instead)
 ONFAILURE_NO_EFFECT_EVENTS = {"Stop", "SubagentStop", "TaskCompleted", "TeammateIdle"}
-TOOL_EVENTS = {"PreToolUse", "PostToolUse", "PostToolUseFailure", "PermissionRequest", "PermissionDenied"}
+TOOL_EVENTS = {"PreToolUse", "PostToolUse", "PostToolUseFailure", "PermissionRequest", "PermissionDenied",
+               "PreSkillShellCommand"}
 
 # ---------------------------------------------------------------------------
 # Keys by scope (Scope field of each settings-reference entry)
@@ -88,7 +89,7 @@ ANY_FILE_KEYS = {
     "awsCredentialExport", "axScreenReader", "bashOutputMaxChars", "claudeMdExcludes",
     "cleanupPeriodDays", "companyAnnouncements", "crossSessionInbound", "defaultShell",
     "deniedMcpServers", "disableAgentView", "disableAllHooks", "disableAutoMode",
-    "disableBundledSkills", "disableClaudeAiConnectors", "disableDeepLinkRegistration", "disableDirectMcpSkills",
+    "disableBundledSkills", "disableClaudeAiConnectors", "disableDeepLinkRegistration",
     "disableRemoteControl", "disableSkillShellExecution", "disableWorkflows",
     "disabledMcpjsonServers", "editorMode", "effortLevel", "emojiCompletionEnabled",
     "enableAllProjectMcpServers", "enableArtifact", "enableWorkflows", "enabledMcpjsonServers",
@@ -126,7 +127,7 @@ MANAGED_ONLY_KEYS = {
     "allowAllClaudeAiMcps", "allowClaudeInChromeWithManagedMcp", "allowManagedHooksOnly",
     "allowManagedMcpServersOnly", "allowManagedPermissionRulesOnly", "allowedChannelPlugins",
     "allowedProviders", "availableModelsMatch", "blockedMarketplaces", "browserExternalPageTools",
-    "channelsEnabled", "claudeMd", "deniedModels", "disableBrowserExternalNavigation",
+    "channelsEnabled", "claudeMd", "deniedModels", "disableBrowserExternalNavigation", "disableDirectMcpSkills",
     "disableCommandPluginSources", "disableDesktopLocalSessions", "disableMobileSimulatorTools",
     "disableSideloadFlags", "forceRemoteSettingsRefresh", "gatewayInternalNetworks",
     "managedMcpServers", "managedSourcesBehavior", "modelPricing", "parentSettingsBehavior",
