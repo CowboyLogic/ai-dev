@@ -78,6 +78,7 @@ Settings merge; non-conflicting keys are preserved. Exceptions to "closest wins"
 | `default_agent` | string | Must exist, be visible, and be primary-capable; else falls back to `build`, then first visible primary agent | [agents.md](agents.md) |
 | `update` | `"disable"` \| `"notify"` \| `"auto"` | Default `"notify"`. Global config only. `auto` does not restart a running server | — |
 | `share` | `"manual"` \| `"auto"` \| `"disabled"` | Accepted by the schema, but the session-sharing backend and `/share` command were removed in 2.0.30 and the 2.2.5 docs drop the field | — |
+| `automations` | boolean | Default `true` since 2.4.0; `false` turns automations off. Automations run a prompt, a Code Mode script, or a fixed shell command (a shell action asks for approval once, when created) once, on an interval, on a cron schedule, or when a connected MCP server pushes an event; manage them with `/automation` or the `automation` tools. A failed run no longer pauses an automation (2.4.2). Release notes and schema only; the docs pages do not cover it | — |
 | `timezone` | string | IANA time zone for automations and schedules (for example `America/Los_Angeles`); defaults to the server's zone. In the 2.2.5 config schema, not in the docs pages | — |
 | `username` | string | Accepted but not displayed in conversations | — |
 | `permissions` | array of `{action, resource, effect}` | Ordered, last match wins | [permissions.md](permissions.md) |
@@ -92,7 +93,7 @@ Settings merge; non-conflicting keys are preserved. Exceptions to "closest wins"
 | `formatter` | boolean or object | Disabled unless set | [Formatters](#formatters) |
 | `media` | object | `media.image` resize limits | [Media](#media-image-limits) |
 | `tool_output` | object | `max_lines`, `max_bytes` retained from a tool result (docs example: `2000`, `51200`) | — |
-| `websearch` | object or `false` | `{ "provider": "exa" \| "firecrawl" \| "parallel" \| "tavily" \| "tinyfish" \| "random" }` | [Web search](#web-search) |
+| `websearch` | object or `false` | `{ "provider": "exa" \| "firecrawl" \| "parallel" \| "tavily" \| "tinyfish" \| "claude-agent" \| "random" }` | [Web search](#web-search) |
 | `compaction` | object | `auto`, `keep.tokens`, `buffer` (token count or percentage) | [Compaction](#compaction) |
 | `warming` | boolean or object | Disabled by default | [Warming](#warming) |
 | `references` | object | Named local dirs or Git repos | [References](#references) |
@@ -300,9 +301,13 @@ the model); 20 MiB per item.
 ## Web search
 
 ```jsonc
-{ "websearch": { "provider": "tavily" } }   // "exa" | "firecrawl" | "parallel" | "tavily" | "tinyfish" | "random"
+{ "websearch": { "provider": "tavily" } }   // "exa" | "firecrawl" | "parallel" | "tavily" | "tinyfish" | "claude-agent" | "random"
 { "websearch": false }                      // remove the tool
 ```
+
+`claude-agent` (2.4.0 docs) runs Claude Code's WebSearch through a connected Claude Agent provider, so searches count toward the Claude
+plan and need no search API key; every model can use it. It is never picked automatically, a Claude model (Haiku) runs each
+search, and it uses the Claude Agent provider's connection settings and the account your chats used last.
 
 Credentials: `/connect` or `EXA_API_KEY`, `FIRECRAWL_API_KEY`, `PARALLEL_API_KEY`, `TAVILY_API_KEY`, and
 `TINYFISH_API_KEY` (optional for TinyFish).
@@ -472,40 +477,48 @@ V2 docs showed only `{env:}`; `{file:}` was verified working on the 2.0.27 binar
 
 ## Experimental
 
-All keys live under `experimental` and may change or disappear in any release. Verified against the 2.3.2 config
-schema (`packages/schema/src/config/experimental.ts` and `flag.ts`) and release notes. In 2.3.2 eight keys (`todo`,
-`media_blob`, `automations`, `artifacts`, `video_generate`, `console_watches`, `mcp_events`, `full_codemode`) come from
-one feature-flag registry (`flag.ts`): each is on in local and dev builds and off in releases, except `full_codemode`,
-which is opt-in only and off in every build. `schedules` is a deprecated alias for `automations`, still read from
-`experimental.schedules` and `OPENCODE_FLAGS` when the new key is unset. The resolver (`packages/core/src/flag.ts`)
-checks, in order, `OPENCODE_FLAGS` (`key`, `-key`, then `all`), then `experimental.<key>` (or its old alias), then
-`experimental.all_flags: true`, then the build default. `all` and `all_flags` skip opt-in-only flags, so name
-`full_codemode` explicitly. An explicit `experimental.<key>` setting beats `experimental.all_flags`, but
-`OPENCODE_FLAGS=all` beats config: to opt one flag out of an environment-wide `all`, use `OPENCODE_FLAGS=all,-media_blob`.
-`all_flags: false` falls through and is not a kill switch. `part_rows` is a separate `experimental.ts` field, not a
-registry flag, so `all_flags` and `OPENCODE_FLAGS=all` do not enable it. `codemode_vm` and `portable_shell_scanner` are
-deprecated and ignored (Code Mode always runs on the VM; the shell permission scanner is always on). Read from the
-schema and core source and release notes; the flag behavior was not run. `shell_timeout_background` (2.3.0 release
-notes: moves a foreground shell command to the background when its timeout expires) is absent from the 2.3.2 schema,
-registry, and code, although the 2.3.2 `CHANGELOG.md` still lists it under 2.3.0; treat it as removed or unverified.
+All keys live under `experimental` and may change or disappear in any release. Verified against the 2.4.2 config
+schema (`packages/schema/src/config/experimental.ts` and `flag.ts`) and release notes. In 2.4.2 fourteen keys (`todo`,
+`media_blob`, `artifacts`, `console_watches`, `recommended_api`, `model_speeds`, `full_codemode`, `machines`,
+`home_memory`, `project_overlay`, `opencode_api`, `mcp_skills`, `compaction_jobs`, `sqlite_fts`)
+come from one feature-flag registry (`flag.ts`): each is on in local and dev builds and off in releases, with two
+exceptions. `todo` and `opencode_api` are opt-in only: `all` and `all_flags` skip them and they are off in every build
+until named. `opencode_api` is also local-only, so it stays off outside local and dev builds whatever the environment or
+config say. Between 2.3.2 and 2.4.2 `automations` (now the top-level `automations` setting, default on), `mcp_events`
+(shipped), and `video_generate` (now an object setting below) left the registry, `schedules` stopped being an alias, and
+`full_codemode` stopped being opt-in only. The resolver (`packages/core/src/flag/resolve.ts`) checks, in order,
+`OPENCODE_FLAGS` (`key`, `-key`, then `all`), then `experimental.<key>`, then `experimental.all_flags: true`, then the
+build default. An explicit `experimental.<key>` setting beats `experimental.all_flags`, but `OPENCODE_FLAGS=all` beats
+config: to opt one flag out of an environment-wide `all`, use `OPENCODE_FLAGS=all,-media_blob`. `all_flags: false` falls
+through and is not a kill switch. `part_rows` is a separate `experimental.ts` field, not a registry flag. `codemode_vm`
+and `portable_shell_scanner` are deprecated and ignored. Read from the schema, core source, and release notes; the flag
+behavior was not run. `shell_timeout_background` (2.3.0 release notes) is absent from the 2.3.2 and 2.4.2 schema,
+registry, and code, and the 2.4.2 automations schema says a shell command past its timeout "never moves to the
+background"; treat the flag as removed.
 
 | Key | Type / default | Effect |
 |-----|----------------|--------|
-| `todo` | boolean, `false` | Gives agents the `todowrite` tool (2.1.0; todos are off by default in V2) |
+| `todo` | boolean, `false` | Gives agents the `todowrite` tool (2.1.0; todos are off by default in V2). Opt-in only since 2.4.2 |
 | `subagent_depth` | integer, `1` | How deeply subagents can start their own subagents |
-| `codemode_vm` | boolean | Deprecated and ignored since 2.3.0; Code Mode always runs on the VM (in 2.2.6 it switched Code Mode to the experimental bytecode VM) |
-| `part_rows` | boolean, `false` | Writes each assistant part as its own `session_part` row instead of rewriting the whole message on every event (2.2.6, schema description only) |
-| `mcp_events` | boolean, `false` | Experimental support for MCP Events, a draft MCP extension: declares support to MCP servers and reads the events of servers that offer them (2.3.0, schema and release notes only) |
-| `console_watches` | boolean, `false` | Watches Slack threads, GitHub pull requests, issues, commits and Actions runs, and the workspace's MCP servers' events through OpenCode Console, and wakes sessions when they change (2.3.0, schema description only) |
+| `codemode_vm` | boolean | Deprecated and ignored since 2.3.0; Code Mode always runs on the VM |
+| `part_rows` | boolean, `true` | Writes each assistant part as its own `session_part` row instead of rewriting the whole message on every event. On by default since 2.4.0; `false` restores whole-message writes |
+| `console_watches` | boolean, `false` | Watches Slack threads, GitHub pull requests, issues, commits and Actions runs, and the workspace's MCP servers' events through OpenCode Console, and wakes sessions when they change (schema description only) |
 | `all_flags` | boolean | Turns the registry flags on regardless of build channel, except opt-in-only flags, like `OPENCODE_FLAGS=all` but below explicit `experimental.<key>` settings (2.2.6) |
-| `image_generate` | boolean or `{ model }` | Default model for `experimental_image_generate` as `providerID/modelID[#variant]`; the tool appears while a connected provider has an image model, and since 2.2.2 needs no other setup |
+| `image_generate` | boolean or `{ model }` | Default model for `generate_image` (called `experimental_image_generate` through 2.3.2) as `providerID/modelID[#variant]`; the tool appears while a connected provider has an image model |
+| `video_generate` | boolean or `{ model }` | Default model for `generate_video` as `providerID/modelID`; the tool appears while a connected provider has a video model, runs in the background, survives a restart, and saves the files into the workspace (2.4.0 release notes and schema; the docs do not cover it) |
 | `location_idle_timeout` | duration string or `false`, `"60 minutes"` | How long a project location can be idle before its services unload; running sessions and background jobs keep it loaded; project config can override global |
-| `automations` | boolean, `false` | Runs a prompt or Code Mode action on a timer, or on a connected MCP server's push event when `mcp_events` is on; `timezone` sets the schedule zone. Renamed from `schedules` in 2.3.2 (release notes and schema description only) |
-| `schedules` | boolean | Deprecated alias for `automations` (2.3.2) |
 | `artifacts` | boolean, `false` | Opt-in `artifact_create`/`artifact_read`/`artifact_update`/`artifact_delete` with a local static-file provider (2.2.4). Release-notes and schema only |
-| `video_generate` | boolean, `false` | Enables the experimental video generation API (2.3.2, schema description only) |
-| `full_codemode` | boolean, off in every build | Enables the full Code Mode work in progress; opt-in only, skipped by `all` and `all_flags` (2.3.2, schema description only) |
-| `media_blob` | boolean, `false` | Stores new session media once in a deduplicated blob table (2.2.0). Schema and release notes only |
+| `media_blob` | boolean, `false` | Stores new session media once in a deduplicated blob table (2.2.0); stored blobs such as generated videos are deleted a week after they were written (2.4.0). Schema and release notes only |
+| `recommended_api` | boolean, `false` | Uses each model's recommended API from models.dev instead of the first API it lists (2.4.0 schema only) |
+| `model_speeds` | boolean, `false` | Offers a model's service tiers (`fast`, `flex`, …) as remembered speeds of one model, with a speed selector and `/speed` and `/fast` commands, instead of one picker entry per tier such as `gpt-5.5-fast` (2.4.1 release notes and schema; the TUI keybinds `speed.list` and `speed.cycle` are in the 2.4.2 docs) |
+| `full_codemode` | boolean, `false` | Enables the full Code Mode work in progress, including `tools.opencode.session.interrupt` (2.4.0 release notes). No longer opt-in only |
+| `machines` | boolean, `false` | Lets a tool path name a machine, as in `gpu:/work/train.py` (2.4.2 schema description only) |
+| `home_memory` | boolean, `false` | Gives sessions in the home folder a persistent `memory/`, `docs/`, and `scripts/` workspace, tidied by a daily maintenance session (2.4.2 schema description only) |
+| `project_overlay` | boolean, `false` | Loads a personal config directory per project from `~/.config/opencode/project/<project-id>/`, read like an extra `.opencode` directory that ranks above the repository's own (2.4.2 schema description only) |
+| `opencode_api` | boolean | Lets Code Mode scripts call the OpenCode HTTP API in-process with no permission checks; opt-in only and local/dev builds only (2.4.2 schema description only) |
+| `mcp_skills` | boolean, `false` | Loads skills offered by MCP servers (the `io.modelcontextprotocol/skills` extension), named `<server>:<skill>`; a server that offers skills no longer has its instructions included (2.4.2 schema description only) |
+| `compaction_jobs` | boolean, `false` | Lists a session's subagents and running background jobs in its compaction checkpoints (2.4.2 schema description only) |
+| `sqlite_fts` | boolean, `false` | Builds an SQLite full-text index of session titles and messages and enables the `opencode.session.search` and `opencode.session.read` tools (2.4.2 schema description only) |
 | `policies` | array | Deprecated; use top-level `policies` |
 | `portable_shell_scanner` | boolean | Deprecated; the scanner is always on |
 

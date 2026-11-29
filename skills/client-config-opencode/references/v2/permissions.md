@@ -61,7 +61,7 @@ All three fields are required strings.
 | `execute` | `*` — a `deny` removes Code Mode; since 2.3.0 the tools it would reach, including MCP tools from servers that do not set `codemode: false`, are listed as direct tools (each with its full definition in every request), so deny those tools too if the agent should not have them; nested tools still enforce their own rules (2.3.0 docs; through 2.2.6 the docs said the tools were removed with Code Mode) |
 | `opencode_list_mcp_resources` | MCP server name |
 | `opencode_read_mcp_resource` | `<server>:<uri>` |
-| `experimental_image_generate` | Selected image model as `providerID/modelID`, plus `#variant` when set |
+| `generate_image` | Selected image model as `providerID/modelID`, plus `#variant` when set; renamed from `experimental_image_generate` in 2.4.0 (old rules are mapped, saved "always allow" approvals are not) |
 | `browser` | `*` — a `deny` removes the desktop browser Code Mode namespace |
 
 Plugins may define more actions (actions are free-form strings).
@@ -180,7 +180,7 @@ Narrower rules after it can allow or deny specific directories:
 | Choice | Reply | Result |
 |--------|-------|--------|
 | Allow once | `once` | Approve only this request |
-| Allow always | `always` | Save the tool's proposed pattern as a durable, **project-scoped** `allow` rule |
+| Allow always | `always` | Save the tool's proposed pattern as a durable, **project-scoped** `allow` rule. A `webfetch` approval proposes the URL's site (such as `https://opencode.ai/*`) since 2.4.2; it used to allow every URL, and approvals saved earlier stay as they were |
 | Reject | `reject` | Reject this and every other pending request in the session |
 
 Saved approvals never override a configured `deny`. The CLI setting `session.permissions: "autoaccept"` in
@@ -190,8 +190,10 @@ Saved approvals never override a configured `deny`. The CLI setting `session.per
 
 Shell permission checks use OpenCode's built-in scanner across Bash, Zsh, POSIX `sh`, and PowerShell. The scanner is
 always enabled; `experimental.portable_shell_scanner` is deprecated in the 2.2.5 config schema and the 2.2.5 docs no
-longer mention it (the 2.0.29 docs described it as an opt-in experiment). A command with malformed syntax or dynamic evaluation that cannot be analyzed returns a
-scanner error rather than executing unverified subcommands; it is not a permission denial. Permission rules, saved
+longer mention it (the 2.0.29 docs described it as an opt-in experiment). A command with malformed syntax or dynamic evaluation (such as `eval`) that cannot be analyzed fails with a
+scanner error when any `shell` deny rule applies, because its subcommands cannot be checked against the rule (2.4.2 docs;
+the 2.3.2 docs said it always returned a scanner error). Otherwise it needs approval for the whole command as one `shell`
+resource. It is not a permission denial. Permission rules, saved
 approval patterns, and best-effort directory inference apply to every extracted subcommand and `cd` target.
 
 ---

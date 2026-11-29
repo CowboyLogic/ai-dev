@@ -2,6 +2,35 @@
 
 Changes to the `client-config-opencode` skill, newest first.
 
+## 2026-11-29 — v2.8 (verified against V2 2.4.2 and V1 1.19.6)
+
+Baselines: V2 2.3.2 → 2.4.2 (tags `v2.4.0` and `v2.4.1`, 2026-11-23, and `v2.4.2`, 2026-11-25); V1 1.19.6 is the newest V1
+tag and is unchanged. Sources are the tag diff `v2.3.2...v2.4.2` of the V2 docs source (`services/site/src/docs/content`,
+about 10 pages bear on these skills), the V2 config schema and flag source at `v2.4.2`
+(`packages/schema/src/config/{experimental,flag}.ts`, `packages/core/src/flag/resolve.ts`, `config.ts`, `mcp.ts`,
+`automation.ts`), and the V2 `CHANGELOG.md` sections for 2.4.0 to 2.4.2. The binaries were **not** run.
+
+- `references/v2/config-schema.md`: top-level `automations` (default on) with the 2.4.0 automation behavior (release notes
+  and schema only); the experimental registry is rebuilt (`recommended_api`, `model_speeds`, `machines`, `home_memory`,
+  `project_overlay`, `opencode_api`, `mcp_skills`, `compaction_jobs`, `sqlite_fts` added; `automations`, `mcp_events`, and
+  `video_generate` left the registry; `schedules` is no longer an alias; `todo` and `opencode_api` are opt-in only,
+  `opencode_api` is local-only, `full_codemode` is no longer opt-in only), `part_rows` defaults to `true`,
+  `video_generate` and `image_generate` are `{ model }` settings (`generate_video`, `generate_image`), and the `claude-agent`
+  web search provider. `shell_timeout_background` stays recorded as removed.
+- `references/v2/mcp.md`: `protocol` now defaults to `auto` (it was `legacy`).
+- `references/v2/providers.md`: Claude Agent `settings.configDir` (account switching and rotation), a provider `timeout`
+  now covers every request type, and GitHub Copilot no longer reads `GITHUB_TOKEN` (use `COPILOT_GITHUB_TOKEN`).
+- `references/v2/plugins.md`: version-following plugins (`@latest`, ranges, Git branches, `semver:`) update themselves.
+- `references/v2/cli.md`: the `opencode` theme is now the new theme, `opencode-classic` is the previous one, and the
+  `speed.list` and `speed.cycle` keybinds.
+- `references/v2/permissions.md`: `generate_image` replaces `experimental_image_generate`, a `webfetch` "always allow"
+  covers one site, and the shell-scanner wording (a scanner error only when a `shell` deny rule applies).
+- `sources.json`: schema and flag source pins moved to `v2.4.2` (the resolver is now `flag/resolve.ts`).
+- Not changed: the runtime `Agent.Info` `instructions` field (in the core schema, not in the agent config schema or docs,
+  so it is not an authoring field here), the Code Mode session tool path rename (`tools.opencode.session.rename`), Effect
+  plugin automation APIs, enterprise policy examples, MCP Events details, plugin GUI docs, Desktop, TUI, SDK, and
+  Console changes, and the GPT-6.2 system prompt (no configuration surface).
+
 ## 2026-11-22 — v2.7 (verified against V2 2.3.2 and V1 1.19.6)
 
 Baselines: V2 2.3.0 → 2.3.2 (tags `v2.3.1`/`v2.3.2`, the latter 2026-11-18; `CHANGELOG.md` has a 2.3.2 section only); V1
