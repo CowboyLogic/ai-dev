@@ -14,7 +14,7 @@ on V1 or their existing files are V1-shaped.
 > image history handling only. The Copilot model table in `references/models.md` was re-checked against GitHub's
 > supported-models, comparison, and retirement pages and the models.dev `github-copilot` catalog on 2026-11-22: GPT-6.2
 > Sol, Gemini 4 Neon, MAI Code 2, and MAI Code 2 Flash were added, GPT-6.2 Astra joined the gated extreme-cost list, and
-> Claude Opus 4.8, Claude Opus 5, and GPT-5.6 Terra were retired on 2026-11-16. Neither binary was
+> Claude Opus 5 and GPT-5.6 Terra were retired on 2026-11-16, and Claude Opus 4.8 was too except for annual Pro/Pro+ subscribers. Neither binary was
 > run for this check, so V2 notes that were verified on the 2.0.27 binary keep that basis. Re-verify when either
 > line ships a new release.
 
