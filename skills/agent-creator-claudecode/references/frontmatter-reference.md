@@ -3,7 +3,7 @@
 Reference for the YAML frontmatter fields of Claude Code agent files. Load this file when
 writing, reviewing, or debugging agent frontmatter.
 
-**Source (last verified 2026-11-22 against Claude Code 2.1.330; the docs page references
+**Source (last verified 2026-11-29 against Claude Code 2.1.332; the docs page references
 versions up to v2.1.319):**
 <https://code.claude.com/docs/en/sub-agents#supported-frontmatter-fields>
 

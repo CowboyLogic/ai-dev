@@ -2,6 +2,31 @@
 
 Changes to the `client-config-claudecode` skill, newest first.
 
+## 2026-11-29 — v2.9 (verified against Claude Code 2.1.332)
+
+Basis: Claude Code 2.1.332 (published to npm 2026-11-24; `latest` and `next`, `stable` is 2.1.326),
+the 2.1.331–2.1.332 changelog (read from the repository `CHANGELOG.md`), and the
+`code.claude.com/docs` pages fetched 2026-11-29. The Claude Code binary was not run. Claims only
+the changelog supports are labeled "changelog only".
+
+- `references/hooks.md`: adds the `PreSkillShellCommand` hook event (v2.1.332; hooks docs): when it
+  fires, matcher, handler types and failure handling, input fields, block-only decision control, and
+  the auto-mode and settings-file caveats.
+- `references/mcp.md`: adds skills from MCP servers (beta, v2.1.331; mcp and skills docs): naming,
+  approvals, `Skill(mcp__<server>__*)` rules, organization controls, and unsupported setups. Adds the
+  `disableDirectMcpSkills` setting to the MCP settings table.
+- `references/settings-schema.md`: adds `disableDirectMcpSkills`. Changelog only: managed
+  `extraKnownMarketplaces` entries will auto-update by default on or after 2026-11-30.
+- `scripts/validate-settings.py`: recognizes the `PreSkillShellCommand` hook event and the
+  `disableDirectMcpSkills` key.
+- `references/permissions.md`: points the Skill rules at MCP skills. Changelog only: auto mode now
+  starts by default for Sonnet 5 and 5.5 sessions on Bedrock Mantle, Agent Platform and Foundry
+  (v2.1.332), and `/permissions` refuses rules that would be skipped at the next start (v2.1.331).
+- `skills/agent-creator-claudecode`: the sub-agents docs field table is unchanged, so the field list
+  and validator are unchanged; verification banners and dates are refreshed.
+- Not covered: the 2.1.331–2.1.332 changes to model aliases and defaults on cloud providers, Code
+  Mode, mods, plugins, self-hosted runners, the gateway, VS Code and the terminal UI.
+
 ## 2026-11-22 — v2.8 (verified against Claude Code 2.1.330)
 
 Basis: Claude Code 2.1.330 (published to npm 2026-11-20; `latest` and `next`, `stable` is 2.1.323),

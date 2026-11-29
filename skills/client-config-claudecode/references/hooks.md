@@ -55,6 +55,7 @@ A `UserPromptSubmit` hook in a skill's own frontmatter first runs on the prompt 
 | `InstructionsLoaded` | CLAUDE.md/.claude/rules loaded | `session_start`, `nested_traversal`, `path_glob_match`, `include`, `compact` | No |
 | `UserPromptSubmit` | Before Claude processes user input | none | Yes |
 | `UserPromptExpansion` | Before a slash command expands into a prompt | command name | Yes |
+| `PreSkillShellCommand` | Before a skill's injected shell command (`` !`cmd` `` or a ` ```! ` block) runs; `PreToolUse` does not fire for these (v2.1.332+) | tool that runs it: `Bash`, `PowerShell` | Yes (block only) |
 | `MessageDisplay` | While an assistant message streams to screen (display-only, transcript/Claude keep original text) | none | No |
 | `PreToolUse` | Before tool execution | Tool name: `Bash`, `Edit`, `Write`, `Read`, `Glob`, `Grep`, `Agent`, `WebFetch`, `WebSearch`, `AskUserQuestion`, `ExitPlanMode`, MCP tools | Yes |
 | `PermissionRequest` | When a tool call needs a permission decision | Tool name | Yes, via `decision.behavior` only (exit 2 is NOT honored) |
@@ -334,6 +335,10 @@ An **async** hook's JSON response must be alone on stdout or on one line of its 
 ```
 
 `decision.behavior`: `"allow"` | `"deny"`. No prompt reaches the user; runs even for background subagents in headless mode (denies by default if no hook decides). For `allow`, `updatedPermissions` can also add rules or change the session mode. Not run for a sandboxed command's network request. Changelog only (v2.1.300): in Cowork cloud sessions a `setMode` update in a hook's `allow` is ignored; the rest of the approval still applies.
+
+### PreSkillShellCommand (v2.1.332+)
+
+Fires before a skill's injected shell command runs. Add it to a settings file only after upgrading: v2.1.331 and older open a startup dialog (`Unknown hook event "PreSkillShellCommand" was ignored`) and run injected commands without calling it. To block commands, use matcher `Bash|PowerShell` and a non-async `command`, `http` or `mcp_tool` hook with `onFailure: "block"`; a `prompt` or `agent` hook can't run on this event and blocks each command it matches. Define it in a settings file or plugin: a skill's own frontmatter hooks don't apply to its first load in a session, to loads inside a subagent, or to a forked skill's injected commands. Input adds `tool_name`, `tool_input.command`, `tool_use_id`, `command_name`, `command_source` and `invoked_by` (`user`, `claude` or `other`). The hook can only block: exit 2, `permissionDecision: "deny"` or a top-level `decision: "block"` skips that command (Claude reads `[not run: blocked by hook: <reason>]` and the skill still loads); `ask`, `defer` or any `updatedInput` also block; `continue: false` fails the whole skill invocation. It runs after the injected-command permission check, so it sees only commands that passed, and also in `bypassPermissions`. In auto mode a command that would need approval doesn't run at load; Claude can run it afterward as a tool call, which fires `PreToolUse` only, so keep a blocking script on both events. Source: hooks docs.
 
 ### PermissionDenied retry
 
