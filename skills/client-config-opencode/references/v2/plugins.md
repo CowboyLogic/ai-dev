@@ -63,7 +63,12 @@ opencode plugin update [name]
 opencode plugin remove opencode-acme-plugin@1.2.0
 ```
 
-Exact npm versions and full Git commit hashes stay pinned. Config-directory changes reload automatically; unwatched
+A plugin that names what to follow updates itself since 2.4.0: `name@latest`, a version range (`name@^1.2.0`, `~1.2.0`,
+`1.x`, `>=1.2.0 <2`), a Git branch such as `github:acme/plugin#main`, or a Git `semver:` range. OpenCode checks it on
+startup and every 24 hours, installs a newer match, and reloads it; a range never leaves its range, and a version that
+fails to load leaves the previous one running. A bare `name` or repository, other npm tags (`name@next`) and Git tags
+stay put; `plugin check` reports their updates and `plugin update` installs them (2.4.2 docs). Exact npm versions and
+full Git commit hashes stay pinned. Config-directory changes reload automatically; unwatched
 local dependencies may need `opencode service restart`.
 
 CLI-only plugins go in `cli.json` — see [cli.md](cli.md#cli-only-plugins). Since 2.2.3 TUI plugins need

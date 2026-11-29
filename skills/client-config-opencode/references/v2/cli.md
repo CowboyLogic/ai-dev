@@ -78,6 +78,7 @@ Sources: <https://opencode.ai/v2/docs/cli/config/>, <https://opencode.ai/v2/docs
 | `mini.*` | see docs | `thinking`, `tools`, `shell_output`, `turn_summary`, `footer`, `splash` (`show`/`hide`), `work_spinner`, `mono`, `replay`, `replay_limit` (default `200`) |
 | `keybinds` | object | See below |
 | `leader.timeout` | positive integer ms | Wait after the leader key |
+| `keybinds.speed.list`, `keybinds.speed.cycle` | key strings, default `none` | List or cycle model speeds; only with `experimental.model_speeds` on (2.4.1 docs) |
 | `plugins` | array | CLI-only plugins (see below) |
 | `debug.devtools` / `debug.timing` | boolean | Debug bar diagnostics |
 | `debug.turn_tokens` | boolean \| `verbose` | Per-turn token usage |
@@ -176,7 +177,7 @@ For the full list (diff viewer, input editing, composer, dialogs, which-key), se
 
 Built-ins include `aura`, `ayu`, `carbonfox`, `catppuccin`, `catppuccin-frappe`, `catppuccin-macchiato`, `cobalt2`,
 `cursor`, `dracula`, `everforest`, `flexoki`, `github`, `gruvbox`, `kanagawa`, `lucent-orng`, `material`, `matrix`,
-`mercury`, `monokai`, `nightowl`, `nord`, `one-dark`, `opencode` (default), `orng`, `osaka-jade`, `palenight`,
+`mercury`, `monokai`, `nightowl`, `nord`, `one-dark`, `opencode` (default; since 2.4.0 the new theme, with `opencode2` as an alias), `opencode-classic` (the previous default), `orng`, `osaka-jade`, `palenight`,
 `rosepine`, `solarized`, `synthwave84`, `tokyonight`, `vercel`, `vesper`, `zenburn`, and `system` (when the terminal
 palette is readable). `/themes` switches interactively.
 

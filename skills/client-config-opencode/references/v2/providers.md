@@ -138,7 +138,7 @@ AI SDK package, the migration guide shows the `aisdk:` prefix (`"package": "aisd
 | `family` | Grouping |
 | `package` | Per-model runtime override |
 | `settings` / `headers` / `body` | Per-model request options |
-| `type` | What the model produces: `chat` (default), `image`, `video` (added to the 2.3.2 schema; schema only), or `decision`; only chat models are offered for sessions (2.2.0) |
+| `type` | What the model produces: `chat` (default), `image`, `video` (2.3.2 schema; schema only), or `decision`; only chat models are offered for sessions (2.2.0) |
 | `releaseDate` | `YYYY-MM-DD` or `YYYY-MM` |
 | `capabilities` | `tools`, `input`, `output` media types, `freeform` tool-input formats, temperature support, and `reasoning` controls (see below) |
 | `compatibility` | Per-model overrides of the provider's `compatibility` (see [Compatibility](#compatibility)) |
@@ -368,7 +368,11 @@ overrides it (`opencode service set env OPENCODE_CLAUDE_PATH /opt/claude/bin/cla
 Settings on the `claude-agent` provider (or a model) pass to Claude Code and override the same shell variables:
 `settings.baseURL` → `ANTHROPIC_BASE_URL`, `settings.apiKey` → `ANTHROPIC_API_KEY`, `settings.authToken` →
 `ANTHROPIC_AUTH_TOKEN`, `settings.headerTimeout` → `API_TIMEOUT_MS`, `settings.chunkTimeout` →
-`CLAUDE_STREAM_IDLE_TIMEOUT_MS`, `headers` → `ANTHROPIC_CUSTOM_HEADERS`, `body` → `CLAUDE_CODE_EXTRA_BODY`.
+`CLAUDE_STREAM_IDLE_TIMEOUT_MS`, `headers` → `ANTHROPIC_CUSTOM_HEADERS`, `body` → `CLAUDE_CODE_EXTRA_BODY`,
+`settings.configDir` → `CLAUDE_CONFIG_DIR` (2.4.0: a Claude config folder other than the default; on the provider it may be a
+list of folders, and a chat moves to the next account when one hits its usage limit; on a model it selects that account).
+With Claude Agent connected, `websearch.provider: "claude-agent"` runs Claude Code's WebSearch (2.4.0, see
+[config-schema.md](config-schema.md#web-search)).
 
 Limits from the docs: not available in remote workspaces; your Claude Code settings, `CLAUDE.md`, hooks, MCP servers,
 skills, and memory are not loaded; Claude Code's system prompt replaces OpenCode's built-in prompt (custom agent
@@ -376,9 +380,14 @@ prompts still apply); temperature, top-p, top-k, seed, and stop sequences are un
 `http.response` hooks do not run. Cost shown follows the Claude Code login (none for a subscription). This skill did
 not run it.
 
+A `timeout` set on a provider applies to every request since 2.4.0, including image, video, speech, transcription,
+embedding, and compaction requests, which could previously hang on a stalled provider (2.4.0 release notes only).
+
 ### GitHub Copilot
 
 Device OAuth only: `/connect` → GitHub Copilot → GitHub.com or GitHub Enterprise → `/models`. Needs Copilot Chat access.
+Since 2.4.0 OpenCode no longer reads `GITHUB_TOKEN` for Copilot: set `COPILOT_GITHUB_TOKEN` or sign in with OAuth (2.4.0
+release notes only).
 
 ### OpenRouter
 
