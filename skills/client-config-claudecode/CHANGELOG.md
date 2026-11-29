@@ -17,8 +17,8 @@ the changelog supports are labeled "changelog only".
   `disableDirectMcpSkills` setting to the MCP settings table.
 - `references/settings-schema.md`: adds `disableDirectMcpSkills`. Changelog only: managed
   `extraKnownMarketplaces` entries will auto-update by default on or after 2026-11-30.
-- `scripts/validate-settings.py`: recognizes the `PreSkillShellCommand` hook event and the
-  `disableDirectMcpSkills` key.
+- `scripts/validate-settings.py`: recognizes the `PreSkillShellCommand` hook event (including `if`
+  filters on it) and the managed-only `disableDirectMcpSkills` key.
 - `references/permissions.md`: points the Skill rules at MCP skills. Changelog only: auto mode now
   starts by default for Sonnet 5 and 5.5 sessions on Bedrock Mantle, Agent Platform and Foundry
   (v2.1.332), and `/permissions` refuses rules that would be skipped at the next start (v2.1.331).
