@@ -105,7 +105,7 @@ ANY_FILE_KEYS = {
     "showThinkingSummaries", "showTurnDuration", "skillListingBudgetFraction",
     "skillListingMaxDescChars", "skillOverrides", "skipWebFetchPreflight", "spinnerTipsEnabled",
     "spinnerTipsOverride", "spinnerVerbs", "statusLine", "subagentPromptCacheTtl",
-    "subagentStatusLine", "switchModelsOnFlag", "syntaxHighlightingDisabled", "teammateMode",
+    "switchModelsOnFlag", "syntaxHighlightingDisabled", "teammateMode",
     "terminalProgressBarEnabled", "terminalTitleFromRename", "theme", "timeFormat", "timeZone",
     "tui", "ultracode", "verbose", "viewMode", "voice", "wheelScrollAccelerationEnabled",
     "workflowKeywordTriggerEnabled", "workflowSizeGuideline", "worktree",
@@ -153,6 +153,7 @@ DEPRECATED_KEYS = {
 }
 REMOVED_KEYS = {
     "taskOutputMaxChars": "removed in v2.1.277 with the TaskOutput tool; has no effect",
+    "subagentStatusLine": "removed in v2.1.323; subagent rows always use the default look",
 }
 GLOBAL_CONFIG_ONLY_KEYS = {
     "autoConnectIde", "autoInstallIdeExtension", "claudeInChromeDefaultEnabled", "copyFullResponse",
@@ -596,7 +597,7 @@ def validate(data, scope):
             if scope in {"project", "local", "managed"}:
                 warn(f"'worktree.location' is read only from user settings; ignored in {scope} settings")
 
-    for key in ("statusLine", "subagentStatusLine", "fileSuggestion"):
+    for key in ("statusLine", "fileSuggestion"):
         if key in data:
             v = data[key]
             if not isinstance(v, dict) or v.get("type") != "command" or "command" not in v:

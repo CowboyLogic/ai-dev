@@ -496,7 +496,7 @@ Changelog only (v2.1.300): plugin `WorktreeCreate` and `WorktreeRemove` hooks no
 { "disableAllHooks": true }
 ```
 
-Also turns off a custom `statusLine`, `subagentStatusLine`, and `fileSuggestion`. The value after settings precedence applies, so a project `"disableAllHooks": false` overrides a user-level `true` — pass `--settings '{"disableAllHooks": true}'` to force it for one run. Outside managed settings it can't disable managed hooks.
+Also turns off a custom `statusLine` and `fileSuggestion`. The value after settings precedence applies, so a project `"disableAllHooks": false` overrides a user-level `true` — pass `--settings '{"disableAllHooks": true}'` to force it for one run. Outside managed settings it can't disable managed hooks.
 
 ## View configured hooks
 
