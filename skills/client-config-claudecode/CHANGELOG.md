@@ -21,7 +21,12 @@ the changelog supports are labeled "changelog only".
   filters on it) and the managed-only `disableDirectMcpSkills` key.
 - `references/permissions.md`: points the Skill rules at MCP skills. Changelog only: auto mode now
   starts by default for Sonnet 5 and 5.5 sessions on Bedrock Mantle, Agent Platform and Foundry
-  (v2.1.332), and `/permissions` refuses rules that would be skipped at the next start (v2.1.331).
+  (v2.1.332), and `/permissions` refuses rules that would be skipped at the next start (v2.1.332).
+- Removes `subagentStatusLine`, which v2.1.323 removed (changelog; the docs no longer list it):
+  dropped from the `settings-schema.md` display table, the `allowManagedHooksOnly` row and the
+  `disableAllHooks` note in `hooks.md`; `validate-settings.py` now warns that it was removed.
+- MCP skills version: the mcp and settings docs say v2.1.331+, the changelog lists the beta under
+  2.1.332; recorded in `mcp.md`, not resolved.
 - `skills/agent-creator-claudecode`: the sub-agents docs field table is unchanged, so the field list
   and validator are unchanged; verification banners and dates are refreshed.
 - Not covered: the 2.1.331–2.1.332 changes to model aliases and defaults on cloud providers, Code

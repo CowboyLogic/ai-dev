@@ -133,7 +133,6 @@ claude auto-mode critique   # AI review of your custom rules
 | `spinnerTipsOverride` | `{tips, tipsFile, label, excludeDefault}`; objects/`tipsFile`/`label`/`excludeDefault` only honored from user/`--settings`/managed | `{"excludeDefault": true, "tips": ["Use tool X"]}` |
 | `spinnerVerbs` | `{mode: "append"\|"replace", verbs: [...]}` | `{"mode": "append", "verbs": ["Pondering"]}` |
 | `statusLine` | `{type: "command", command, padding?, refreshInterval? (seconds, min 1), hideVimModeIndicator?}` | `{"type": "command", "command": "~/.claude/statusline.sh"}` |
-| `subagentStatusLine` | `{type: "command", command}` — rewrite subagent task rows (JSON on stdin, `{"id","content"}` lines out) | `{"type": "command", "command": "~/.claude/subagent-rows.sh"}` |
 | `showClearContextOnPlanAccept` | Show clear-context option on plan accept (default `false`) | `true` |
 | `showTurnDuration` | Turn duration after responses (default `true`) | `false` |
 | `timeFormat` | `"auto"` (default)\|`"12-hour"`\|`"24-hour"`\|`"24-hour-utc"` or a strftime pattern (v2.1.257+) | `"24-hour"` |
@@ -422,7 +421,7 @@ See `https://code.claude.com/docs/en/sub-agents.md` for the file format.
 | `disableDeepLinkRegistration` | `"disable"` prevents `claude-cli://` handler registration | `"disable"` |
 | `allowedHttpHookUrls` | Allowlist for HTTP hook URLs (merges across files) | `["https://hooks.example.com/*"]` |
 | `httpHookAllowedEnvVars` | Env vars HTTP hooks may interpolate into headers | `["MY_TOKEN"]` |
-| `allowManagedHooksOnly` | *(Managed only)* Only managed + force-enabled plugin hooks run; also narrows `statusLine`/`fileSuggestion`/`subagentStatusLine` | `true` |
+| `allowManagedHooksOnly` | *(Managed only)* Only managed + force-enabled plugin hooks run; also narrows `statusLine`/`fileSuggestion` | `true` |
 | `allowManagedPermissionRulesOnly` | *(Managed only)* Only managed permission rules apply | `true` |
 | `forceRemoteSettingsRefresh` | *(Managed only)* Block startup until remote managed settings are fetched | `true` |
 | `wslInheritsWindowsSettings` | *(Managed only, Windows source)* WSL reads the Windows policy chain | `true` |
