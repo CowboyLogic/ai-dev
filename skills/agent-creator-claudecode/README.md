@@ -3,14 +3,14 @@
 A skill for creating and troubleshooting custom subagents for Claude Code.
 
 > [!NOTE]
-> **Claude Code version:** verified against [Claude Code 2.1.330](https://github.com/anthropics/claude-code/releases/tag/v2.1.330)
-> (published to npm 2026-11-20; the npm `latest` and `next` tags on 2026-11-22, with `stable` at 2.1.323).
+> **Claude Code version:** verified against [Claude Code 2.1.332](https://github.com/anthropics/claude-code/releases/tag/v2.1.332)
+> (published to npm 2026-11-24; the npm `latest` and `next` tags on 2026-11-29, with `stable` at 2.1.326).
 > Field behavior comes from <https://code.claude.com/docs/en/sub-agents>, with failure
 > behavior from <https://code.claude.com/docs/en/errors>, checked against the changelog
-> through 2.1.330. Where only the changelog supports a claim (`CLAUDE_CODE_WORKFLOW_SUBAGENT_MODEL`,
+> through 2.1.332. Where only the changelog supports a claim (`CLAUDE_CODE_WORKFLOW_SUBAGENT_MODEL`,
 > `CLAUDE_CODE_SUBAGENT_EFFORT`, a cross-model subagent's default effort level and model handling, a subagent's `autoCompactWindow` lowering `CLAUDE_CODE_AUTO_COMPACT_WINDOW`,
 > MCP server names containing `__` in `tools`, fork mode defaulting on in `-p`, the Agent SDK,
-> the desktop app and VS Code), the reference says so. Last re-verified 2026-11-22.
+> the desktop app and VS Code), the reference says so. Last re-verified 2026-11-29.
 > Re-verify when Claude Code ships a new release.
 
 ## Overview

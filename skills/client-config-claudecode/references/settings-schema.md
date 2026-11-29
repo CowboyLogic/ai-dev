@@ -222,6 +222,7 @@ claude auto-mode critique   # AI review of your custom rules
 | `prUrlTemplate` | PR badge URL with `{host}`, `{owner}`, `{repo}`, `{number}`, `{url}` | `"https://reviews.example.com/{owner}/{repo}/pull/{number}"` |
 | `processWrapper` | *(User or managed)* Launcher prefix for background processes | `"/opt/corp/launcher --profile claude"` |
 | `disableClaudeAiConnectors` | Disable claude.ai MCP connectors (see `references/mcp.md`) | `true` |
+| `disableDirectMcpSkills` | *(Managed only)* Turn skills from non-connector MCP servers off (`true`) or on for Team/Enterprise (`false`); v2.1.331+, see `references/mcp.md` | `false` |
 | `remote.defaultEnvironmentId` | Default cloud environment (`env_...` or `ccpool_...`) | `"env_0123abcd"` |
 | `remoteControlAtStartup` | Auto-connect Remote Control at session start | `false` |
 | `disableRemoteControl` | Disable Remote Control entirely (default `false`) | `true` |
@@ -268,7 +269,7 @@ Plugins extend Claude Code with skills, agents, hooks, and MCP servers. Manage v
 | Key | Description | Example |
 | --- | --- | --- |
 | `enabledPlugins` | `"plugin@marketplace": bool` (unset = plugin's `defaultEnabled`) | `{"formatter@acme-tools": true}` |
-| `extraKnownMarketplaces` | Marketplace name → `{source, autoUpdate?}`; repo entries honored only after workspace trust | see above |
+| `extraKnownMarketplaces` | Marketplace name → `{source, autoUpdate?}` (changelog only, v2.1.331: on or after 2026-11-30, marketplaces in managed `extraKnownMarketplaces` will auto-update by default; set `"autoUpdate": false` on an entry to opt out); repo entries honored only after workspace trust | see above |
 | `pluginConfigs` | *(User or managed)* Non-sensitive `userConfig` answers, keyed by plugin ID; Claude Code writes it | — |
 | `prependPlugins` | *(User or managed)* Managed plugins whose mods run before every user-installed mod, in listed order. Read from managed settings, or from user settings only on a machine with no managed settings for a user not on Team/Enterprise; ignored in project, local, and `--settings` | `["sec-default@builtin"]` |
 | `appendPlugins` | *(User or managed)* Same scoping as `prependPlugins`; the listed plugins' mods run after every user-installed mod. An id in both lists is prepended | `["audit-mods@acme-tools"]` |

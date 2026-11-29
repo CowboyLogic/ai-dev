@@ -62,7 +62,7 @@ VALID_PROVIDERS = {"anthropic", "bedrock", "vertex", "foundry", "anthropicAws", 
 
 HOOK_EVENTS = {
     "SessionStart", "Setup", "InstructionsLoaded", "UserPromptSubmit", "UserPromptExpansion",
-    "MessageDisplay", "PreToolUse", "PermissionRequest", "PostToolUse", "PostToolUseFailure",
+    "MessageDisplay", "PreSkillShellCommand", "PreToolUse", "PermissionRequest", "PostToolUse", "PostToolUseFailure",
     "PostToolBatch", "PermissionDenied", "Notification", "SubagentStart", "SubagentStop",
     "TeammateIdle", "TaskCreated", "TaskCompleted", "Stop", "StopFailure", "PreCompact",
     "PostCompact", "ConfigChange", "CwdChanged", "DirectoryAdded", "FileChanged",
@@ -88,7 +88,7 @@ ANY_FILE_KEYS = {
     "awsCredentialExport", "axScreenReader", "bashOutputMaxChars", "claudeMdExcludes",
     "cleanupPeriodDays", "companyAnnouncements", "crossSessionInbound", "defaultShell",
     "deniedMcpServers", "disableAgentView", "disableAllHooks", "disableAutoMode",
-    "disableBundledSkills", "disableClaudeAiConnectors", "disableDeepLinkRegistration",
+    "disableBundledSkills", "disableClaudeAiConnectors", "disableDeepLinkRegistration", "disableDirectMcpSkills",
     "disableRemoteControl", "disableSkillShellExecution", "disableWorkflows",
     "disabledMcpjsonServers", "editorMode", "effortLevel", "emojiCompletionEnabled",
     "enableAllProjectMcpServers", "enableArtifact", "enableWorkflows", "enabledMcpjsonServers",
