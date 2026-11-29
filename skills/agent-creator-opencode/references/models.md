@@ -114,7 +114,8 @@ OpenCode IDs use the `github-copilot/` provider prefix.
 
 | Model ID | Status on GitHub (2026-11-22) | Suggested replacement |
 |---|---|---|
-| `github-copilot/claude-opus-4.8`, `github-copilot/claude-opus-5` | Retired 2026-11-16 | `claude-opus-5.5` |
+| `github-copilot/claude-opus-5` | Retired 2026-11-16 | `claude-opus-5.5` |
+| `github-copilot/claude-opus-4.8` | Retired 2026-11-16 except annual Pro/Pro+ subscribers | `claude-opus-5.5` |
 | `github-copilot/gpt-5.6-terra` | Retired 2026-11-16 | `gpt-6.1-terra` |
 | `github-copilot/gpt-5-mini` | Retired 2026-10-19 | `gpt-6-luna` |
 | `github-copilot/gpt-5.4-mini` | Retired 2026-10-19 | `gpt-6-luna` |
@@ -160,8 +161,8 @@ flagged deprecated there) under `github-copilot` after GitHub retired them. Chec
 > 3. If the user asks for "faster Opus," "Opus fast," "Fable," or similar without
 >    clear cost acceptance, **stop and require confirmation** before proceeding.
 >    Explain that these are premium cost multipliers, not free upgrades.
-> 4. Prefer the standard Opus ID (`claude-opus-5.5`; `claude-opus-4.8` and
->    `claude-opus-5` were retired on GitHub 2026-11-16) or a Sonnet / GPT alternative unless the user opts in.
+> 4. Prefer the standard Opus ID (`claude-opus-5.5`; `claude-opus-5` was retired on
+>    GitHub 2026-11-16, and `claude-opus-4.8` only remains for annual Pro/Pro+ subscribers) or a Sonnet / GPT alternative unless the user opts in.
 >
 > Required confirmation (user must clearly accept cost) before any use:
 >
