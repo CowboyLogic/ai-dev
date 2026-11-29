@@ -1,6 +1,7 @@
 # V2 MCP Servers Reference
 
-Source: <https://opencode.ai/v2/docs/mcp-servers/> (2.3.0).
+Source: <https://opencode.ai/v2/docs/mcp-servers/> (2.3.0; unchanged through 2.4.2 apart from a frontmatter description)
+and the pinned 2.4.2 schema `packages/schema/src/mcp.ts` (the `protocol` default).
 
 ## Structure
 
