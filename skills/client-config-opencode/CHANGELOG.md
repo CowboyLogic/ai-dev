@@ -26,8 +26,8 @@ about 10 pages bear on these skills), the V2 config schema and flag source at `v
 - `references/v2/permissions.md`: `generate_image` replaces `experimental_image_generate`, a `webfetch` "always allow"
   covers one site, and the shell-scanner wording (a scanner error only when a `shell` deny rule applies).
 - `sources.json`: schema and flag source pins moved to `v2.4.2` (the resolver is now `flag/resolve.ts`), and the
-  `v2.4.2` `packages/schema/src/mcp.ts` and `automation.ts` sources added so the MCP `protocol` and automation claims can
-  be re-fetched.
+  `v2.4.2` `packages/schema/src/mcp.ts`, `automation.ts` and `CHANGELOG.md` sources added so the MCP `protocol`,
+  automation and release-note claims can be re-fetched (the live `dev` changelog stays listed for later refreshes).
 - `references/v2/mcp.md`, `references/v2/plugins.md`: source headers re-dated to the 2.4.2 basis.
 - Not changed: the runtime `Agent.Info` `instructions` field (in the core schema, not in the agent config schema or docs,
   so it is not an authoring field here), the Code Mode session tool path rename (`tools.opencode.session.rename`), Effect
