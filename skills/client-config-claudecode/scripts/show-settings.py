@@ -34,7 +34,7 @@ FIELD_NOTES = {
     "autoUpdatesChannel": '"latest" (default) or "stable" (~1 week old, skips major regressions)',
     "model": "Model new sessions start with",
     "effortLevel": "Default effort for models with no saved level: low | medium | high | xhigh",
-    "modelSettings": "Per-model effortLevel / maxEffortLevel (what /effort writes)",
+    "modelSettings": "Per-model effortLevel / maxEffortLevel / autoCompactWindow (what /effort, /autocompact and /config write)",
     "maxEffortLevel": "Effort cap: low | medium | high | xhigh | max (no cap)",
     "language": "Claude response language",
     "env": "Environment variables injected each session",

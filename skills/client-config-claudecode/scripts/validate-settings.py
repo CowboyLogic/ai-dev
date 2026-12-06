@@ -534,6 +534,10 @@ def validate(data, scope):
                 if "maxEffortLevel" in entry and (not isinstance(entry["maxEffortLevel"], str)
                                                   or entry["maxEffortLevel"] not in VALID_MAX_EFFORT_LEVELS):
                     err(f"modelSettings.{model}.maxEffortLevel: invalid value {entry['maxEffortLevel']!r}")
+                if "autoCompactWindow" in entry:
+                    w = entry["autoCompactWindow"]
+                    if w != "auto" and (isinstance(w, bool) or not isinstance(w, int) or w < 100000):
+                        err(f"modelSettings.{model}.autoCompactWindow: must be \"auto\" or an integer of 100000 or more, got {w!r}")
 
     if "autoMode" in data:
         am = data["autoMode"]
