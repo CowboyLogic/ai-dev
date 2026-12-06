@@ -3,7 +3,7 @@
 The native V2 `permissions` array: rule shape, matching, actions, defaults, and
 policies.
 
-**Sources (checked 2026-11-29, V2 2.4.2):** <https://opencode.ai/v2/docs/permissions/> ·
+**Sources (checked 2026-12-06, V2 2.4.5):** <https://opencode.ai/v2/docs/permissions/> ·
 <https://opencode.ai/v2/docs/tools/> · <https://opencode.ai/v2/docs/policies/> ·
 <https://opencode.ai/v2/docs/skills/>
 
@@ -97,7 +97,7 @@ string.
 | `webfetch` | Requested URL | `webfetch` |
 | `websearch` | Search query | `websearch` |
 | `external_directory` | Canonical external directory boundary, normally ending in `/*` | Paths outside the Location and project worktree |
-| `<server>_<tool>` | `*` | One MCP tool (unsupported characters become `_`) |
+| `<server>_<tool>` | `*` | One MCP tool; both names keep letters, digits, `_` and `-` and any other character becomes `_`, so `mcp-atlassian` tools match `mcp-atlassian_*` (2.4.5 docs) |
 | `execute` | `*` | Code Mode availability; since 2.3.0 a deny lists the tools Code Mode would reach as direct tools instead of removing them, so deny those too; nested tools still enforce their own rules |
 
 - Action names are strings, so plugins may add actions.
