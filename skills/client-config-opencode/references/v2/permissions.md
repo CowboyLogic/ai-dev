@@ -57,7 +57,7 @@ All three fields are required strings.
 | `webfetch` | Requested URL |
 | `websearch` | Search query |
 | `external_directory` | Canonical external directory boundary, normally ending in `/*` |
-| `<server>_<tool>` | `*` — one MCP tool (unsupported characters become `_`) |
+| `<server>_<tool>` | `*` — one MCP tool; both names keep letters, digits, `_` and `-` and any other character becomes `_`, so tools from `mcp-atlassian` match `mcp-atlassian_*`, not `mcp_atlassian_*` (2.4.5 docs) |
 | `execute` | `*` — a `deny` removes Code Mode; since 2.3.0 the tools it would reach, including MCP tools from servers that do not set `codemode: false`, are listed as direct tools (each with its full definition in every request), so deny those tools too if the agent should not have them; nested tools still enforce their own rules (2.3.0 docs; through 2.2.6 the docs said the tools were removed with Code Mode) |
 | `opencode_list_mcp_resources` | MCP server name |
 | `opencode_read_mcp_resource` | `<server>:<uri>` |
@@ -210,7 +210,7 @@ Policies live under the top-level `policies` array. They are binary (`allow`/`de
 
 | Field | Values |
 |-------|--------|
-| `action` | `provider.use` \| `tool.use` \| `integration.connect` \| `integration.use` \| `mcp.use` \| `skill.use` \| `plugin.use` \| `websearch.use` (2.2.6; older clients ignore it) (`integration.connect`, `mcp.use`, `skill.use`, `plugin.use`, and the new meaning of `integration.use` need 2.2.3+; older clients ignore them) |
+| `action` | `provider.use` \| `tool.use` \| `experimental.tool.auto` \| `experimental.permission.save` (2.4.4 release notes and schema comments: both take a `tool.use`-style resource; `deny` on the first requires a fresh decision every time, no Allow always and no auto-approval; `deny` on the second turns off Allow always and ignores saved approvals without turning allowed calls into prompts; a required prompt for unparseable shell commands applies when shell deny policies are active) \| `integration.connect` \| `integration.use` \| `mcp.use` \| `skill.use` \| `plugin.use` \| `websearch.use` (2.2.6; older clients ignore it) (`integration.connect`, `mcp.use`, `skill.use`, `plugin.use`, and the new meaning of `integration.use` need 2.2.3+; older clients ignore them) |
 | `resource` | Wildcard pattern; meaning depends on the action |
 | `effect` | `allow` \| `deny` |
 

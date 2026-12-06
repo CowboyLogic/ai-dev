@@ -1,7 +1,7 @@
 # V2 MCP Servers Reference
 
-Source: <https://opencode.ai/v2/docs/mcp-servers/> (2.3.0; unchanged through 2.4.2 apart from a frontmatter description)
-and the pinned 2.4.2 schema `packages/schema/src/mcp.ts` (the `protocol` default).
+Source: <https://opencode.ai/v2/docs/mcp-servers/> (2.4.5; the `protocol`, OAuth registration, and scope rows changed after 2.3.0)
+and the pinned 2.4.5 schema `packages/schema/src/mcp.ts` (the `protocol` default).
 
 ## Structure
 
@@ -102,8 +102,8 @@ Pre-registered clients use **snake_case** fields (V1 used camelCase):
 |-------|-------------|
 | `client_id` | Pre-registered client ID; takes priority over CIMD and DCR |
 | `client_secret` | Secret for a confidential client, sent in the token request body; omit for public clients |
-| `scope` | Space-delimited scopes; defaults to the scope the server names when it rejects an unauthenticated request |
-| `callback_port` | Local callback port 1–65535 (default: the `redirect_uri` port, then an available ephemeral port) |
+| `scope` | Space-delimited scopes; defaults to the scope the server names when it rejects an unauthenticated request; the granted scope is sent again when the token refreshes (2.4.5 docs) |
+| `callback_port` | Local callback port 1–65535 (default: the `redirect_uri` port, then since 2.4.5 the port of a client registered at an earlier sign-in, then an available ephemeral port) |
 | `redirect_uri` | Pre-registered loopback URI reaching the local callback listener; setting it disables CIMD |
 | `auth_server_metadata_url` | OAuth/OIDC metadata URL when the server doesn't publish protected-resource metadata |
 
@@ -117,7 +117,7 @@ OpenCode identifies itself with the first method that applies (2.2.5 docs):
 |--------|-----------|
 | Pre-registered client | `oauth.client_id` is configured |
 | Client ID Metadata Document (CIMD) | The authorization server supports CIMD and public clients (`client_id_metadata_document_supported` and token auth method `none`), and `oauth.redirect_uri` is not set; OpenCode sends its metadata document URL as the `client_id` |
-| Dynamic client registration (DCR) | Neither applies; OpenCode registers a client and reuses it on later sign-ins |
+| Dynamic client registration (DCR) | Neither applies; OpenCode registers a client and reuses it on later sign-ins, listening on the port it registered; if that port is taken it registers again (2.4.5 docs) |
 
 CIMD allows loopback redirects without a port (`http://127.0.0.1/callback`, `http://localhost/callback`), so
 `callback_port` works with CIMD; a custom `redirect_uri` does not, and OpenCode falls back to DCR. If the server
@@ -152,12 +152,17 @@ server's `timeout` object overrides matching keys.
 V1 `timeout: <ms>` maps to `timeout: { catalog, execution }`; V1 `experimental.mcp_timeout` maps to the
 `mcp.timeout.catalog`/`execution` defaults.
 
+Since 2.4.5 a dropped MCP server keeps its tools listed and reconnects on the next call, failed first starts retry, and new
+sessions start from each server's saved tool list instead of waiting for it to connect; a server that is gone (a missing
+command, or a URL answering 404 or 410) is dropped rather than retried (2.4.5 release notes only; the `mcp_resilience`
+flag that carried this in 2.4.4 was removed).
+
 ## Protocol
 
 | Value | Behavior |
 |-------|----------|
-| `legacy` | Default; classic `initialize`, revisions up to 2025-11-25 |
-| `auto` | Probes `server/discover` for 2026-07-28, falls back to legacy |
+| `auto` | Default since 2.4.0: probes `server/discover` for 2026-07-28 and falls back to legacy, including when a remote server answers the probe with an HTTP 5xx error (2.4.5 docs) |
+| `legacy` | Classic `initialize`, revisions up to 2025-11-25; skips the probe, which for an older local server adds a short-lived process and can wait up to the startup timeout |
 | `2026-07-28` | Requires the new revision; fails against older servers |
 
 ## Tool names and permissions

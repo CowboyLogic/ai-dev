@@ -99,7 +99,7 @@ effect: "deny" }`.
 | `temperature`, `top_p`, `options` | No agent equivalent that takes effect: agent `request.body` is kept but **not sent** to the model (2.2.x docs). Set them on a model variant (`body` for provider JSON fields, `settings` for provider package options) and reference it as `provider/model#variant` |
 | `maxSteps` | `steps` |
 | `tools` | `permissions` rules |
-| `name` (JSON) | ignored — use the map key |
+| `name` (JSON) | ignored — use the map key (a Markdown agent file's `name` frontmatter sets its ID since 2.4.3) |
 
 > [!IMPORTANT]
 > A new custom agent without `mode` defaults to `primary` in V2 (V1 defaulted to `all`). Set `mode` explicitly when

@@ -69,13 +69,13 @@
         "https://opencode.ai/v2/docs/troubleshooting/",
         "https://opencode.ai/v2/docs/sharing/",
         "https://raw.githubusercontent.com/anomalyco/opencode/dev/CHANGELOG.md",
-        "https://raw.githubusercontent.com/anomalyco/opencode/v2.4.2/CHANGELOG.md",
-        "https://raw.githubusercontent.com/anomalyco/opencode/v2.4.2/packages/schema/src/config.ts",
-        "https://raw.githubusercontent.com/anomalyco/opencode/v2.4.2/packages/schema/src/config/experimental.ts",
-        "https://raw.githubusercontent.com/anomalyco/opencode/v2.4.2/packages/schema/src/config/flag.ts",
-        "https://raw.githubusercontent.com/anomalyco/opencode/v2.4.2/packages/schema/src/config/compaction.ts",
-        "https://raw.githubusercontent.com/anomalyco/opencode/v2.4.2/packages/core/src/flag/resolve.ts",
-        "https://raw.githubusercontent.com/anomalyco/opencode/v2.4.2/packages/schema/src/automation.ts"
+        "https://raw.githubusercontent.com/anomalyco/opencode/v2.4.5/CHANGELOG.md",
+        "https://raw.githubusercontent.com/anomalyco/opencode/v2.4.5/packages/schema/src/config.ts",
+        "https://raw.githubusercontent.com/anomalyco/opencode/v2.4.5/packages/schema/src/config/experimental.ts",
+        "https://raw.githubusercontent.com/anomalyco/opencode/v2.4.5/packages/schema/src/config/flag.ts",
+        "https://raw.githubusercontent.com/anomalyco/opencode/v2.4.5/packages/schema/src/config/compaction.ts",
+        "https://raw.githubusercontent.com/anomalyco/opencode/v2.4.5/packages/core/src/flag/resolve.ts",
+        "https://raw.githubusercontent.com/anomalyco/opencode/v2.4.5/packages/schema/src/automation.ts"
       ],
       "covers": "V2: config locations/precedence (system directory, macOS managed preferences), all top-level fields, ignored V1 fields, commands, skills, formatters, compaction (percentage buffer), media, websearch, warming, references, worktree, instructions (loaded), variable substitution, experimental settings, service env, background service and remote pairing, V2 release notes (CHANGELOG.md: live `dev` copy for new entries, plus the `v2.4.2` tag this refresh used), pinned v2.4.2 config schema source (top-level `timezone` and `automations`, `compaction.background`, experimental keys, feature-flag registry with opt-in-only and local-only flags, flag resolver, automation schema), `CLAUDE.md` instruction fallback"
     },
@@ -94,7 +94,7 @@
     "references/v2/mcp.md": {
       "urls": [
         "https://opencode.ai/v2/docs/mcp-servers/",
-        "https://raw.githubusercontent.com/anomalyco/opencode/v2.4.2/packages/schema/src/mcp.ts"
+        "https://raw.githubusercontent.com/anomalyco/opencode/v2.4.5/packages/schema/src/mcp.ts"
       ],
       "covers": "V2: mcp.servers, local/remote fields, snake_case OAuth and client registration (pre-registered, CIMD, DCR), timeout object, protocol (default from the pinned v2.4.2 schema), Code Mode, resources, server instructions, input requests, tool naming, CLI"
     },
