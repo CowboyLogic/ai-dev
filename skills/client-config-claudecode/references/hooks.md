@@ -55,7 +55,6 @@ A `UserPromptSubmit` hook in a skill's own frontmatter first runs on the prompt 
 | `InstructionsLoaded` | CLAUDE.md/.claude/rules loaded | `session_start`, `nested_traversal`, `path_glob_match`, `include`, `compact` | No |
 | `UserPromptSubmit` | Before Claude processes user input | none | Yes |
 | `UserPromptExpansion` | Before a slash command expands into a prompt | command name | Yes |
-| `Interrupt` | Changelog only (v2.1.335; not on the hooks docs page, so it is unclear whether it is a settings hook event or one for mods, and the validator doesn't list it): fires when a turn is interrupted and says whether a person, another session or the system stopped it | unknown | unknown |
 | `PreSkillShellCommand` | Before a skill's injected shell command (`` !`cmd` `` or a ` ```! ` block) runs; `PreToolUse` does not fire for these (v2.1.332+) | tool that runs it: `Bash`, `PowerShell` | Yes (block only) |
 | `MessageDisplay` | While an assistant message streams to screen (display-only, transcript/Claude keep original text) | none | No |
 | `PreToolUse` | Before tool execution | Tool name: `Bash`, `Edit`, `Write`, `Read`, `Glob`, `Grep`, `Agent`, `WebFetch`, `WebSearch`, `AskUserQuestion`, `ExitPlanMode`, MCP tools | Yes |
@@ -87,6 +86,8 @@ A `UserPromptSubmit` hook in a skill's own frontmatter first runs on the prompt 
 | `ElicitationResult` | After user responds to an elicitation | MCP server name | Yes (can override response) |
 
 `Notification` `permission_prompt` fires once you haven't typed for about six seconds. In sessions that send permission requests to the Agent SDK's `canUseTool` callback (Claude Desktop and the VS Code extension host Claude Code this way) it fires about six seconds after the request whether or not you type, does not fire if a `PermissionRequest` hook or you answer sooner, and `CLAUDE_CODE_DISABLE_PERMISSION_PROMPT_NOTIFY_HOOKS=1` turns it off there. Before v2.1.233 it did not fire in those sessions.
+
+Changelog only (v2.1.335): an `Interrupt` hook event fires when a turn is interrupted and says whether a person, another session or the system stopped it. The hooks docs page does not list it, so this skill does not place it: it may be a mod event rather than a `settings.json` event, and `validate-settings.py` does not accept it as one.
 
 ---
 

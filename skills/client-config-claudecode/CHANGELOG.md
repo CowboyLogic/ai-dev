@@ -15,7 +15,9 @@ the changelog supports are labeled "changelog only".
   Auto-compact window row saves there from v2.1.334), which the row had left out. Changelog only:
   an Enterprise Admin Console organization's hooks and status line apply at sign-in, and sign-in
   keeps the machine's managed allow rules and default mode.
-- `scripts/validate-settings.py`: recognizes `allowedAdminConsoleOrgUUIDs` as a managed-only key.
+- `scripts/validate-settings.py`: recognizes `allowedAdminConsoleOrgUUIDs` as a managed-only key
+  and validates `modelSettings.<model>.autoCompactWindow` (`"auto"` or an integer of 100000 or
+  more). `scripts/show-settings.py`: the `modelSettings` note now names `autoCompactWindow`.
 - `references/mcp.md`: adds `claude mcp add --web` (docs: v2.1.330, v2.1.332 on Team and
   Enterprise). Changelog only: `allowedMcpServers` no longer blocks Claude Code's own Artifacts
   server (v2.1.337).
@@ -24,7 +26,8 @@ the changelog supports are labeled "changelog only".
   only: auto mode reviews more Bash and PowerShell commands (v2.1.336).
 - `references/hooks.md`: documents `tool_response.bashEditDiff` for `PostToolUse`, including the
   `createdFiles` and `deletedFiles` fields (v2.1.335; hooks docs). Records the `Interrupt` event
-  as changelog only and unplaced: the hooks docs page does not list it, so it may be a mod event.
+  in a note below the events table as changelog only and unplaced: the hooks docs page does not
+  list it, so it may be a mod event.
 - `skills/agent-creator-claudecode`: the sub-agents docs field table is unchanged, so the field list
   and validator are unchanged; verification banners and dates are refreshed.
 - Not covered: the 2.1.333–2.1.337 changes to Code Mode, mods, plugins, self-hosted runners, the
