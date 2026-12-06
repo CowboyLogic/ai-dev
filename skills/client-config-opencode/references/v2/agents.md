@@ -18,10 +18,12 @@ V2 has **no built-in `scout` agent** (V1 had one). Override a built-in by defini
 
 ```text
 ~/.config/opencode/agents/<name>.md      # global
-.opencode/agents/<name>.md               # project (discovered from cwd up to the project root)
+.opencode/agents/<name>.md               # project (discovered from cwd up to the filesystem root since 2.4.3 docs; earlier docs said the project root)
 ```
 
-Nested paths become part of the ID: `.opencode/agents/team/reviewer.md` → `team/reviewer`.
+Nested paths become part of the ID: `.opencode/agents/team/reviewer.md` → `team/reviewer`. Since 2.4.3 a Markdown file may
+set a string `name` frontmatter field to choose the ID instead of deriving it from the path; an `agents.<id>` entry in
+`opencode.jsonc` must use that same ID to merge with the file (2.4.5 docs).
 V2 still discovers the V1 directories `agent/`, `mode/`, and `modes/` (files under `mode(s)/` are primary agents);
 `agents/` is preferred.
 
@@ -83,12 +85,12 @@ Review the current changes. List findings in severity order with file and line r
 
 > [!WARNING]
 > V1 agent frontmatter is deprecated. Each agent file is read as one format: a file that uses any of `permissions`,
-> `request`, `system`, or `disabled` is read as V2, and V1 fields in it (`name`, `tools`, `permission`, `temperature`,
+> `request`, `system`, or `disabled` is read as V2, and V1 fields in it (`tools`, `permission`, `temperature`,
 > and so on) are ignored with a warning in the log; other files that use V1 fields are read as V1 (2.2.x docs). Convert
 > frontmatter all at once rather than mixing the two formats.
 >
 > Do not use V1 agent fields in new V2 agents: `prompt`, `permission`, `tools`, `disable`, `maxSteps`,
-> `temperature`, `top_p`, `variant`, `options`, or `name`. Nested agent entries are not format-inferred — keep
+> `temperature`, `top_p`, `variant`, `options`, or a JSON `name` (a Markdown `name` is the ID override above). Nested agent entries are not format-inferred — keep
 > each entry entirely V1 or entirely V2.
 
 The V2 doc documents color as a six-digit hex only; V1's theme color names (`primary`, `accent`, …) are not

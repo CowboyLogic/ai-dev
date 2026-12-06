@@ -82,7 +82,7 @@ Settings merge; non-conflicting keys are preserved. Exceptions to "closest wins"
 | `timezone` | string | IANA time zone for automations and schedules (for example `America/Los_Angeles`); defaults to the server's zone. In the 2.2.5 config schema, not in the docs pages | — |
 | `username` | string | Accepted but not displayed in conversations | — |
 | `permissions` | array of `{action, resource, effect}` | Ordered, last match wins | [permissions.md](permissions.md) |
-| `agents` | object | Agent definitions keyed by ID | [agents.md](agents.md) |
+| `agents` | object | Agent definitions keyed by ID; `agents.title.model` (`provider/model`, 2.4.5 schema only) sets the model for session titles | [agents.md](agents.md) |
 | `commands` | object | Slash commands keyed by name | [Commands](#commands) |
 | `providers` | object | Providers and model overrides | [providers.md](providers.md) |
 | `mcp` | object | `mcp.servers.<name>` plus `mcp.timeout` defaults | [mcp.md](mcp.md) |
@@ -194,7 +194,8 @@ Template syntax:
 - Relative paths resolve from the **working directory**, not the config file.
 - URLs are HTTP catalogs: `<base>/index.json` listing `{ "name", "version", "files" }`.
 - Automatic discovery (no config needed): `~/.config/opencode/skills`, `~/.claude/skills`, `~/.agents/skills`,
-  and project `.opencode/skills`, `.claude/skills`, `.agents/skills` from cwd up to the project root.
+  and project `.opencode/skills`, `.claude/skills`, `.agents/skills` from cwd up to the filesystem root (2.4.5 docs; earlier docs
+  said the project root).
 - A source holds root-level `*.md` files or `SKILL.md` files nested in grouping directories
   (`skills/git-release/SKILL.md`, `skills/teams/release/SKILL.md`). A directory containing `SKILL.md` is one skill and
   is not searched for more; hidden files and directories and `node_modules` are skipped; search stops six directories
@@ -264,6 +265,11 @@ decimals included, or a token count. `"20%"` compacts at 80% full, which is abou
 The 2.0.16 docs gave `buffer` a fixed default of `20000` and the 2.0.29 docs said 10% of the limit; the 2.2.5 docs say
 `"15%"` with a 16k floor, so set it explicitly if you depend on a specific value.
 
+The compaction window is the model's `limit.input` capped at its `limit.context`; a model with only one of the two uses that
+one, and a model with neither has no automatic compaction (OpenCode compacts once when the provider rejects a request as
+too long). Limit overrides replace one field at a time, so when the catalog sets both, raising only `limit.context` leaves the
+window at the catalog's input limit: set `limit.input` too (2.4.5 docs).
+
 Summaries cover the entire current conversation and keep the most recent `keep.tokens` beside the summary; sending the
 full conversation lets the summary request reuse the normal request's prompt cache where the provider supports it
 (2.1.0 notes, 2.2.5 docs). Set `agents.compaction.model` to write summaries with a different model than the session's.
@@ -311,7 +317,9 @@ search, and it uses the Claude Agent provider's connection settings and the acco
 
 Credentials: `/connect` or `EXA_API_KEY`, `FIRECRAWL_API_KEY`, `PARALLEL_API_KEY`, `TAVILY_API_KEY`, and
 `TINYFISH_API_KEY` (optional for TinyFish).
-`random` rotates to another provider on HTTP 429.
+`random` retries a search with another available provider on a rate limit (HTTP 429, the provider waits for its `Retry-After`
+or 60 seconds), a used-up quota or plan limit, or an error reported by the provider's search service (those two wait 15
+minutes); a session keeps its provider until it fails over (2.4.5 docs; through 2.4.2 only HTTP 429 was documented).
 
 ---
 
@@ -451,7 +459,7 @@ and were in the 2.0.27 `opencode pair --help`.
 | `OPENCODE_DISABLE_PROJECT_CONFIG` | Skip project `AGENTS.md` discovery |
 | `OPENCODE_PASSWORD` | Server HTTP Basic password (`OPENCODE_SERVER_PASSWORD` still works; `OPENCODE_SERVER_USERNAME` is no longer supported and the username is always `opencode`) |
 | `OPENCODE_CLAUDE_PATH` | Override the Claude executable used by the Claude Agent provider |
-| `HTTP_PROXY` / `HTTPS_PROXY` / `NO_PROXY` | Proxy; `NO_PROXY` must include `localhost,127.0.0.1,::1` |
+| `HTTP_PROXY` / `HTTPS_PROXY` / `NO_PROXY` | Proxy. Since 2.4.5 the CLI adds `127.0.0.1`, `localhost`, and `::1` to `NO_PROXY` and `no_proxy` on startup; earlier docs required you to list them. Managed service variables apply to the server process only, so the CLI shell needs its own proxy variables |
 | `NODE_EXTRA_CA_CERTS` | Extra CA bundle (PEM). Also the fix when antivirus "HTTPS scanning" or a corporate SSL-inspection proxy replaces server certificates and requests fail with `self signed certificate in certificate chain` (2.3.0 docs); the alternative is to exclude `opencode.ai`, `*.opencode.ai` and your provider's API host from scanning |
 
 > [!NOTE]
@@ -477,22 +485,26 @@ V2 docs showed only `{env:}`; `{file:}` was verified working on the 2.0.27 binar
 
 ## Experimental
 
-All keys live under `experimental` and may change or disappear in any release. Verified against the 2.4.2 config
-schema (`packages/schema/src/config/experimental.ts` and `flag.ts`) and release notes. In 2.4.2 fourteen keys (`todo`,
-`media_blob`, `artifacts`, `console_watches`, `recommended_api`, `model_speeds`, `full_codemode`, `machines`,
-`home_memory`, `project_overlay`, `opencode_api`, `mcp_skills`, `compaction_jobs`, `sqlite_fts`)
-come from one feature-flag registry (`flag.ts`): each is on in local and dev builds and off in releases, with two
-exceptions. `todo` and `opencode_api` are opt-in only: `all` and `all_flags` skip them and they are off in every build
-until named. `opencode_api` is also local-only, so it stays off outside local and dev builds whatever the environment or
-config say. Between 2.3.2 and 2.4.2 `automations` (now the top-level `automations` setting, default on), `mcp_events`
-(shipped), and `video_generate` (now an object setting below) left the registry, `schedules` stopped being an alias, and
-`full_codemode` stopped being opt-in only. The resolver (`packages/core/src/flag/resolve.ts`) checks, in order,
+All keys live under `experimental` and may change or disappear in any release. Verified against the 2.4.5 config
+schema (`packages/schema/src/config/experimental.ts` and `flag.ts`) and release notes. In 2.4.5 sixteen keys (`todo`,
+`media_blob`, `artifacts`, `console_watches`, `model_speeds`, `full_codemode`, `codemode_agents`, `machines`,
+`home_memory`, `project_overlay`, `opencode_api`, `mcp_skills`, `compaction_jobs`, `sqlite_fts`, `google_ai_plan`,
+`browser_stream_tunnel`)
+come from one feature-flag registry (`flag.ts`): each is on in local and dev builds and off in releases, with two kinds of
+exception. `todo` is opt-in only: `all` and `all_flags` skip it and it is off in every build until named. `opencode_api`
+and `google_ai_plan` are local-only: they stay off outside local and dev builds whatever the environment or config say.
+Between 2.4.2 and 2.4.5 `recommended_api` left the registry (each model's recommended API from models.dev is the default,
+2.4.4 release notes), `opencode_api` stopped being opt-in only (its calls are checked as the equivalent `opencode api`
+shell command), and the server reports `full_codemode` to clients at `GET /api/experimental/flag`. Between 2.3.2 and 2.4.2
+`automations` (now the top-level `automations` setting, default on), `mcp_events` (shipped), and `video_generate` (now an
+object setting below) left the registry, `schedules` stopped being an alias, and `full_codemode` stopped being opt-in
+only. The resolver (`packages/core/src/flag/resolve.ts`) checks, in order,
 `OPENCODE_FLAGS` (`key`, `-key`, then `all`), then `experimental.<key>`, then `experimental.all_flags: true`, then the
 build default. An explicit `experimental.<key>` setting beats `experimental.all_flags`, but `OPENCODE_FLAGS=all` beats
 config: to opt one flag out of an environment-wide `all`, use `OPENCODE_FLAGS=all,-media_blob`. `all_flags: false` falls
 through and is not a kill switch. `part_rows` is a separate `experimental.ts` field, not a registry flag. `codemode_vm`
 and `portable_shell_scanner` are deprecated and ignored. Read from the schema, core source, and release notes; the flag
-behavior was not run. `shell_timeout_background` (2.3.0 release notes) is absent from the 2.3.2 and 2.4.2 schema,
+behavior was not run. `shell_timeout_background` (2.3.0 release notes) is absent from the 2.3.2 to 2.4.5 schema,
 registry, and code, and the 2.4.2 automations schema says a shell command past its timeout "never moves to the
 background"; treat the flag as removed.
 
@@ -509,16 +521,18 @@ background"; treat the flag as removed.
 | `location_idle_timeout` | duration string or `false`, `"60 minutes"` | How long a project location can be idle before its services unload; running sessions and background jobs keep it loaded; project config can override global |
 | `artifacts` | boolean, `false` | Opt-in `artifact_create`/`artifact_read`/`artifact_update`/`artifact_delete` with a local static-file provider (2.2.4). Release-notes and schema only |
 | `media_blob` | boolean, `false` | Stores new session media once in a deduplicated blob table (2.2.0); stored blobs such as generated videos are deleted a week after they were written (2.4.0). Schema and release notes only |
-| `recommended_api` | boolean, `false` | Uses each model's recommended API from models.dev instead of the first API it lists (2.4.0 schema only) |
 | `model_speeds` | boolean, `false` | Offers a model's service tiers (`fast`, `flex`, …) as remembered speeds of one model, with a speed selector and `/speed` and `/fast` commands, instead of one picker entry per tier such as `gpt-5.5-fast` (2.4.1 release notes and schema; the TUI keybinds `speed.list` and `speed.cycle` are in the 2.4.2 docs) |
 | `full_codemode` | boolean, `false` | Enables the full Code Mode work in progress, including `tools.opencode.session.interrupt` (2.4.0 release notes). No longer opt-in only |
+| `codemode_agents` | boolean, `false` | Lets Code Mode scripts start subagents with `agent()` and make single model calls with `llm()`, each optionally returning a value checked against a JSON Schema (2.4.3 release notes and 2.4.5 schema description only) |
 | `machines` | boolean, `false` | Lets a tool path name a machine, as in `gpu:/work/train.py` (2.4.2 schema description only) |
-| `home_memory` | boolean, `false` | Gives sessions in the home folder a persistent `memory/`, `docs/`, and `scripts/` workspace, tidied by a daily maintenance session (2.4.2 schema description only) |
+| `home_memory` | boolean, `false` | Gives sessions a shared global `memory/`, `docs/`, and `scripts/` workspace the agent can use freely, tidied by a daily maintenance session that reads recent conversations across projects (2.4.5 schema description only; 2.4.2 limited it to sessions in the home folder) |
 | `project_overlay` | boolean, `false` | Loads a personal config directory per project from `~/.config/opencode/project/<project-id>/`, read like an extra `.opencode` directory that ranks above the repository's own (2.4.2 schema description only) |
-| `opencode_api` | boolean | Lets Code Mode scripts call the OpenCode HTTP API in-process with no permission checks; opt-in only and local/dev builds only (2.4.2 schema description only) |
-| `mcp_skills` | boolean, `false` | Loads skills offered by MCP servers (the `io.modelcontextprotocol/skills` extension), named `<server>:<skill>`; a server that offers skills no longer has its instructions included (2.4.2 schema description only) |
+| `opencode_api` | boolean | Lets Code Mode scripts call the OpenCode HTTP API in-process as `fetch("opencode:///api/...")`, with calls checked as the equivalent `opencode api` shell command (2.4.5 schema; 2.4.2 said no permission checks and opt-in only). Local and dev builds only |
+| `mcp_skills` | boolean, `false` | Loads skills offered by MCP servers (the `io.modelcontextprotocol/skills` extension), named `<server>:<skill>`; a versioned MCP skill asks for approval per version, and since 2.4.4 runs without asking by default (2.4.3 and 2.4.4 release notes; schema description only) |
 | `compaction_jobs` | boolean, `false` | Lists a session's subagents and running background jobs in its compaction checkpoints (2.4.2 schema description only) |
 | `sqlite_fts` | boolean, `false` | Builds an SQLite full-text index of session titles and messages and enables the `opencode.session.search` and `opencode.session.read` tools (2.4.2 schema description only) |
+| `google_ai_plan` | boolean, `false` | Offers Sign in with Google (AI Ultra), which runs Gemini models on the user's Google AI plan instead of an API key; local and dev builds only (2.4.5 schema description only) |
+| `browser_stream_tunnel` | boolean, `false` | Streams remote desktop browser TCP traffic over one prewarmed WebSocket per browser attachment instead of per-chunk RPC (2.4.5 schema description only) |
 | `policies` | array | Deprecated; use top-level `policies` |
 | `portable_shell_scanner` | boolean | Deprecated; the scanner is always on |
 

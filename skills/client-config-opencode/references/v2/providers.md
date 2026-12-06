@@ -138,7 +138,7 @@ AI SDK package, the migration guide shows the `aisdk:` prefix (`"package": "aisd
 | `family` | Grouping |
 | `package` | Per-model runtime override |
 | `settings` / `headers` / `body` | Per-model request options |
-| `type` | What the model produces: `chat` (default), `image`, `video` (2.3.2 schema; schema only), or `decision`; only chat models are offered for sessions (2.2.0) |
+| `type` | What the model produces: `chat` (default), `decision`, `image`, `video`, `realtime`, `embedding`, or `transcription` (2.4.5 docs); only chat models are offered for sessions (2.2.0), and realtime models that answer in speech are offered for voice. A transcription model names its protocol in `package`, such as `@opencode/ai/protocols/openai-transcription` |
 | `releaseDate` | `YYYY-MM-DD` or `YYYY-MM` |
 | `capabilities` | `tools`, `input`, `output` media types, `freeform` tool-input formats, temperature support, and `reasoning` controls (see below) |
 | `compatibility` | Per-model overrides of the provider's `compatibility` (see [Compatibility](#compatibility)) |
@@ -173,7 +173,7 @@ to disable a limit:
 
 | Setting | Default | What it limits |
 |---------|---------|----------------|
-| `headerTimeout` | 5 minutes | Wait for response headers |
+| `headerTimeout` | 5 minutes (10 minutes for Gemini and DeepSeek models since 2.4.4) | Wait for response headers |
 | `chunkTimeout` | 15 minutes since 2.0.28 (30 minutes on a WebSocket transport, where it bounds the gap between frames) | Gap between streamed chunks |
 | `timeout` | none | The whole request, from send until the response completes |
 
@@ -195,7 +195,8 @@ provider to apply to all its models, or on a model to override single fields. Fi
 | `streamUsage` | boolean | OpenAI-compatible chat: request token usage with `stream_options.include_usage` (default `true`); set `false` for providers that reject `stream_options` (2.1.0) |
 | `mediaInput` | `assets` \| `state` \| `root` | System One decision requests: where images and other media go |
 | `cacheFormat` | `anthropic` \| `alibaba` | Prompt-cache marker syntax the endpoint accepts |
-| `supportsThinkingBlockBinding`, `supportsEffortUpdates` | boolean | **Model-only**; override model-ID detection |
+| `requireSignature` | boolean | Anthropic Messages: drop prior thinking blocks that have no signature; `false` sends them back with an empty signature for compatible endpoints that accept unsigned thinking. Unset defaults to `false` for the Moonshot, MiniMax, Alibaba, and Z.AI Coding Plan provider packages and some gateways (2.4.5 docs and release notes) |
+| `supportsThinkingBlockBinding`, `supportsEffortUpdates`, `supportsSystemUpdates` | boolean | **Model-only**; override model-ID detection. `supportsSystemUpdates` (Anthropic Messages; unset detects Claude Opus 4.8 and Claude 5 and later) sends system messages added mid-conversation as native system messages instead of wrapping them in the next user turn (2.4.5 docs) |
 
 `cacheFormat` is for Claude models behind an OpenAI-compatible proxy such as LiteLLM, where OpenCode cannot tell that
 Anthropic-style `cache_control` breakpoints are needed. It marks the last tool definition, the system prompt, and the

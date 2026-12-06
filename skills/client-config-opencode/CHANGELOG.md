@@ -2,6 +2,36 @@
 
 Changes to the `client-config-opencode` skill, newest first.
 
+## 2026-12-06 — v2.9 (verified against V2 2.4.5 and V1 1.19.6)
+
+Baselines: V2 2.4.2 → 2.4.5 (tags `v2.4.3`, 2026-11-29, `v2.4.4`, 2026-12-02, and `v2.4.5`, 2026-12-04); V1 1.19.6 is
+still the newest V1 tag. Sources are the tag diff `v2.4.2...v2.4.5` of the English V2 docs source
+(`services/site/src/docs/content`, about 20 pages bear on these skills), the V2 config schema and flag source at `v2.4.5`
+(`packages/schema/src/config.ts`, `config/{flag,model,policy}.ts`, `model-compatibility.ts`, `model.ts`), and the V2
+`CHANGELOG.md` sections for 2.4.3 to 2.4.5. The binaries were **not** run.
+
+- `references/v2/config-schema.md`: the experimental registry changed again (`codemode_agents`, `google_ai_plan`,
+  `browser_stream_tunnel` added; `recommended_api` removed and on by default; `opencode_api` no longer opt-in only and
+  now permission-checked; `home_memory` is global; `todo` is the only opt-in-only flag; `google_ai_plan` joins `opencode_api`
+  as local-only). The compaction window is the model's `limit.input` capped at `limit.context`. `agents.title.model`. Skills
+  are discovered up to the filesystem root. The CLI now adds loopback addresses to `NO_PROXY` itself. `random` web search
+  now fails over on quota and provider errors, not only HTTP 429.
+- `references/v2/mcp.md`: the `protocol` table now says `auto` is the default (the 2.4.2 refresh left the old table
+  row), 5xx probe fallback, DCR port reuse, `callback_port` and `scope` refresh behavior, and dropped-server reconnects.
+- `references/v2/providers.md`: Anthropic Messages `requireSignature` and `supportsSystemUpdates`, the full model `type`
+  list, and the 10-minute header timeout for Gemini and DeepSeek.
+- `references/v2/permissions.md`: MCP action names keep hyphens, and the `experimental.tool.auto` and
+  `experimental.permission.save` policy actions (release notes and schema comments).
+- `references/v2/agents.md`, `references/v2/migration.md`: Markdown agent `name` frontmatter, filesystem-root discovery,
+  `cli.json` migration details (`kv.json`, `tui.json` ignored once `cli.json` exists).
+- `references/v2/plugins.md`: `ctx.catalog` removed in favor of `ctx.provider` and `ctx.model`, `session.http.request`
+  `event.response`, `context.tool.call`.
+- `references/v2/cli.md`: `session.find` keybind.
+- `sources.json`: pins moved to `v2.4.5`.
+- Not changed: Desktop, TUI, SDK, ACP, enterprise, OpenTelemetry export, Docker and Console changes, the GPT-6.2 prompt
+  work, bundled ripgrep, Code Mode catalog and `@input` parsing, new themes, and `opencode://` link confirmations, which
+  have no configuration or agent-authoring surface here.
+
 ## 2026-11-29 — v2.8 (verified against V2 2.4.2 and V1 1.19.6)
 
 Baselines: V2 2.3.2 → 2.4.2 (tags `v2.4.0` and `v2.4.1`, 2026-11-23, and `v2.4.2`, 2026-11-25); V1 1.19.6 is the newest V1

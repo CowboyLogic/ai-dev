@@ -2,7 +2,7 @@
 
 Sources: <https://opencode.ai/v2/docs/plugins/>, <https://opencode.ai/v2/docs/build/plugins/>,
 <https://opencode.ai/v2/docs/build/plugins/server/>, <https://opencode.ai/v2/docs/build/plugins/gui/>,
-<https://opencode.ai/v2/docs/build/plugins/migrate-v1/>, <https://opencode.ai/v2/docs/cli/plugins/>. Verified against 2.4.2;
+<https://opencode.ai/v2/docs/build/plugins/migrate-v1/>, <https://opencode.ai/v2/docs/cli/plugins/>. Verified against 2.4.5;
 the build-docs index was split into `server` and `gui` pages in 2.2.x.
 
 > [!WARNING]
@@ -123,6 +123,11 @@ export default Plugin.define({
   plugin continue work before a session goes idle (2.2.1), and `ctx.experimental.artifact.transform(...)` for artifact
   providers (2.2.4). 2.1.0 renamed provider replay data to `native` on the public SDK, event, and plugin surfaces
   (for example `SessionCompactionResult.providerState` is now `.native`); check any plugin that read the old names.
+- Plugins that called `ctx.catalog.transform` or `ctx.catalog.reload` fail to load in 2.4.5: use `ctx.provider.transform`
+  (`editor.update(id, fn)`, `editor.models.update(providerID, modelID, fn)`) and `ctx.model.transform`, and
+  `ctx.provider.reload()` / `ctx.model.reload()` (2.4.5 migration docs). Since 2.4.4 a `session.http.request` hook can set
+  `event.response` to answer a model HTTP request itself (release notes), and since 2.4.3 tools can call other registered
+  tools through `context.tool.call(name, input)` (release notes).
 - `ctx.credential.activate({ credentialID })` makes a saved credential the active one for its integration (in the
   2.0.29 build docs; `credential.activate` reached Effect and Promise server plugins in 2.0.28).
 - `ctx.permission.assert` (2.0.29 release notes; not in the build docs) lets an Effect or Promise plugin check the

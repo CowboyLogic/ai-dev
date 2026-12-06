@@ -16,8 +16,10 @@ Sources: <https://opencode.ai/v2/docs/cli/config/>, <https://opencode.ai/v2/docs
 
 - There is **no project-local** CLI settings file.
 - **Unknown settings are ignored** in the 2.2.5 docs (the 2.0.29 docs said they are rejected); keep `$schema` so your editor flags invalid values. Valid edits hot-reload while the TUI runs.
-- On first V2 startup without `cli.json`, OpenCode migrates supported **global** `tui.json` settings (V1 files are
-  left unchanged; project-local `tui.json` is not migrated).
+- On first V2 startup without `cli.json`, OpenCode migrates supported **global** `tui.json` settings and the saved
+  preferences in `kv.json` in the state directory (V1 files are left unchanged; project-local `tui.json` and `tui.jsonc` are
+  not migrated). Once `cli.json` exists, `tui.json` is ignored and later edits to it have no effect; deleting `cli.json`
+  runs the migration again on the next start (2.4.5 docs).
 - `OPENCODE_CLI_CONFIG_CONTENT='{"tabs":{"mode":"off"}}' opencode` merges inline JSON over `cli.json` (objects
   merge; arrays and scalars replace).
 - `Ctrl+P` → Open settings edits common values from the TUI.
@@ -78,6 +80,7 @@ Sources: <https://opencode.ai/v2/docs/cli/config/>, <https://opencode.ai/v2/docs
 | `mini.*` | see docs | `thinking`, `tools`, `shell_output`, `turn_summary`, `footer`, `splash` (`show`/`hide`), `work_spinner`, `mono`, `replay`, `replay_limit` (default `200`) |
 | `keybinds` | object | See below |
 | `leader.timeout` | positive integer ms | Wait after the leader key |
+| `keybinds.session.find` | key string, default `<leader>f,super+f` | Find in session (2.4.5 docs; the feature is behind the `session-find` TUI experiment, 2.4.3 release notes) |
 | `keybinds.speed.list`, `keybinds.speed.cycle` | key strings, default `none` | List or cycle model speeds; only with `experimental.model_speeds` on (2.4.1 docs) |
 | `plugins` | array | CLI-only plugins (see below) |
 | `debug.devtools` / `debug.timing` | boolean | Debug bar diagnostics |
