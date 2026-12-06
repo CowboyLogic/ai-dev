@@ -2,7 +2,7 @@
 
 Native V2 agent fields, file locations, defaults, and merge rules.
 
-**Sources (checked 2026-11-29, V2 2.4.2):** <https://opencode.ai/v2/docs/agents/> ·
+**Sources (checked 2026-12-06, V2 2.4.5):** <https://opencode.ai/v2/docs/agents/> ·
 <https://opencode.ai/v2/docs/config/> · <https://opencode.ai/v2/docs/models/> ·
 <https://opencode.ai/v2/docs/tools/> · <https://opencode.ai/v2/docs/migrate-v1/>
 
@@ -28,7 +28,10 @@ rules, load `permissions.md` (this folder). For converting a V1 agent, load
 | JSON/JSONC | `agents.<id>` in any config file: `~/.config/opencode/opencode.json(c)`, `<project>/opencode.json(c)`, `<project>/.opencode/opencode.json(c)` |
 
 - Project `.opencode` directories are discovered from the current directory up
-  to the project root.
+  to the filesystem root (2.4.3 docs; earlier docs said the project root).
+- A Markdown file may set a string `name` frontmatter field to choose the ID instead of the path (2.4.3 docs and release
+  notes); an `agents.<id>` entry in `opencode.jsonc` must use the same ID to merge with the file, so omit `name` to keep
+  the path-derived ID.
 - A nested path becomes part of the ID: `.opencode/agents/team/reviewer.md`
   becomes `team/reviewer`.
 - V2 still discovers the legacy V1 directories `agent/`, `agents/`, `mode/`,
@@ -114,8 +117,8 @@ inside an agent is ignored by V2 with a warning.
 
 Each agent **file** is read as one format (2.2.x docs): a file that uses any of
 `permissions`, `request`, `system`, or `disabled` is read as V2, and V1 fields in
-it (`name`, `tools`, `permission`, `temperature`, and so on) are ignored with a
-warning in the log. Other files that use V1 fields are read as V1. Convert a
+it (`tools`, `permission`, `temperature`, and so on) are ignored with a
+warning in the log (the 2.4.5 docs dropped `name` from this list because a Markdown `name` now sets the ID). Other files that use V1 fields are read as V1. Convert a
 file's frontmatter all at once; never mix the formats in one file.
 
 ### description

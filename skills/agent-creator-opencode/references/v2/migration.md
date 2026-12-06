@@ -3,7 +3,7 @@
 Field-by-field mapping for converting V1 agent definitions to the native V2
 format.
 
-**Sources (checked 2026-11-29, V2 2.4.2):** <https://opencode.ai/v2/docs/migrate-v1/> ·
+**Sources (checked 2026-12-06, V2 2.4.5):** <https://opencode.ai/v2/docs/migrate-v1/> ·
 <https://opencode.ai/v2/docs/agents/> · <https://opencode.ai/v2/docs/permissions/>
 
 Load this file when converting an existing V1 agent, or when a user on V1 asks
@@ -44,7 +44,7 @@ what changes in V2.
 | Provider pass-through keys (`reasoningEffort`, and so on) | A model variant | Same reason |
 | `maxSteps` | `steps` | `steps` already existed in V1 |
 | `steps`, `description`, `mode`, `hidden`, `color` | same name | See behavior changes below |
-| `name` inside a V1 JSON agent | remove | Ignored by V2 with a warning |
+| `name` inside a V1 JSON agent | remove | Ignored by V2 with a warning (a Markdown agent file's `name` frontmatter sets its ID since 2.4.3) |
 | `small_model` (top level) | `agents.title.model` | |
 | `subagent_depth` (top level) | `experimental.subagent_depth` | V2 ignores top-level with a warning |
 

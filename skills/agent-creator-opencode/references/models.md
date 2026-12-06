@@ -3,7 +3,7 @@
 Model ID format, variants, and common provider values for OpenCode agents. Applies
 to both V1 and V2; syntax differences are called out.
 
-**Sources (checked 2026-11-29):**
+**Sources (checked 2026-12-06):**
 
 - <https://docs.github.com/en/copilot/reference/ai-models/supported-models>
 - <https://docs.github.com/en/copilot/reference/ai-models/model-comparison>
@@ -77,7 +77,7 @@ OpenCode IDs use the `github-copilot/` provider prefix.
 
 > [!NOTE]
 > The table lists models on GitHub's supported-models page whose IDs also appear
-> under `github-copilot` in the models.dev catalog (2026-11-29). Model
+> under `github-copilot` in the models.dev catalog (2026-12-06). Model
 > availability changes often. Re-check with `/models` or `opencode models`
 > before hard-coding a model on an agent.
 
@@ -112,8 +112,9 @@ OpenCode IDs use the `github-copilot/` provider prefix.
 
 ### Retired — avoid for new agents
 
-| Model ID | Status on GitHub (2026-11-29) | Suggested replacement |
+| Model ID | Status on GitHub (2026-12-06) | Suggested replacement |
 |---|---|---|
+| Claude Opus 4.8 (fast mode) (preview) | Retired 2026-11-30 | `claude-opus-5.5` |
 | `github-copilot/claude-opus-5` | Retired 2026-11-16 | `claude-opus-5.5` |
 | `github-copilot/claude-opus-4.8` | Retired 2026-11-16 except annual Pro/Pro+ subscribers | `claude-opus-5.5` |
 | `github-copilot/gpt-5.6-terra` | Retired 2026-11-16 | `gpt-6.1-terra` |
@@ -132,7 +133,7 @@ OpenCode IDs use the `github-copilot/` provider prefix.
 
 The models.dev catalog can lag GitHub: on 2026-11-22 it still listed `claude-opus-5`, `gpt-5.6-terra`, `claude-opus-4.7`, `gemini-3.5-flash`,
 `gemini-3.6-flash`, `gemini-3.7-flash`, `kimi-k2.7-code`, `gpt-5.4`, `gpt-5.4-mini`, `gpt-5.5`, and `gpt-5-mini` under `github-copilot` after
-GitHub retired them; by 2026-11-29 it had dropped all of them (it keeps `claude-opus-4.8` and `claude-sonnet-4.6`, which remain for
+GitHub retired them; by 2026-11-29 and still on 2026-12-06 it had dropped all of them (it keeps `claude-opus-4.8` and `claude-sonnet-4.6`, which remain for
 annual subscribers). Check GitHub's retirement table, not the catalog, before choosing a model that looks old.
 
 ### Extreme-cost models — do not auto-select
@@ -143,7 +144,7 @@ annual subscribers). Check GitHub's retirement table, not the catalog, before ch
 >
 > | Model | Why gated |
 > |---|---|
-> | Claude Opus 4.8 (fast mode) (preview) | Fast-mode cost class. Not in the models.dev `github-copilot` catalog; confirm the exact ID with `/models`. |
+> | Claude Opus 4.8 (fast mode) (preview) | Fast-mode cost class; retired on GitHub 2026-11-30. Not in the models.dev `github-copilot` catalog; confirm the exact ID with `/models`. |
 > | `github-copilot/claude-fable-5` | Extreme cost; not under GitHub's ZDR agreement; org enablement required |
 > | `github-copilot/claude-fable-5.1` | Same as Fable 5 |
 > | `github-copilot/claude-fable-5.2` | Same as Fable 5 (added to the catalog 2026-11-09; GitHub lists it with the same data-retention caveat) |
@@ -185,11 +186,11 @@ annual subscribers). Check GitHub's retirement table, not the catalog, before ch
 
 ## Other common providers
 
-IDs below appear in the models.dev catalog on 2026-11-29.
+IDs below appear in the models.dev catalog on 2026-12-06.
 
 | Provider | Example model IDs |
 |---|---|
-| Anthropic | `anthropic/claude-sonnet-5`, `anthropic/claude-sonnet-5-5`, `anthropic/claude-sonnet-4-5`, `anthropic/claude-haiku-5-5`, `anthropic/claude-haiku-4-5` |
+| Anthropic | `anthropic/claude-sonnet-5`, `anthropic/claude-sonnet-5-5`, `anthropic/claude-sonnet-4-6`, `anthropic/claude-haiku-5-5`, `anthropic/claude-haiku-4-5` |
 | OpenAI | `openai/gpt-6.1-sol`, `openai/gpt-5.5`, `openai/gpt-5.3-codex`, `openai/gpt-5-mini` |
 | OpenCode Zen | `opencode/gpt-5.3-codex`, `opencode/claude-sonnet-5`, `opencode/claude-sonnet-5-5` |
 | Local (V2 auto-discovery) | `ollama/<model>`, `lmstudio/<model>`, `vllm/<model>` |
