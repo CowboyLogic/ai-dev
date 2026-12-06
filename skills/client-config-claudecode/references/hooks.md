@@ -55,6 +55,7 @@ A `UserPromptSubmit` hook in a skill's own frontmatter first runs on the prompt 
 | `InstructionsLoaded` | CLAUDE.md/.claude/rules loaded | `session_start`, `nested_traversal`, `path_glob_match`, `include`, `compact` | No |
 | `UserPromptSubmit` | Before Claude processes user input | none | Yes |
 | `UserPromptExpansion` | Before a slash command expands into a prompt | command name | Yes |
+| `Interrupt` | Changelog only (v2.1.335; not on the hooks docs page, so it is unclear whether it is a settings hook event or one for mods, and the validator doesn't list it): fires when a turn is interrupted and says whether a person, another session or the system stopped it | unknown | unknown |
 | `PreSkillShellCommand` | Before a skill's injected shell command (`` !`cmd` `` or a ` ```! ` block) runs; `PreToolUse` does not fire for these (v2.1.332+) | tool that runs it: `Bash`, `PowerShell` | Yes (block only) |
 | `MessageDisplay` | While an assistant message streams to screen (display-only, transcript/Claude keep original text) | none | No |
 | `PreToolUse` | Before tool execution | Tool name: `Bash`, `Edit`, `Write`, `Read`, `Glob`, `Grep`, `Agent`, `WebFetch`, `WebSearch`, `AskUserQuestion`, `ExitPlanMode`, MCP tools | Yes |
@@ -234,6 +235,8 @@ Command hooks receive one JSON object on stdin; `http` hooks receive the same ob
 | `agent_id`, `agent_type` | Which subagent, teammate, or `--agent` session the hook fired in. `agent_id` appears for subagents and in-process teammates; `agent_type` is also set for `--agent` sessions |
 
 Only `SessionStart` hooks can receive a `model` field, and not always. `PreModelSwitch`/`PostModelSwitch` receive `from_model` and `to_model`. There is no `$CLAUDE_MODEL` environment variable.
+
+**Bash file changes:** when a Bash command changes files in a Git repository, a `PostToolUse` hook gets `tool_response.bashEditDiff` (v2.1.269+; public beta, best effort, shape may change; use it to find what to review, not to enforce policy). Recording is on in every permission mode only with `bashEditDiffEnabled`; otherwise just in auto and `bypassPermissions` modes. Fields: `changedFiles` (absolute paths, at most 200), `createdFiles` and `deletedFiles` (subsets of `changedFiles` Claude Code can tell were created or deleted; absent when empty; v2.1.335+), `files` (diffs of up to 5 files, with `created` or `deleted` set), `moreFiles` (count with no diff) and `unavailable`.
 
 Command hooks on macOS and Linux run in their own session with no controlling terminal, so they can't open `/dev/tty`; return `systemMessage` or `terminalSequence` JSON instead.
 

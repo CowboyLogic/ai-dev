@@ -2,6 +2,36 @@
 
 Changes to the `client-config-claudecode` skill, newest first.
 
+## 2026-12-06 — v2.10 (verified against Claude Code 2.1.337)
+
+Basis: Claude Code 2.1.337 (published to npm 2026-12-04; `latest` and `next`, `stable` is 2.1.332),
+the 2.1.333–2.1.337 changelog (read from the repository `CHANGELOG.md`), and the
+`code.claude.com/docs` pages fetched 2026-12-06. The Claude Code binary was not run. Claims only
+the changelog supports are labeled "changelog only".
+
+- `references/settings-schema.md`: adds the managed-only `allowedAdminConsoleOrgUUIDs` key
+  (v2.1.336; settings-reference and managed-settings docs) and the `/status` "Partly applied
+  sources" line. `modelSettings` now lists its `autoCompactWindow` field (v2.1.288; the `/config`
+  Auto-compact window row saves there from v2.1.334), which the row had left out. Changelog only:
+  an Enterprise Admin Console organization's hooks and status line apply at sign-in, and sign-in
+  keeps the machine's managed allow rules and default mode.
+- `scripts/validate-settings.py`: recognizes `allowedAdminConsoleOrgUUIDs` as a managed-only key.
+- `references/mcp.md`: adds `claude mcp add --web` (docs: v2.1.330, v2.1.332 on Team and
+  Enterprise). Changelog only: `allowedMcpServers` no longer blocks Claude Code's own Artifacts
+  server (v2.1.337).
+- `references/permissions.md`: `CLAUDE_CODE_DISABLE_UNCHECKED_ACTIONS_ERROR` and the v2.1.337
+  `is_error` result for a run where auto mode could not check an action (env-vars docs). Changelog
+  only: auto mode reviews more Bash and PowerShell commands (v2.1.336).
+- `references/hooks.md`: documents `tool_response.bashEditDiff` for `PostToolUse`, including the
+  `createdFiles` and `deletedFiles` fields (v2.1.335; hooks docs). Records the `Interrupt` event
+  as changelog only and unplaced: the hooks docs page does not list it, so it may be a mod event.
+- `skills/agent-creator-claudecode`: the sub-agents docs field table is unchanged, so the field list
+  and validator are unchanged; verification banners and dates are refreshed.
+- Not covered: the 2.1.333–2.1.337 changes to Code Mode, mods, plugins, self-hosted runners, the
+  gateway, VS Code and the terminal UI; the `built_in` field on MCP server details that hooks
+  receive (v2.1.337, changelog only, no documented hook shape); and environment variables outside
+  the four docs pages in `sources.json` (for example `CLAUDE_CODE_WEBFETCH_SILENCE_MS`).
+
 ## 2026-11-29 — v2.9 (verified against Claude Code 2.1.332)
 
 Basis: Claude Code 2.1.332 (published to npm 2026-11-24; `latest` and `next`, `stable` is 2.1.326),
