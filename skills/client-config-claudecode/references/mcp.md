@@ -180,7 +180,7 @@ These control MCP behavior; the servers themselves are in `~/.claude.json` / `.m
 | `enableAllProjectMcpServers` | Auto-approve all project `.mcp.json` servers |
 | `enabledMcpjsonServers` | Approve specific servers from `.mcp.json` |
 | `disabledMcpjsonServers` | Block specific servers from `.mcp.json` |
-| `allowedMcpServers` | Allowlist (any file; entries merge unless `allowManagedMcpServersOnly`). Each entry has exactly one of `serverName`, `serverCommand`, `serverUrl`; `[]` blocks every user-added server. `managed-mcp.json` servers need no entry; the allowlist checks one only when it uses `${VAR}` expansion outside `env` (v2.1.305+; before that it also checked servers using `${VAR}` only in `env`, so a server your allowlist left out starts loading on upgrade; add `deniedMcpServers` entries to keep it off) |
+| `allowedMcpServers` | Changelog only (v2.1.337): no longer blocks Claude Code's own Artifacts server (`deniedMcpServers` and the organization's Artifacts setting still do). Allowlist (any file; entries merge unless `allowManagedMcpServersOnly`). Each entry has exactly one of `serverName`, `serverCommand`, `serverUrl`; `[]` blocks every user-added server. `managed-mcp.json` servers need no entry; the allowlist checks one only when it uses `${VAR}` expansion outside `env` (v2.1.305+; before that it also checked servers using `${VAR}` only in `env`, so a server your allowlist left out starts loading on upgrade; add `deniedMcpServers` entries to keep it off) |
 | `deniedMcpServers` | Denylist (any file; always merges). Same entry shape; `serverName` can name a connector such as `"claude.ai Slack"`. Changelog only (v2.1.318): `serverUrl` entries also block Anthropic-provided servers whose upstream URL matches, and connectors in cloud sessions and on self-hosted runners, where the session is given the connector's own URL; to deny a connector otherwise, deny it by name. Changelog only (v2.1.330): a `serverName` entry hides only the named claude.ai connector, not others at its URL; to block them all, deny the exact URL |
 | `allowManagedMcpServersOnly` | (managed) Only managed servers allowed |
 | `disableDirectMcpSkills` | *(Managed only)* `true` turns off skills from servers other than connectors; `false` allows them for Team and Enterprise `/login` sessions (v2.1.331+; unset = off there). A `true` in any admin source wins; a `false` in the Windows HKCU registry is ignored |
@@ -217,6 +217,8 @@ Pattern: `mcp__<server-name>__<tool-name>` (bare `mcp__<server>` also matches al
 ---
 
 ## Add a new MCP server
+
+**As a claude.ai connector from the terminal:** `claude mcp add --web <name> <https-url>` adds a remote server to your claude.ai account instead of your Claude Code configuration (requires a claude.ai login and v2.1.330+ on Pro, Max or Ultra; v2.1.332+ on Team or Enterprise, where an Owner may need to add the connector). It opens claude.ai to click Connect or add the connector, waits up to 10 minutes, then run `/reload-plugins` or start a new session and check `/mcp`. `claude mcp remove` can't remove a connector. It needs feature-flag fetching, so on third-party providers or a Claude apps gateway use `claude mcp add --transport http`.
 
 Prefer `claude mcp add` / `claude mcp add-json --scope user`. To hand-edit at user scope, add the entry to the top-level `mcpServers` object in `~/.claude.json` (not settings.json); local-scope servers live under `projects["<path>"].mcpServers` instead.
 

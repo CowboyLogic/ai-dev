@@ -125,7 +125,8 @@ USER_LOCAL_OR_MANAGED_KEYS = {
 }
 MANAGED_ONLY_KEYS = {
     "allowAllClaudeAiMcps", "allowClaudeInChromeWithManagedMcp", "allowManagedHooksOnly",
-    "allowManagedMcpServersOnly", "allowManagedPermissionRulesOnly", "allowedChannelPlugins",
+    "allowManagedMcpServersOnly", "allowManagedPermissionRulesOnly", "allowedAdminConsoleOrgUUIDs",
+    "allowedChannelPlugins",
     "allowedProviders", "availableModelsMatch", "blockedMarketplaces", "browserExternalPageTools",
     "channelsEnabled", "claudeMd", "deniedModels", "disableBrowserExternalNavigation", "disableDirectMcpSkills",
     "disableCommandPluginSources", "disableDesktopLocalSessions", "disableMobileSimulatorTools",
