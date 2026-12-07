@@ -162,7 +162,10 @@ map; `tools` is deprecated. Built-ins: `build`, `plan`, `general`, `explore`,
   launched by another agent (V2 `subagent` tool, V1 Task tool or `@mention`).
 - Scope: project `.opencode/agents/` for repo-specific, global
   `~/.config/opencode/agents/` for personal tools. The file name (V2: path
-  relative to `agents/`) becomes the agent ID; use lowercase kebab-case.
+  relative to `agents/`) becomes the agent ID; use lowercase kebab-case. V2
+  only: a string `name` frontmatter field overrides that ID, and any
+  `agents.<id>` config entry must then use the same ID to merge with the file,
+  so omit `name` unless you need a different ID (`references/v2/agents.md`).
 
 ### Step 2 — Write the prompt
 

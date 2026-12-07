@@ -46,7 +46,7 @@ field in an override, or use a different name.
 | `disabled` | No | `true` prevents connection (default `false`) |
 | `codemode` | No | `false` exposes tools directly instead of through Code Mode (default `true`) |
 | `timeout` | No | Per-server `{startup, catalog, execution}` overrides |
-| `protocol` | No | `auto` (default since 2.4.0: probes for the `2026-07-28` revision, then falls back to the legacy handshake), `legacy`, or `2026-07-28` (2.4.2 schema and 2.4.0 release notes; through 2.3.2 the default was `legacy`) |
+| `protocol` | No | `auto` (default since 2.4.0: probes for the `2026-07-28` revision, then falls back to the legacy handshake), `legacy`, or `2026-07-28` (2.4.5 schema and 2.4.0 release notes; through 2.3.2 the default was `legacy`) |
 | `pool` | No | `true` shares one connection across directories with identical settings (default `false`; 2.2.6). See [Shared connections](#shared-connections) |
 
 ## Remote (Streamable HTTP)
