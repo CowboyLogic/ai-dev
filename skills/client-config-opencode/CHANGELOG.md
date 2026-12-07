@@ -27,7 +27,10 @@ still the newest V1 tag. Sources are the tag diff `v2.4.2...v2.4.5` of the Engli
 - `references/v2/plugins.md`: `ctx.catalog` removed in favor of `ctx.provider` and `ctx.model`, `session.http.request`
   `event.response`, `context.tool.call`.
 - `references/v2/cli.md`: `session.find` keybind.
-- `sources.json`: pins moved to `v2.4.5`.
+- `sources.json`: pins moved to `v2.4.5`, and the `v2.4.5` `config/policy.ts` (permissions) and `config/model.ts`,
+  `model-compatibility.ts`, and `model.ts` (providers) sources this refresh used are now pinned; `covers` text re-dated.
+- `references/v2/mcp.md`: the `protocol` field row now cites the 2.4.5 schema.
+- `agent-creator-opencode` `SKILL.md` Step 1: notes that V2 `name` frontmatter overrides the path-derived agent ID.
 - Not changed: Desktop, TUI, SDK, ACP, enterprise, OpenTelemetry export, Docker and Console changes, the GPT-6.2 prompt
   work, bundled ripgrep, Code Mode catalog and `@input` parsing, new themes, and `opencode://` link confirmations, which
   have no configuration or agent-authoring surface here.

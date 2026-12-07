@@ -77,15 +77,16 @@
         "https://raw.githubusercontent.com/anomalyco/opencode/v2.4.5/packages/core/src/flag/resolve.ts",
         "https://raw.githubusercontent.com/anomalyco/opencode/v2.4.5/packages/schema/src/automation.ts"
       ],
-      "covers": "V2: config locations/precedence (system directory, macOS managed preferences), all top-level fields, ignored V1 fields, commands, skills, formatters, compaction (percentage buffer), media, websearch, warming, references, worktree, instructions (loaded), variable substitution, experimental settings, service env, background service and remote pairing, V2 release notes (CHANGELOG.md: live `dev` copy for new entries, plus the `v2.4.2` tag this refresh used), pinned v2.4.2 config schema source (top-level `timezone` and `automations`, `compaction.background`, experimental keys, feature-flag registry with opt-in-only and local-only flags, flag resolver, automation schema), `CLAUDE.md` instruction fallback"
+      "covers": "V2: config locations/precedence (system directory, macOS managed preferences), all top-level fields, ignored V1 fields, commands, skills, formatters, compaction (percentage buffer), media, websearch, warming, references, worktree, instructions (loaded), variable substitution, experimental settings, service env, background service and remote pairing, V2 release notes (CHANGELOG.md: live `dev` copy for new entries, plus the `v2.4.5` tag this refresh used), pinned v2.4.5 config schema source (top-level `timezone` and `automations`, `compaction.background`, experimental keys, feature-flag registry with opt-in-only and local-only flags, flag resolver, automation schema), `CLAUDE.md` instruction fallback"
     },
     "references/v2/permissions.md": {
       "urls": [
         "https://opencode.ai/v2/docs/permissions/",
         "https://opencode.ai/v2/docs/policies/",
-        "https://opencode.ai/v2/docs/tools/"
+        "https://opencode.ai/v2/docs/tools/",
+        "https://raw.githubusercontent.com/anomalyco/opencode/v2.4.5/packages/schema/src/config/policy.ts"
       ],
-      "covers": "V2: ordered permissions rules, actions/resources, defaults (external_directory allowed), approvals, policies (provider.use, tool.use, integration.connect, integration.use, mcp.use, skill.use, plugin.use, websearch.use; experimental.policies is the deprecated location), policy precedence"
+      "covers": "V2: ordered permissions rules, actions/resources, defaults (external_directory allowed), approvals, policies (provider.use, tool.use, integration.connect, integration.use, mcp.use, skill.use, plugin.use, websearch.use; experimental.policies is the deprecated location), policy precedence, pinned v2.4.5 policy schema (experimental.tool.auto and experimental.permission.save actions)"
     },
     "references/v2/agents.md": {
       "urls": ["https://opencode.ai/v2/docs/agents/"],
@@ -96,16 +97,19 @@
         "https://opencode.ai/v2/docs/mcp-servers/",
         "https://raw.githubusercontent.com/anomalyco/opencode/v2.4.5/packages/schema/src/mcp.ts"
       ],
-      "covers": "V2: mcp.servers, local/remote fields, snake_case OAuth and client registration (pre-registered, CIMD, DCR), timeout object, protocol (default from the pinned v2.4.2 schema), Code Mode, resources, server instructions, input requests, tool naming, CLI"
+      "covers": "V2: mcp.servers, local/remote fields, snake_case OAuth and client registration (pre-registered, CIMD, DCR), timeout object, protocol (default from the pinned v2.4.5 schema), Code Mode, resources, server instructions, input requests, tool naming, CLI"
     },
     "references/v2/providers.md": {
       "urls": [
         "https://opencode.ai/v2/docs/providers/",
         "https://opencode.ai/v2/docs/models/",
         "https://opencode.ai/v2/docs/cli/providers/",
-        "https://opencode.ai/v2/docs/claude-agent/"
+        "https://opencode.ai/v2/docs/claude-agent/",
+        "https://raw.githubusercontent.com/anomalyco/opencode/v2.4.5/packages/schema/src/config/model.ts",
+        "https://raw.githubusercontent.com/anomalyco/opencode/v2.4.5/packages/schema/src/model-compatibility.ts",
+        "https://raw.githubusercontent.com/anomalyco/opencode/v2.4.5/packages/schema/src/model.ts"
       ],
-      "covers": "V2: providers map, packages, settings/headers/body, models and variants array, capabilities.reasoning, compatibility and prompt caching, request encoding, model references, ChatGPT sign-in and Claude Agent, Bedrock/Vertex/Azure/Copilot/local runtimes, credential storage"
+      "covers": "V2: providers map, packages, settings/headers/body, models and variants array, capabilities.reasoning, compatibility and prompt caching, request encoding, model references, ChatGPT sign-in and Claude Agent, Bedrock/Vertex/Azure/Copilot/local runtimes, credential storage, pinned v2.4.5 model and compatibility schema (model type list, requireSignature, supportsSystemUpdates)"
     },
     "references/v2/cli.md": {
       "urls": [
