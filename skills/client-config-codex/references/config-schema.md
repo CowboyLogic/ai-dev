@@ -134,7 +134,7 @@ Semantics and permission profiles live in `permissions.md`. Keys to recognize:
 | Key | Values |
 |-----|--------|
 | `approval_policy` | `on-request` \| `never` \| `{ granular = { sandbox_approval, rules, mcp_elicitations, request_permissions, skill_approval } }` |
-| `approvals_reviewer` | `user` \| `auto_review`. Release-note conflict, not resolved: 0.175.0 says eligible OpenAI sessions default to automatic approval review, and 0.176.0 says approval requests go to the user by default (manual review). Set it explicitly where behavior matters |
+| `approvals_reviewer` | `user` \| `auto_review`. At 0.177.4 the default is `user` (manual review) when no CLI or config override is set and managed requirements permit it: the 0.176.0 release notes say approval requests go to the user by default, and a review of the tagged config loader confirmed it. This supersedes the 0.175.0 note that eligible OpenAI sessions defaulted to automatic review, which is a version change, not a conflict at the target. Managed requirements can still restrict the value |
 | `sandbox_mode` | `read-only` \| `workspace-write` \| `danger-full-access` |
 | `sandbox_workspace_write.*` | `writable_roots`, `network_access`, `exclude_tmpdir_env_var`, `exclude_slash_tmp` |
 | `default_permissions` | `:read-only`, `:workspace`, `:danger-full-access`, or a custom name; never combine with `sandbox_mode` |
