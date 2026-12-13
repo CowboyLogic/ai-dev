@@ -217,11 +217,13 @@ is authoritative, not the filename.
 The general docs and the sibling skill differ on one point:
 
 > [!NOTE]
-> The fetched subagents docs say a custom agent file can set `sandbox_mode`, `mcp_servers`, and
-> other `config.toml` keys, and that unset ones inherit from the parent. Live probes recorded in
-> `agent-creator-codex` show Codex applies only a bounded set of role-file keys and ignores
-> `sandbox_mode`, `approval_policy`, and `mcp_servers` (the child inherits the parent's). Follow
-> `agent-creator-codex`, not the general docs, when the two differ.
+> Earlier fetches of the subagents docs said a custom agent file can set `sandbox_mode`,
+> `mcp_servers`, and other `config.toml` keys. The docs re-fetched on 2026-12-13 now say
+> `sandbox_mode`, `approval_policy`, `model_provider`, and `mcp_servers` in a custom agent file
+> "don't override the parent configuration", which matches the live probes recorded in
+> `agent-creator-codex` (Codex applies only a bounded set of role-file keys; the child inherits
+> the parent's). The disagreement is resolved at 0.177.4. Follow `agent-creator-codex` for the
+> role-file key set.
 
 `codex agents` (top-level) is unrelated to custom agent files. It browses agent **sessions** on
 the shared local app-server daemon.

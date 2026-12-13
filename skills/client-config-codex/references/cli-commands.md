@@ -90,7 +90,7 @@ codex --enable unified_exec --profile review
 | `--oss`, `--local-provider lmstudio\|ollama` | Use an open-source local provider |
 | `-s`, `--sandbox MODE` | `read-only`, `workspace-write`, `danger-full-access` |
 | `-a`, `--ask-for-approval POLICY` | `on-request` or `never` (interactive commands only; `codex exec` rejects it) |
-| `--approve-for-me` | Route approval requests through automatic review under the `workspace-write` sandbox. Release notes: it applies only to the initial conversation, not ones opened with `/new` or `/resume` (0.174.0, 0.175.0) |
+| `--approve-for-me` | Route approval requests through automatic review under the `workspace-write` sandbox. Release notes: in the ordinary launch it applies only to the initial conversation, not ones opened with `/new` or `/resume` (0.174.0, 0.175.0). The exception is `codex agents`, where the tagged CLI help says it applies throughout the session |
 | `--dangerously-bypass-approvals-and-sandbox` | No prompts, no sandbox; only inside an externally sandboxed environment |
 | `--dangerously-bypass-hook-trust` | Run enabled hooks without persisted hook trust for this invocation |
 | `--search` | Live web search; default is cached mode |
