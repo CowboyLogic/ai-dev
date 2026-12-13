@@ -1,7 +1,7 @@
 # CLI Commands, Options, and Slash Commands
 
 Run `codex --help` or `codex <command> -h` for built-in help. Run `/` in a session to open the
-slash-command popup. Flag tables below were verified against `codex-cli 0.163.0`; the `0.164.0`-`0.166.0` additions marked in the tables come from the release notes and the `rust-v0.166.0` source, and the binary was not run; slash commands come
+slash-command popup. Flag tables below were verified against `codex-cli 0.163.0`; the `0.164.0`-`0.166.0` additions marked in the tables come from the release notes and the `rust-v0.166.0` source, and the `0.167.0`-`0.177.4` additions marked "(release notes)" come from the GitHub release notes alone (checked 2026-12-13). The binary was not run for any of them; slash commands come
 from the Codex docs and release notes and cannot be listed from the terminal.
 
 > [!NOTE]
@@ -31,16 +31,16 @@ invocation and wins over the file.
 | `codex debug models\|prompt-input\|app-server` | Debugging tools |
 | `codex sandbox [COMMAND]...` | Run a command under the Codex sandbox; `codex sandbox uninstall` removes the legacy Windows sandbox's machine-wide accounts and network rules |
 | `codex execpolicy check -r RULES... COMMAND...` | Check execpolicy rule files against a command (preview; not listed in `codex --help`, but `codex help execpolicy` works). Flags: `--pretty`, `--resolve-host-executables` |
-| `codex agents` | Browse all agent sessions on the shared local app-server daemon (the agent command center). Takes `--remote`, `--remote-auth-token-env`, `-C`, `--no-alt-screen` |
+| `codex agents` | Browse all agent sessions on the shared local app-server daemon (the agent command center). Takes `--remote`, `--remote-auth-token-env`, `-C`, `--no-alt-screen`; `--no-daemon` is new in 0.167.0 (release notes) |
 | `codex migrate-rollouts [--apply]` | Report, or with `--apply` migrate, legacy local sessions to paginated thread history. Also `--thread ID`, `--max-mib-per-second N`, `--json`, `--verbose` |
 | `codex app [PATH]` | Open a workspace in the ChatGPT desktop app (macOS, Windows); offers the installer when missing |
-| `codex apply TASK_ID` (`codex a`) | Apply the latest diff from a Codex cloud task with `git apply` |
-| `codex cloud [list\|exec\|status\|apply\|diff]` | Browse and submit Codex cloud tasks (experimental). `exec --env ENV_ID [--attempts N] [--branch B] [QUERY]`; `list [--env ID] [--limit N] [--cursor C] [--json]`; `status TASK_ID`; `apply`/`diff TASK_ID [--attempt N]` |
+| `codex exec --cloud` | Run a Codex Cloud task from a script, resume Cloud threads, and stream JSON output (0.175.0 release notes; not in the published CLI page). Replaces `codex cloud` and `codex apply` |
 | `codex completion [SHELL]` | Shell completion script: `bash` (default), `elvish`, `fish`, `powershell`, `zsh` |
 | `codex update` | Self-update when the installed release supports it |
 | `codex app-server`, `codex remote-control`, `codex exec-server` | Experimental server tooling; may change without notice |
 
 `codex mcp-server` was removed (the docs point to the Codex app server); `0.163.0` confirms it is gone.
+`codex cloud` and `codex apply` were removed in 0.175.0 (release notes); the published CLI page no longer lists them. Use `codex exec --cloud`. `codex --cloud` starts a Cloud chat, `codex resume --cloud` reopens one, and `--env ENV_ID` picks the environment (0.174.0 release notes).
 
 Experimental server tooling, from `-h` on 0.163.0:
 
@@ -66,7 +66,7 @@ These apply to `codex` and propagate to most subcommands. Run the subcommand's `
 
 | Flag | Purpose |
 |------|---------|
-| `-c`, `--config key=value` | Override a config value; dotted path for nested keys; value parsed as TOML, else a literal string |
+| `-c`, `--config key=value` | Override a config value; dotted path for nested keys; value parsed as TOML, else a literal string. The 0.175.0 release notes deprecate it and limit it to legacy config keys, preferring dedicated flags or `config.toml`; the published CLI page still documents it without a deprecation (source conflict, recorded not resolved) |
 | `-p`, `--profile NAME` | Layer `$CODEX_HOME/<NAME>.config.toml` on top of the base user config |
 | `--enable FEATURE` / `--disable FEATURE` | Repeatable; equivalent to `-c features.<name>=true` / `false` |
 | `--strict-config` | Error when `config.toml` has fields this version does not recognize |
@@ -90,7 +90,7 @@ codex --enable unified_exec --profile review
 | `--oss`, `--local-provider lmstudio\|ollama` | Use an open-source local provider |
 | `-s`, `--sandbox MODE` | `read-only`, `workspace-write`, `danger-full-access` |
 | `-a`, `--ask-for-approval POLICY` | `on-request` or `never` (interactive commands only; `codex exec` rejects it) |
-| `--approve-for-me` | Route approval requests through automatic review under the `workspace-write` sandbox |
+| `--approve-for-me` | Route approval requests through automatic review under the `workspace-write` sandbox. Release notes: it applies only to the initial conversation, not ones opened with `/new` or `/resume` (0.174.0, 0.175.0) |
 | `--dangerously-bypass-approvals-and-sandbox` | No prompts, no sandbox; only inside an externally sandboxed environment |
 | `--dangerously-bypass-hook-trust` | Run enabled hooks without persisted hook trust for this invocation |
 | `--search` | Live web search; default is cached mode |
@@ -173,6 +173,7 @@ Piped stdin plus a prompt argument is appended as a `<stdin>` block. Default out
 | `--ignore-rules` | Skip user and project execpolicy `.rules` files |
 | `--thread-source SOURCE` | Source classification for new or forked threads |
 
+| `--trust` | Save project trust for the run (`codex exec` and `codex review`; 0.169.0 release notes). The same notes say non-interactive runs now require explicit project trust, and under `--sandbox workspace-write` project config and MCP servers stay disabled in untrusted directories |
 | `--cyber-access-program standard\|daybreak_blue\|daybreak_red` | Per-turn Cyber access program (OpenAI provider only; not supported with `review`; `fork` requires a prompt). Added in 0.161.0 |
 
 `exec` also takes `-m`, `-p`, `-s`, `-C`, `-i`, `--add-dir`, `--oss`, `--local-provider`, `--worktree`,
@@ -314,15 +315,18 @@ Availability varies by model, platform, and state. Codex hides `/fast` when the 
 | `/config` | New in 0.163.0: search preferences across categories, change supported settings immediately, and see which changes need a restart (release notes). The pickers listed under TUI settings below persist to `config.toml` |
 | `/daemon` | Manage the local background server. 0.163.0 release notes: restart a managed background server, with a warning about work the restart could interrupt, and automatic reconnection. The docs say confirming an update exits Codex and may interrupt active work; for a remote connection, manage the server on its host |
 | `/warnings` | View retained warnings and their diagnostic details |
-| `/status` | Active model, approval policy, writable roots, token usage |
+| `/status` | Active model, approval policy, writable roots, token usage. 0.174.0 release notes: a tabbed modal with live usage, rate limits, and confirmed permissions; 0.175.0: also shows rate limits reported by custom model providers |
+| `/rc`, `/remote` | Manage local remote control and show device pairing codes (0.171.0 release notes; not in the published docs) |
 | `/usage [daily\|weekly\|cumulative]` | Account token activity or reset redemption |
 | `/debug-config` | Config layers (lowest precedence first) and policy sources |
-| `/diff` | Git diff including untracked files |
+| `/diff` | Git diff including untracked files. 0.175.0 release notes: shows staged, unstaged, and untracked changes across the whole worktree, including from a subdirectory; 0.174.0: opens in a sidebar tab beside the chat |
 | `/review` | Review the working tree; honors `review_model` in `config.toml` |
 | `/feedback` | Send logs to the maintainers |
 | `/init`, `/logout` | Write an `AGENTS.md` scaffold in the current directory / clear local credentials |
 
 ### TUI settings
+
+`tui.max_conversation_width` limits conversation and prompt width on wide terminals (0.175.0; confirmed in the published CLI customization page), `tui.notification_method = "osc777"` selects OSC 777 terminal notifications (0.168.0 release notes), and `features.tui_workspace` docks side conversations or a task list beside the main chat (0.168.0 and 0.174.0 release notes; mentioned in the published page).
 
 `/tui` (choose the TUI mode for the next launch), `/theme` (`tui.theme`; custom `.tmTheme` files go in `$CODEX_HOME/themes`), `/statusline`
 (`tui.status_line`), `/title` (`tui.terminal_title`), `/keymap` (`tui.keymap`; context bindings

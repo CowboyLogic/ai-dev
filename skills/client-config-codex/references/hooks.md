@@ -1,7 +1,7 @@
 # Hooks Reference
 
 Hooks run scripts (or MCP tools) at lifecycle points in a Codex session. They are enabled by
-default. Verified against codex-cli 0.163.0.
+default. Verified against codex-cli 0.163.0. Additions marked "release notes" come from the GitHub release notes for 0.167.0-0.177.4 alone (checked 2026-12-13; binary not run).
 
 ## Where hooks are loaded from
 
@@ -64,6 +64,8 @@ hooks = false   # turn all hooks off
 - `codex features enable hooks` / `codex features disable hooks` write the flag to `config.toml`.
   `--enable hooks` / `--disable hooks` override it for one run.
 - Admins can pin it in `requirements.toml` with `[features].hooks = true` (enforce) or `false`.
+
+Release notes only: synchronous command and MCP tool hooks can set `onFailure` to `block`, so a failed `PreToolUse` check stops the tool from running (0.173.0); `PreToolUse` hooks run before direct Guardian policy checks (0.167.0); a `Stop` hook can continue a turn (0.174.0); patch hooks run for intercepted `apply_patch` commands (0.175.0); and `UserPromptSubmit` hooks that allow a prompt can report messages (0.176.0). The `onFailure` key is not in the published hooks page, so confirm it before relying on it.
 
 `codex features list` also lists `plugin_hooks` as `removed`. Do not set it; 0.163.0 accepts it
 without error but it does nothing.

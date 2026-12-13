@@ -2,7 +2,7 @@
 
 Covers the Codex configuration directory, `config.toml` layers, profile files, project trust,
 model providers, feature flags, telemetry and notifications, managed configuration, environment
-variables, and authentication. Verified against `codex-cli 0.163.0`; 0.164.0-0.166.0 additions are marked inline.
+variables, and authentication. Verified against `codex-cli 0.163.0`; 0.164.0-0.166.0 additions are marked inline. 0.167.0-0.177.4 additions marked "release notes" come from the GitHub release notes alone (checked 2026-12-13); the binary was not run.
 
 Permissions and sandboxing (`[permissions.<name>]`, network proxy rules) are in `permissions.md`.
 CLI commands and flags are in `cli-commands.md`. Hooks, MCP, skills, agents, and plugins have their
@@ -134,7 +134,7 @@ Semantics and permission profiles live in `permissions.md`. Keys to recognize:
 | Key | Values |
 |-----|--------|
 | `approval_policy` | `on-request` \| `never` \| `{ granular = { sandbox_approval, rules, mcp_elicitations, request_permissions, skill_approval } }` |
-| `approvals_reviewer` | `user` \| `auto_review` |
+| `approvals_reviewer` | `user` \| `auto_review`. Release-note conflict, not resolved: 0.175.0 says eligible OpenAI sessions default to automatic approval review, and 0.176.0 says approval requests go to the user by default (manual review). Set it explicitly where behavior matters |
 | `sandbox_mode` | `read-only` \| `workspace-write` \| `danger-full-access` |
 | `sandbox_workspace_write.*` | `writable_roots`, `network_access`, `exclude_tmpdir_env_var`, `exclude_slash_tmp` |
 | `default_permissions` | `:read-only`, `:workspace`, `:danger-full-access`, or a custom name; never combine with `sandbox_mode` |
@@ -215,6 +215,8 @@ set = { MY_FLAG = "1" }
 - `tui.disable_paste_burst`: `true` disables burst-paste detection entirely; default `false`. It
   overrides the legacy top-level `disable_paste_burst`.
 - `tui.status_line_use_colors`: color status-line items from the active syntax theme; default `true`.
+- `tui.max_conversation_width`: caps conversation and prompt width on wide terminals (0.175.0; in the published config reference).
+- `tui.notification_method = "osc777"`: OSC 777 terminal notifications (0.168.0 release notes).
 - `tui.session_picker_view`: `comfortable` \| `dense` layout for the resume/fork picker.
 - `tui.question_esc_back`: Escape returns from an async question to the composer and keeps the
   answer draft.
@@ -402,7 +404,7 @@ Commonly relevant flags (docs defaults; confirm with `codex features list`):
 | `hooks` | true | Lifecycle hooks (`codex_hooks` is a deprecated alias) |
 | `fast_mode` | true | Fast-tier selection |
 | `memories` | false | Memories; tune under `[memories]` |
-| `multi_agent` | true | Subagent collaboration tools |
+| `multi_agent` | true | Subagent collaboration tools. The 0.168.0 release notes deprecate it (Codex warns when it is set explicitly) in favor of `agents.enabled`; the published feature table still lists it as Stable (source conflict, recorded not resolved) |
 | `shell_snapshot`, `shell_tool` | true | Shell snapshot; default `shell` tool |
 | `unified_exec` | true (not Windows) | Unified PTY-backed exec tool |
 | `network_proxy` | false | Experimental; required to enforce permission-profile domain rules (may be a table) |
@@ -600,7 +602,7 @@ These tables constrain the desktop app's agent-driven browser and native-app con
 - The 0.163.0 model catalog (`codex debug models`) no longer lists `gpt-5.5`, which the earlier
   guidance said was retiring on 2026-10-14. A managed default that still pins it must move to a
   model the catalog lists (`gpt-6.1-sol`, `gpt-6.1-terra` (added to the bundled catalog in 0.165.0), `gpt-6-sol`, `gpt-6-astra`, `gpt-6-luna`, or a
-  `gpt-5.6-*` model there). Use whichever the admin has enabled.
+  `gpt-5.6-*` model there). Use whichever the admin has enabled. Release notes only: 0.171.0 adds GPT-6.2 Sol and Astra with Sol as the default, and 0.177.3 makes GPT-6.3 Astra the bundled-catalog default; exact model ids were not verified, so check `codex debug models`.
 
 > [!NOTE]
 > The docs present the legacy managed-defaults order separately from the main precedence list and
