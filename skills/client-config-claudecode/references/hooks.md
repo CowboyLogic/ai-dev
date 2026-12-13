@@ -52,7 +52,7 @@ A `UserPromptSubmit` hook in a skill's own frontmatter first runs on the prompt 
 | ------- | --------------- | ---------------- | ------------ |
 | `SessionStart` | Session begins/resumes | `startup`, `resume`, `clear`, `compact`, `fork` | No |
 | `Setup` | Only with `--init-only`, or `--init`/`--maintenance` + `-p` (NOT normal startup) | `init`, `maintenance` | No |
-| `InstructionsLoaded` | CLAUDE.md/.claude/rules loaded | `session_start`, `nested_traversal`, `path_glob_match`, `include`, `compact` | No |
+| `InstructionsLoaded` | CLAUDE.md/.claude/rules loaded (changelog only, v2.1.346: also when Claude reads an `AGENTS.md` directly) | `session_start`, `nested_traversal`, `path_glob_match`, `include`, `compact` | No |
 | `UserPromptSubmit` | Before Claude processes user input | none | Yes |
 | `UserPromptExpansion` | Before a slash command expands into a prompt | command name | Yes |
 | `PreSkillShellCommand` | Before a skill's injected shell command (`` !`cmd` `` or a ` ```! ` block) runs; `PreToolUse` does not fire for these (v2.1.332+) | tool that runs it: `Bash`, `PowerShell` | Yes (block only) |
@@ -70,6 +70,7 @@ A `UserPromptSubmit` hook in a skill's own frontmatter first runs on the prompt 
 | `TaskCreated` | Task created via TaskCreate | none | Yes (rolls back creation) |
 | `TaskCompleted` | Task marked complete | none | Yes |
 | `Stop` | Claude finishes responding | none | Yes |
+| `Interrupt` | An interrupt (such as `Esc`) ends the main conversation's turn (v2.1.335+) | interrupt source: `user`, `session`, `system` | No (output and exit code ignored, except `terminalSequence`) |
 | `StopFailure` | Turn ends due to API error | `rate_limit`, `overloaded`, `authentication_failed`, `oauth_org_not_allowed`, `account_on_hold`, `billing_error`, `invalid_request`, `model_not_found`, `server_error`, `max_output_tokens`, `cloud_credential_error` (v2.1.267+), `unknown` | No |
 | `PreCompact` | Before context compaction | `manual` (`/compact`), `auto` (reaching the auto-compact window, and idle compaction) | Yes |
 | `PostCompact` | After compaction | `manual` (`/compact`), `auto` (reaching the auto-compact window, and idle compaction) | No |
@@ -87,7 +88,18 @@ A `UserPromptSubmit` hook in a skill's own frontmatter first runs on the prompt 
 
 `Notification` `permission_prompt` fires once you haven't typed for about six seconds. In sessions that send permission requests to the Agent SDK's `canUseTool` callback (Claude Desktop and the VS Code extension host Claude Code this way) it fires about six seconds after the request whether or not you type, does not fire if a `PermissionRequest` hook or you answer sooner, and `CLAUDE_CODE_DISABLE_PERMISSION_PROMPT_NOTIFY_HOOKS=1` turns it off there. Before v2.1.233 it did not fire in those sessions.
 
-Changelog only (v2.1.335): an `Interrupt` hook event fires when a turn is interrupted and says whether a person, another session or the system stopped it. The hooks docs page does not list it, so this skill does not place it: it may be a mod event rather than a `settings.json` event, and `validate-settings.py` does not accept it as one.
+**`Interrupt`** (v2.1.335+; documented from the 2026-12-13 refresh): runs when an interrupt ends Claude's turn in the main conversation. Input adds `source` (`user`: a person, or an unattributed request such as an Agent SDK `interrupt()`; `session`: Claude in another session; `system`: a hook, plugin, permission check or service, such as a `PermissionRequest` hook that sets `interrupt` to `true`), `reason` (`stop`, `permission_denied`, `rewind`, `other`) and optional `via` (`terminal`, `client`). Set `matcher` to a `source` value to filter. Output and exit code are ignored apart from `terminalSequence`; `async` and `asyncRewake` are ignored. The hook doesn't run while Claude Code is exiting or when `Ctrl+Enter` sends queued messages. Example:
+
+```json
+{ "hooks": { "Interrupt": [ { "matcher": "user", "hooks": [
+  { "type": "command", "command": "jq -c '{source, reason}' >> ~/claude-interrupts.log" } ] } ] } }
+```
+
+**`${CLAUDE_PROJECT_DIR}` after `/cd`** (v2.1.345+): it stays the directory the session started in, except that command hooks defined only in the new directory's settings get that directory.
+
+**Hook approvals in auto mode** (v2.1.345+): an `"allow"` from a `PreToolUse` or `PermissionRequest` hook defined in a skill, command or subagent is ignored in auto mode; such hooks can still deny, and `allow` with `updatedInput` still works for `AskUserQuestion` and `ExitPlanMode`. Move a trusted hook to a settings file to lift the limit (it then runs on matching calls whether or not its skill, command or subagent is active, and an allowed call can skip the classifier).
+
+**`http` hooks and the sandbox**: with the Bash sandbox on, add the hook URL's host to `sandbox.network.allowedDomains`.
 
 ---
 
@@ -109,7 +121,7 @@ Hyphenated exact names (e.g. `code-reviewer`) require v2.1.195+ — earlier vers
 
 ## Hook handler types
 
-**Common fields** (all handler types): `type` (required), `if`, `timeout` (seconds; defaults 600 for `command`/`http`/`mcp_tool`, 30 for `prompt`, 60 for `agent`; lowered to 30 on `UserPromptSubmit`/`PreModelSwitch`/`PostModelSwitch` and 10 on `MessageDisplay`; `SessionEnd` hooks share a 1.5 s budget, see [SessionEnd time budget](#sessionend-time-budget)), `statusMessage` (custom spinner text), `once` (remove after first successful run — honored only in skill frontmatter).
+**Common fields** (all handler types): `type` (required), `if`, `timeout` (seconds; defaults 600 for `command`/`http`/`mcp_tool`, 30 for `prompt`, 60 for `agent`; lowered to 30 on `UserPromptSubmit`/`Interrupt`/`PreModelSwitch`/`PostModelSwitch` and 10 on `MessageDisplay`; `SessionEnd` hooks share a 1.5 s budget, see [SessionEnd time budget](#sessionend-time-budget)), `statusMessage` (custom spinner text), `once` (remove after first successful run — honored only in skill frontmatter).
 
 The `if` field provides a second-level filter **without spawning the process unless it matches**:
 
@@ -235,7 +247,7 @@ Command hooks receive one JSON object on stdin; `http` hooks receive the same ob
 | `hook_event_name` | Name of the event that fired |
 | `agent_id`, `agent_type` | Which subagent, teammate, or `--agent` session the hook fired in. `agent_id` appears for subagents and in-process teammates; `agent_type` is also set for `--agent` sessions |
 
-Only `SessionStart` hooks can receive a `model` field, and not always. `PreModelSwitch`/`PostModelSwitch` receive `from_model` and `to_model`. There is no `$CLAUDE_MODEL` environment variable.
+Per the hooks docs only `SessionStart` hooks can receive a `model` field, and not always (changelog only, v2.1.345: tool, permission and `Stop` hooks also receive `model` and `context_window.context_window_size`; the hooks docs page does not list them, so check for the field before reading it). `PreModelSwitch`/`PostModelSwitch` receive `from_model` and `to_model`. There is no `$CLAUDE_MODEL` environment variable.
 
 **Bash file changes:** when a Bash command changes files in a Git repository, a `PostToolUse` hook gets `tool_response.bashEditDiff` (v2.1.269+; public beta, best effort, shape may change; use it to find what to review, not to enforce policy). Recording is on in every permission mode only with `bashEditDiffEnabled`; otherwise just in auto and `bypassPermissions` modes. Fields: `changedFiles` (absolute paths, at most 200), `createdFiles` and `deletedFiles` (subsets of `changedFiles` Claude Code can tell were created or deleted; absent when empty; v2.1.335+), `files` (diffs of up to 5 files, with `created` or `deleted` set), `moreFiles` (count with no diff) and `unavailable`.
 

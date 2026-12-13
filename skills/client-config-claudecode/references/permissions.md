@@ -208,6 +208,14 @@ Changelog only (v2.1.332): terminal and VS Code sessions moved to Sonnet 5 or 5.
 
 **Other prompting changes** (changelog only, v2.1.325): read-only git commands now ask first in a repository that is not the project's or one you trusted (name it with `--add-dir`, not the `additionalDirectories` setting, to run them unprompted), and scheduled tasks and `/loop` ask before running a skill that declares `allowed-tools` or hooks (add `Skill(name)` to `permissions.allow` to run it unattended).
 
+**Hook approvals in auto mode** (v2.1.345+): auto mode ignores an `"allow"` from a `PreToolUse` or `PermissionRequest` hook defined in a skill, command or subagent (such hooks can still deny; `allow` with `updatedInput` still works for `AskUserQuestion` and `ExitPlanMode`). Move a trusted hook into a settings file, or ask an admin to add it to managed settings; it then runs whether or not its skill, command or subagent is active, and a call it allows can skip the classifier.
+
+**Sandbox auto-allow in auto mode** (v2.1.345+): `sandbox.autoAllowBashIfSandboxed` approves nothing in auto mode, so a bare `Bash` (or `Bash(*)`) ask rule applies to every Bash command there; remove it or narrow it, such as `Bash(git push *)`, to let the classifier decide. In plan mode, the classifier reviews shell commands when auto mode is available and `useAutoModeDuringPlan` isn't `false`; otherwise commands outside the read-only set prompt, even with sandbox auto-allow on. Outside plan and auto mode, sandboxed commands can skip a bare `Bash` ask rule.
+
+**Files sent to a connector**: auto and `bypassPermissions` mode still prompt before the first file transfer from your computer to each connector other than Google Drive, Gmail and Microsoft 365; in `dontAsk` that transfer fails. Later transfers follow your mode and rules.
+
+Changelog only: v2.1.340 changed accept-edits mode to ask before every `mv` (headless, background and scheduled runs there need an allow rule such as `Bash(mv *)`). v2.1.345 added managed `permissions.webFetchAllowRulesSkipAsk` (sites you allow are fetched without asking even if a rule makes Claude ask about all others) and has auto mode check edits to hook scripts. v2.1.339 removed auto mode's one-time question before its first read outside the working directories; `blockReadsOutsideWorkingDirectories` still blocks such reads.
+
 **Actions no mode auto-approves** (even `bypassPermissions`): explicit `ask` rules; org connector tools set to `ask`; `AskUserQuestion` and MCP tools marked `requiresUserInteraction`; `rm`/`rmdir` targeting a critical path (circuit breaker — no allow rule or hook `"allow"` approves it; `dontAsk` denies it, `auto` sends it to the classifier); cross-session messaging safeguards; reads outside working dirs while `blockReadsOutsideWorkingDirectories` is on.
 
 ---
