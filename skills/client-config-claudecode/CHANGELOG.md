@@ -35,7 +35,7 @@ Code binary was not run. Claims only the changelog supports are labeled "changel
   (v2.1.341).
 - `scripts/validate-settings.py`: accepts the `Interrupt` hook event, `customHeadersHelper`,
   `precomputeCompactionEnabled`, `desktopMcpServersListScope` (managed-only, enum
-  `code`/`all`/`off`), and type-checks `precomputeCompactionEnabled`, `customHeadersHelper` and `sandbox.allowNewRepositories`, and validates `sandbox.credentials.preset` (`standard` or `none`, including an explicit `null`); warns when
+  `code`/`all`/`off`), and type-checks `precomputeCompactionEnabled`, `customHeadersHelper` and `sandbox.allowNewRepositories`, and validates `sandbox.credentials.preset` (`standard` or `none`; an explicit `null` is an error, because the settings reference documents a string and no null value); warns when
   `sandbox.allowNewRepositories` or `credentials.preset` appears in project or local settings.
 - `skills/agent-creator-claudecode`: the sub-agents docs field table is unchanged apart from the
   `plan` row link, so the field list and validator are unchanged; verification banners and dates are
