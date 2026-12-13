@@ -133,18 +133,22 @@ while valid variable references are preserved), `-s`/`--silent`, `--stream=on|of
 
 ### Removed and renamed remote options
 
-Per the command reference, `--no-remote` is removed, `--remote-export` is renamed
-`--sync-session=on`, and `--no-remote-export` is renamed `--sync-session=off`. `--remote` is not
-supported for interactive startup or with `-p`; use `/remote on` in a session (`/remote off` ends
-the connection). It remains supported only for legacy SDK server startup with `--server` or
-`--headless`. The release notes for v1.0.103 say the legacy `--remote`/`--no-remote` startup flags
-were retired in favor of clearer hosting and connection flags; they don't name the new flags, so
-run `copilot --help` for them.
+Checked on Copilot CLI v1.0.125 (installed from npm on 2026-12-13; no GitHub sign-in was available, so
+nothing past authentication was exercised):
 
-Source conflict (unresolved): the v1.0.120 release notes (read 2026-12-13) say `--remote`, `--no-remote`,
-`--remote-export` and `--no-remote-export` were "restored", and v1.0.120 also warns on stderr that
-non-interactive `--remote` needs an interactive session. The command reference text above predates
-that and was not re-fetched, so run `copilot --help` on the installed version to see which flags exist.
+- Remote control (steering a session from GitHub on the web or mobile) and session-history sync are
+  separate. For remote control, start an interactive session and run `/remote on` (`/remote show` reports
+  status, `/remote off` disconnects); `remoteSessions: true` makes it the default for interactive
+  sessions. For history sync, use `--sync-session[=on|off]` for one run or the `remoteExport` setting;
+  `--sync-session` does not enable incoming control. `copilot help sessions` says sync happens when you
+  are signed in and your account allows it, and administrators can restrict remote control with the
+  managed `remoteControl.mode` setting.
+- `copilot --help` lists `--sync-session` and `--connect` but none of `--remote`, `--no-remote`,
+  `--remote-export` or `--no-remote-export`. The parser still accepts all four (none was rejected as an
+  unknown option), and `copilot --remote -p hi` prints "--remote requires an interactive session for
+  remote control. Use --sync-session on for read-only history sync." The v1.0.120 release notes call
+  these flags "restored". What each flag does at startup was not verified, so use `/remote on` and
+  `--sync-session` as the documented path.
 
 ### Deprecated options
 

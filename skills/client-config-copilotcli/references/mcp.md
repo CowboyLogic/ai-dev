@@ -87,7 +87,7 @@ controls when the slow-connection warning prints.
 | `tools` | Yes | Tools to enable |
 | `headers` | No | HTTP headers (expansion supported) |
 | `oauthClientId` | No | Static OAuth client ID (skips dynamic registration) |
-| `oauthScopes` | No | Non-empty array of scopes to request; requires `oauthClientId`. A scope in the server's `WWW-Authenticate` challenge still wins; otherwise this overrides discovered `scopes_supported` |
+| `oauthScopes` | No | Non-empty array of scopes to request; does not require `oauthClientId` on v1.0.124 and later (v1.0.124 release notes; v1.0.125 accepted it without one, see the example below). An empty array is rejected. A scope in the server's `WWW-Authenticate` challenge still wins; otherwise this overrides discovered `scopes_supported` |
 | `oauthPublicClient` | No | Default `true`; `false` for confidential clients |
 | `oauthGrantType` | No | `"authorization_code"` (default) or `"client_credentials"` (headless) |
 | `oidc` | No | `true` injects GitHub OIDC tokens (`GITHUB_COPILOT_OIDC_MCP_TOKEN[_SUFFIX]` in `env`, or Bearer header for remote) |
@@ -105,6 +105,22 @@ the browser flow (`--device-code` bypasses the broker). Signing in with Entra al
 WorkIQ server in `/mcp`, disabled by default (`/mcp enable WorkIQ`).
 
 ---
+
+Remote server with scopes and no client ID (checked on Copilot CLI v1.0.125, 2026-12-13: `copilot mcp list`
+and `copilot mcp get` accepted this entry; the OAuth sign-in itself was not exercised because the host
+was a placeholder, and `"oauthScopes": []` was skipped with "Expected at least one scope"):
+
+```json
+{
+  "mcpServers": {
+    "remote-demo": {
+      "type": "http",
+      "url": "https://mcp.example.com/mcp",
+      "oauthScopes": ["read", "write"]
+    }
+  }
+}
+```
 
 ## Adding servers
 
@@ -285,8 +301,8 @@ From the github/copilot-cli release notes read on 2026-12-13; not checked agains
 - Interactive sessions pass local MCP server `env` values literally; use `${NAME}` to reference a host
   variable (v1.0.108). `${COPILOT_PLUGIN_ROOT}` expands in plugin hook working directories, language
   server commands and hook paths (v1.0.111, v1.0.115).
-- `oauthScopes` for remote servers without an `oauthClientId` (v1.0.124; the table above says it
-  requires `oauthClientId`, a conflict that is unresolved here); `workspaceIndependent: true`
+- `oauthScopes` for remote servers without an `oauthClientId` (v1.0.124; see the table above);
+  `workspaceIndependent: true`
   speeds loading of eligible local servers across workspaces (v1.0.122); custom headers such as
   `Authorization` in `/mcp add` and `/mcp edit` (v1.0.115); an OAuth client secret can be entered from the
   authentication failure screen (v1.0.121).

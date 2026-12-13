@@ -155,7 +155,7 @@ the shared cross-tool subset (such as `companyAnnouncements`, `disableAllHooks`,
 | `shellShortcut` | boolean | `true` | Lone `$` + `Enter` opens a shell (user/managed scope only) |
 | `showReasoning` | boolean | unset | Show model reasoning in the timeline; set with `/config` or `/settings`, or toggle with `Ctrl+T`. Saved across sessions |
 | `showTimestamps` / `showTipsOnStartup` | boolean | `true` | UI toggles |
-| `sidebar` | boolean | `true` | Current-session sidebar |
+| `sidebar` | object | — | Group of nested keys (`sidebar.enabled`, `showResumableSessions`, `showHeaderButtons`, `showCloseButton`, `hoverFocus`, `coloredHints`, `accentActiveSession`, `exitClosesSession`, `ctrlCClosesSession`); on v1.0.125 `copilot config sidebar true` fails with "Setting \"sidebar\" is a group; pick one of its keys". See "Sidebar settings" below |
 | `skillDirectories` | `string[]` | `[]` | Extra skill search directories |
 | `statusLine` | object | — | Custom status line: `type: "command"`, `command`, optional `padding`, `refreshInterval` (seconds) |
 | `stayInAutopilot` | boolean | `true` | Stay in autopilot after a task completes |
@@ -631,10 +631,7 @@ relying on them.
   organization or enterprise agents when enabled.
 - `showTimelineTimestamps` (v1.0.115), `timelineExpansion` (v1.0.118), `transparentBackground`
   (v1.0.121), `voice.language` (v1.0.124): display and dictation preferences.
-- `sidebar.exitClosesSession` (default on) and `sidebar.ctrlCClosesSession` (default off) (v1.0.107),
-  also `sidebar.hoverFocus` and `sidebar.showCloseButton` (v1.0.111, v1.0.115). The settings table above
-  lists `sidebar` as a boolean; the release notes name these as nested keys. Both forms are
-  unreconciled, so check `/settings` or `copilot help config` for the installed version.
+- `sidebar.*` nested keys: see "Sidebar settings" below (checked on v1.0.125).
 - `sandbox.userPolicy.filesystem.enumeratePaths` (v1.0.108), `sandbox.userPolicy.network.extraCaCertificates`
   (v1.0.117, user or managed), `sandbox.userPolicy.capabilities` (`[]` opts out of Windows package
   queries, v1.0.115), `sandbox.userPolicy.seatbelt.extraMachLookups` (v1.0.115), and
@@ -684,12 +681,31 @@ responses wire API, `COPILOT_PROVIDER_API_KEY_COMMAND` does not run when `COPILO
 is set, `COPILOT_PROVIDER_*` variables override a saved `providers.json` unless `COPILOT_PROVIDERS_CONFIG`
 names the file, and a remote `OLLAMA_HOST` is ignored.
 
+### Sidebar settings
+
+Checked on Copilot CLI v1.0.125 in a throwaway `HOME` on 2026-12-13. `sidebar` is an object, not a
+boolean, so the older boolean form does not coexist with the nested keys: `copilot config sidebar true`
+is rejected. `copilot help config` lists `sidebar.enabled`, `sidebar.showResumableSessions`,
+`sidebar.showHeaderButtons`, `sidebar.showCloseButton`, `sidebar.hoverFocus`, `sidebar.coloredHints`,
+`sidebar.accentActiveSession`, `sidebar.exitClosesSession` and `sidebar.ctrlCClosesSession`. Running
+`copilot config sidebar.enabled false` and `copilot config sidebar.hoverFocus false` produced this
+`settings.json`:
+
+```json
+{
+  "sidebar": {
+    "enabled": false,
+    "hoverFocus": false
+  }
+}
+```
+
 ### CLI flags
 
 - `--extension-preload` (repeatable; load trusted Node.js modules before extensions, v1.0.120),
   `--blind` with `--model` (hide the model, v1.0.120), `--remote`/`--no-remote`/`--remote-export`/
-  `--no-remote-export` "restored" (v1.0.120; conflicts with "Removed and renamed remote options" in
-  `cli-commands.md`, unresolved), `--host-allow-session-creation` (v1.0.111; as of v1.0.125
+  `--no-remote-export` (accepted by the v1.0.125 parser but hidden from `--help`; see "Removed and renamed
+  remote options" in `cli-commands.md` for what was verified), `--host-allow-session-creation` (v1.0.111; as of v1.0.125
   authenticated remote clients can create sessions on hosts by default, with existing opt-outs kept),
   `--fusion-tier` and `--auto-tier` in ACP mode (v1.0.124), `--disable-client-telemetry` (v1.0.125),
   `--usage-output-file` groups subagent usage by name (v1.0.115), `--available-tools=` (empty) gives the

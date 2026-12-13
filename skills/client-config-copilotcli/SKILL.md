@@ -105,7 +105,7 @@ copilot --resume=my-feature-work
 # Prevent system sleep during long sessions
 /keep-alive on                # on | off | busy | DURATION
 
-# Remote control (the command reference says --no-remote is removed and --remote does not work for interactive or -p startup; the v1.0.120 release notes say these flags were restored; unresolved, see references/cli-commands.md; remoteSessions: true makes it the default)
+# Remote control: interactive sessions only (checked on v1.0.125; account or managed remoteControl.mode may block it; remoteSessions: true makes it the default; history sync is separate: --sync-session)
 /remote on
 /remote off
 
