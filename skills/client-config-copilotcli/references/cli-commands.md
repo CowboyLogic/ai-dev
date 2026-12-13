@@ -261,3 +261,22 @@ internal users; everyone else uses the `file` and `gist` routes and the existing
 route.
 
 OpenTelemetry export is documented in `config-schema.md` §OpenTelemetry monitoring.
+
+## Changes in v1.0.106–v1.0.125 (release notes only)
+
+From the github/copilot-cli release notes read on 2026-12-13; not checked against docs.github.com.
+
+- New commands: `/code` (open the session in VS Code, v1.0.106), `/index` (v1.0.108), `/security-review`
+  help, `/share html|file|gist|research` and `/export html` fixes, `/session delete --local-only`
+  (v1.0.106), `/limits unset` (v1.0.108), `copilot sessions list [--json]` (v1.0.125). `/settings` is a
+  unified dashboard shared with `/config`; `/experimental on|off` and `/theme <mode>` are deprecated in
+  favor of it (v1.0.106, v1.0.108, v1.0.121).
+- `/restart` keeps Plan/Autopilot mode, `/model` reasoning and context settings, and the agent chosen
+  with `/agent` (v1.0.115, v1.0.116). `/rewind` restores shell-changed files and keeps usage totals
+  (v1.0.115). `/keep-alive` accepts long timers such as `/keep-alive 30d` (v1.0.115).
+- `copilot -p`: `--silent` prints only the agent's response (v1.0.120); `--output-format json` emits a
+  final result record with exit status, including on early failure, and session start, resume and
+  model-change events (v1.0.108, v1.0.109); `-p --agent` can select agents provided by CLI extensions
+  (v1.0.119); untrusted-folder warnings name skipped workspace MCP config (v1.0.114).
+- `copilot update` and `/update` save the chosen `stable` or `prerelease` channel (v1.0.106, v1.0.108).
+- `/delegate` and remote-session screens use the account from `--auth-token-env` (v1.0.125).

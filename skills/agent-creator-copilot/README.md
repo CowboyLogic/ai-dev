@@ -6,9 +6,9 @@ A skill for creating custom agents for GitHub Copilot: Copilot cloud agent on Gi
 
 | | |
 |---|---|
-| GitHub Copilot CLI | **v1.0.105** (released 2026-10-28, the latest stable release as of 2026-11-01) |
-| References last verified | 2026-11-01 |
-| Sources | docs.github.com Copilot custom-agent and CLI documentation, the supported-models page, and VS Code documentation at code.visualstudio.com as published through 2026-10-30 (see the reference files for URLs) |
+| GitHub Copilot CLI | **v1.0.125** (released 2026-12-11, the latest stable release as of 2026-12-13; the npm `latest` dist-tag points to it) |
+| References last verified | 2026-12-13 |
+| Sources | docs.github.com Copilot custom-agent and CLI documentation, the supported-models page, and VS Code documentation at code.visualstudio.com as published through 2026-12-13 (see the reference files for URLs) |
 
 The model roster and retirement dates change often; check the supported-models page before
 pinning a model.

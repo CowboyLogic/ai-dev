@@ -404,3 +404,45 @@ agent network requests:
   refine requests already inside the boundary.
 - An empty list denies every domain request; an invalid list or entry is enforced as empty. Across
   managed sources it is an intersection.
+
+## Changes in v1.0.106–v1.0.125 (release notes only)
+
+From the github/copilot-cli release notes read on 2026-12-13; not checked against docs.github.com.
+
+- Assisted Permissions: judge calls count as agent requests, not separate premium requests (since
+  v1.0.104); Autopilot with Assisted Permissions no longer stops for prompts and reports actions it could
+  not take (v1.0.106, v1.0.108); can retry with another review model and reuse one-time approvals;
+  asks before SSH key installs, deploy keys and sudoers changes (v1.0.115); is not auto-approved for
+  actions matching an explicit enterprise `permissions.ask` rule (v1.0.119); can skip confirmation for
+  eligible local commits containing only changes made by Copilot's file tools (v1.0.119), deleting
+  unchanged tracked files and non-force pushes to eligible non-default branches (v1.0.118); in plan
+  mode a request to make changes is not treated as approval and Git branch or tag changes follow normal
+  shell approval (v1.0.117, v1.0.121); remote hosts you have not named require approval even for
+  read-only commands (v1.0.123); the `AUTO_APPROVAL` flag was removed and only managed policy can disable
+  the feature (v1.0.115).
+- `permissions.disableBypassPermissionsMode` is respected by ACP clients (v1.0.115); `--yolo`/`--allow-all`
+  show a warning when ignored because bypass mode is disabled (v1.0.110).
+- MCP deny rules match a server-advertised tool name, not only the sanitized name, even with
+  `--allow-all-tools`; MCP allow rules match advertised names such as `server(weather.lookup)`
+  (v1.0.108, v1.0.109). Approving an MCP server's tools does not also approve built-in requests when the
+  server name matches a built-in permission type (v1.0.117). Saved MCP tool approvals do not count as
+  sampling approvals (v1.0.121).
+- Permission prompts: URL prompts can approve every subdomain for the session (v1.0.109); extension
+  approval can be granted once for all folders or for folders under the current location's parent
+  (v1.0.120); Autopilot asks before launching each extension (v1.0.117); `copilot help permissions` uses
+  `shell(gh pr)` as its example and says only the first subcommand is part of the name (v1.0.110).
+- Scratch files under `/tmp` on macOS no longer trigger path prompts unless `--disallow-temp-dir` is set
+  (v1.0.111). Read-only shell auto-approval is tightened for heredocs, `case` statements and other
+  constructs (v1.0.125).
+- Sandbox: host allow/deny rules accept IPv4/IPv6 CIDR ranges (v1.0.109); `Sandbox extensions` setting
+  (v1.0.106); `sandbox.auth.git` masks the Git credential for the sandboxed HTTPS origin only, and
+  sandboxed traffic always goes through the built-in local proxy (v1.0.109); `readwritePaths` keeps Git
+  configuration and hooks read-only (v1.0.118); `allowDevToolAccess` covers more developer caches
+  (Azure CLI config, Hugo/Go caches, `npm_config_cache`, Swift, Bun, Windows pip.ini) (v1.0.106, v1.0.116,
+  v1.0.120); `allowLocalNetwork` applies to loopback only (v1.0.106); on macOS, sandbox rules block direct
+  TCP to local ports and localhost is reachable through the local proxy (v1.0.114); macOS Mach service
+  lookup and registration rules by name or prefix (v1.0.115, v1.0.125); blocked commands can offer
+  disabling the sandbox for the session when policy allows (v1.0.116); existing repository settings
+  files stay read-only to sandboxed commands in writable worktrees (v1.0.117); `/sandbox policy` shows
+  the GitHub account used by `gh` and extra CA certificate paths (v1.0.115, v1.0.118); per-platform
+  filesystem rules in `/sandbox` (v1.0.124).

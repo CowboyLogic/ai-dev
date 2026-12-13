@@ -2,6 +2,41 @@
 
 Changes to the `client-config-copilotcli` skill, newest first.
 
+## 2026-12-13 — v2.8 (refresh to Copilot CLI v1.0.125)
+
+Basis: GitHub Copilot CLI **v1.0.125** (released 2026-12-11), the latest stable release on
+2026-12-13: the npm `@github/copilot` `latest` dist-tag points to it (v1.0.126-3 is a prerelease and is
+not covered). The window is v1.0.106 through v1.0.125, 20 stable releases; the weekly runs since
+2026-11-01 did not land, so this refresh covers the whole gap. Every added claim comes from the
+github.com release notes, read through the web fetch tool (which summarizes long pages, so exact
+wording was not preserved); none was re-checked against docs.github.com, and the CLI was not run.
+The v1.0.114 release notes list no items.
+
+- `references/config-schema.md`: new "Changes in v1.0.106–v1.0.125" section with new settings keys
+  (`env`, `customAgents.defaultLocalOnly`, sandbox `userPolicy` keys, sidebar and display keys),
+  environment variables (`COPILOT_HOOK_DIR`, `COPILOT_ALLOW_PROCESS_SPAWN`, `COPILOT_OFFLINE`,
+  `SKILL_CHAR_BUDGET`, `COPILOT_BLIND_MODEL_LABEL`, and others), CLI flags (`--extension-preload`,
+  `--blind`, `--disable-client-telemetry`, `--fusion-tier`/`--auto-tier` in ACP), managed settings
+  (`features.browserUse`, regex permission rules, mandatory sandbox for allow-all), provider
+  environment precedence, and model-usage notes. Release-notes-only.
+- `references/permissions.md`: Assisted Permissions behavior changes, MCP permission matching,
+  and sandbox additions (CIDR host rules, `sandbox.auth.git`, Mach service rules, per-platform
+  filesystem rules). Release-notes-only.
+- `references/mcp.md`: `oauthScopes`, `workspaceIndependent`, custom headers, `${NAME}` handling,
+  config-file precedence and governance notes. Release-notes-only.
+- `references/hooks.md`, `agents-plugins.md`, `skills.md`, `instructions.md`, `cli-commands.md`: short
+  release-notes sections for the window.
+- `sources.json`: added the v1.0.106 to v1.0.125 release pages to the affected references and updated
+  `covers`.
+- `README.md`: Copilot CLI v1.0.125 basis and 2026-12-13 refresh date.
+- Reviewed and not carried: UI, terminal rendering, escape-sequence sanitizing, keyboard and Vim-mode
+  fixes, and most `/settings` and `/config` dashboard layout changes, because they change no
+  configuration surface. v1.0.115 and v1.0.106/107 had very long notes; items were condensed, so some
+  minor configuration changes may be absent.
+- Not done: the benchmark in `README.md` was not re-run, and the CLI itself was not run. The
+  github.com API and release URLs are blocked from the cloud container, so `update-references.py` could
+  not fetch them.
+
 ## 2026-11-01 — v2.7 (refresh to Copilot CLI v1.0.105)
 
 Basis: GitHub Copilot CLI **v1.0.105** (released 2026-10-28), the latest stable release on

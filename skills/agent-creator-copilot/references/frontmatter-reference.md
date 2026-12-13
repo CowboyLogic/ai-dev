@@ -2,7 +2,7 @@
 
 Reference for the YAML frontmatter properties in custom agent profiles (`.agent.md`). Load this file when writing or modifying agent frontmatter.
 
-**Sources (last verified November 2026, against GitHub Copilot CLI v1.0.105):**
+**Sources (last verified December 2026, against GitHub Copilot CLI v1.0.125):**
 
 - GitHub configuration reference: <https://docs.github.com/en/copilot/reference/custom-agents-configuration>
 - VS Code: <https://code.visualstudio.com/docs/agent-customization/custom-agents>
@@ -586,3 +586,15 @@ reasoningEffort: low
 include-custom-instructions: true
 ---
 ```
+
+## Changes in Copilot CLI v1.0.106–v1.0.125 (release notes only)
+
+From the github/copilot-cli release notes read on 2026-12-13. The GitHub custom-agents configuration
+page was re-read the same day and its property table matches the table above, so no property was added
+or removed. These CLI behaviors affect agent authoring:
+
+- Subagents respect the tool list in their custom agent file, and custom agents can opt in to tools
+  through explicit tool exposure (v1.0.117).
+- Agents added to `.github/agents/` work during a session without reloading (v1.0.109).
+- `/subagents` shows custom agents marked `user-invocable: false` (v1.0.110).
+- Organization custom agents use their configured model unless `--model` is passed (v1.0.118).
