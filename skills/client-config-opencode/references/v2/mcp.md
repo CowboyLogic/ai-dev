@@ -1,7 +1,7 @@
 # V2 MCP Servers Reference
 
-Source: <https://opencode.ai/v2/docs/mcp-servers/> (2.4.5; the `protocol`, OAuth registration, and scope rows changed after 2.3.0)
-and the pinned 2.4.5 schema `packages/schema/src/mcp.ts` (the `protocol` default).
+Source: <https://opencode.ai/v2/docs/mcp-servers/> (2.5.0; the `protocol`, `pool`, OAuth registration, and scope rows changed after 2.3.0)
+and the pinned 2.5.1 schema `packages/schema/src/mcp.ts` (the `protocol` default).
 
 ## Structure
 
@@ -47,7 +47,7 @@ field in an override, or use a different name.
 | `codemode` | No | `false` exposes tools directly instead of through Code Mode (default `true`) |
 | `timeout` | No | Per-server `{startup, catalog, execution}` overrides |
 | `protocol` | No | `auto` (default since 2.4.0: probes for the `2026-07-28` revision, then falls back to the legacy handshake), `legacy`, or `2026-07-28` (2.4.5 schema and 2.4.0 release notes; through 2.3.2 the default was `legacy`) |
-| `pool` | No | `true` shares one connection across directories with identical settings (default `false`; 2.2.6). See [Shared connections](#shared-connections) |
+| `pool` | No | Shares one connection across directories with identical settings; default `true` for a remote server since 2.5.0 (it was `false` from 2.2.6). `false` gives each directory its own. See [Shared connections](#shared-connections) |
 
 ## Remote (Streamable HTTP)
 
@@ -65,12 +65,13 @@ field in an override, or use a different name.
 | `type` | Yes | `"remote"` |
 | `url` | Yes | Absolute Streamable HTTP endpoint |
 | `headers` | No | String HTTP headers |
+| `identity` | No | ID of an entry in top-level `identities` whose token is sent as `Authorization: Bearer <token>` instead of the server's own OAuth; requires the `identities` flag (2.5.0 schema description only) |
 | `oauth` | No | OAuth settings object, or `false` to disable OAuth |
 | `disabled` | No | `true` prevents connection |
 | `codemode` | No | `false` to skip Code Mode |
 | `timeout` | No | Per-server timeout overrides |
 | `protocol` | No | `auto` (default since 2.4.0) \| `legacy` \| `2026-07-28` |
-| `pool` | No | `true` shares one connection across directories with identical settings (default `false`; 2.2.6) |
+| `pool` | No | Shares one connection across directories with identical settings (default `true` for remote servers since 2.5.0; `false` since 2.2.6 before that) |
 
 ## OAuth
 
@@ -126,7 +127,9 @@ supports neither CIMD nor DCR, configure a pre-registered client.
 ## Shared connections
 
 Since 2.2.6, one OpenCode server with many directories open can share an MCP connection instead of opening one per
-directory. Set `pool: true` on the server (docs and schema):
+directory. Since 2.5.0 directories with the same settings for a remote server share one connection by default; set
+`pool: false` on the server to give each directory its own. A local server runs once per directory unless you set `pool: true`
+(2.5.0 docs; through 2.4.5 the default was `false` for every server):
 
 - Only connections that negotiate the `2026-07-28` protocol revision are shared. An unset `protocol`
   means `auto` since 2.4.0 (with `pool` set it already did); a server that answers with an older revision, or one set to `legacy`, keeps one connection per directory.

@@ -381,6 +381,9 @@ prompts still apply); temperature, top-p, top-k, seed, and stop sequences are un
 `http.response` hooks do not run. Cost shown follows the Claude Code login (none for a subscription). This skill did
 not run it.
 
+A provider's `identity` names an `identities` entry whose token is sent as a bearer token (2.5.0 schema description only;
+needs the `identities` flag).
+
 A `timeout` set on a provider applies to every request since 2.4.0, including image, video, speech, transcription,
 embedding, and compaction requests, which could previously hang on a stalled provider (2.4.0 release notes only).
 
@@ -388,7 +391,20 @@ embedding, and compaction requests, which could previously hang on a stalled pro
 
 Device OAuth only: `/connect` → GitHub Copilot → GitHub.com or GitHub Enterprise → `/models`. Needs Copilot Chat access.
 Since 2.4.0 OpenCode no longer reads `GITHUB_TOKEN` for Copilot: set `COPILOT_GITHUB_TOKEN` or sign in with OAuth (2.4.0
-release notes only).
+release notes only). Since 2.5.0 the Copilot model list also loads for `COPILOT_GITHUB_TOKEN` connections, and Copilot Auto
+has Efficiency, Balance, and Intelligence variants (2.5.0 release notes only).
+
+### LiteLLM
+
+Experimental since 2.5.0 (docs): turn it on with `experimental.litellm: true` or `OPENCODE_FLAGS=litellm`. `/connect` → LiteLLM
+offers **Sign in with LiteLLM** (browser PKCE sign-in, LiteLLM v1.99.0 or later; SSO needs a LiteLLM Enterprise license beyond 5
+users) or **LiteLLM API key**. Set the proxy once with `providers.litellm.settings.baseURL` (with or without `/v1`) in the
+system config, or provide `LITELLM_API_KEY` or `LITELLM_PROXY_API_KEY` and `LITELLM_BASE_URL` or `LITELLM_PROXY_URL` to the
+server. OpenCode reads `/v1/model/info` (falling back to `/v1/models`, which gives limits but no capabilities) and adds the
+chat models with limits, tool, image and PDF support, reasoning efforts and prices; non-chat models are left out, tools and
+images stay off unless LiteLLM reports them, and Claude models get Anthropic cache breakpoints. The list refreshes every 10
+minutes. Override or `disabled: true` a discovered model under `models`. To make it the only provider, add `provider.use`
+policies (deny `*`, allow `litellm`).
 
 ### OpenRouter
 

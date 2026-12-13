@@ -36,7 +36,7 @@ Native OpenCode V2 shape for `opencode.json(c)`. Sources: <https://opencode.ai/v
 
 | Scope | Path |
 |-------|------|
-| System (managed, machine-wide) | macOS `/Library/Application Support/opencode`, Linux `/etc/opencode`, Windows `%ProgramData%\opencode` (`opencode.json(c)` plus `agents/`, `commands/`, `skills/`, `plugins/`) |
+| System (managed, machine-wide) | macOS `/Library/Application Support/opencode`, Linux `/etc/opencode`, Windows `%ProgramData%\opencode` (resolved from the machine, `ProgramData` on the system drive, since 2.5.0, not from the launch environment) (`opencode.json(c)` plus `agents/`, `commands/`, `skills/`, `plugins/`) |
 | macOS managed preferences (MDM) | `/Library/Managed Preferences/<user>/ai.opencode.managed.plist`, then `/Library/Managed Preferences/ai.opencode.managed.plist` (domain `ai.opencode.managed`; the user-specific profile replaces the machine-wide one) |
 | Global | `~/.config/opencode/opencode.json` or `opencode.jsonc` |
 | Project (direct) | `<dir>/opencode.json(c)` |
@@ -78,11 +78,12 @@ Settings merge; non-conflicting keys are preserved. Exceptions to "closest wins"
 | `default_agent` | string | Must exist, be visible, and be primary-capable; else falls back to `build`, then first visible primary agent | [agents.md](agents.md) |
 | `update` | `"disable"` \| `"notify"` \| `"auto"` | Default `"notify"`. Global config only. `auto` does not restart a running server | — |
 | `share` | `"manual"` \| `"auto"` \| `"disabled"` | Accepted by the schema, but the session-sharing backend and `/share` command were removed in 2.0.30 and the 2.2.5 docs drop the field | — |
+| `identities` | object | Named company sign-ins (OpenID Connect: `issuer`, `client_id`, optional `client_secret`, `scope`, `token` `access` or `id`, `callback_port`, `redirect_uri`) or token commands (`command` array that prints a token or JSON with `token` and `expires_at`), which a provider or remote MCP server names in its `identity` to send the token as a bearer token. Requires the experimental `identities` flag (2.5.0 schema descriptions only; the docs pages do not cover it) | — |
 | `automations` | boolean | Default `true` since 2.4.0; `false` turns automations off. Automations run a prompt, a Code Mode script, or a fixed shell command (a shell action asks for approval once, when created) once, on an interval, on a cron schedule, or when a connected MCP server pushes an event; manage them with `/automation` or the `automation` tools. A failed run no longer pauses an automation (2.4.2). Release notes and schema only; the docs pages do not cover it | — |
 | `timezone` | string | IANA time zone for automations and schedules (for example `America/Los_Angeles`); defaults to the server's zone. In the 2.2.5 config schema, not in the docs pages | — |
 | `username` | string | Accepted but not displayed in conversations | — |
 | `permissions` | array of `{action, resource, effect}` | Ordered, last match wins | [permissions.md](permissions.md) |
-| `agents` | object | Agent definitions keyed by ID; `agents.title.model` (`provider/model`, 2.4.5 schema only) sets the model for session titles | [agents.md](agents.md) |
+| `agents` | object | Agent definitions keyed by ID | [agents.md](agents.md) |
 | `commands` | object | Slash commands keyed by name | [Commands](#commands) |
 | `providers` | object | Providers and model overrides | [providers.md](providers.md) |
 | `mcp` | object | `mcp.servers.<name>` plus `mcp.timeout` defaults | [mcp.md](mcp.md) |
@@ -99,7 +100,7 @@ Settings merge; non-conflicting keys are preserved. Exceptions to "closest wins"
 | `references` | object | Named local dirs or Git repos | [References](#references) |
 | `worktree` | object | `{ "directory": "../worktrees" }` | [Worktrees](#worktrees) |
 | `instructions` | array | Files, globs, and HTTP(S) URLs loaded after `AGENTS.md` (2.0.30+) | [Instructions](#instructions) |
-| `policies` | array | Ordered `{ action, resource, effect }` statements; actions `provider.use`, `tool.use`, `integration.connect`, `integration.use`, `mcp.use`, `skill.use`, `plugin.use`, `websearch.use` (2.2.3+ for the four before `websearch.use`, 2.2.6+ for `websearch.use`; `experimental.policies` is deprecated but still merges in) | [permissions.md](permissions.md#policies) |
+| `policies` | array | Ordered `{ action, resource, effect }` statements; actions `provider.use`, `tool.use`, `integration.connect`, `integration.use`, `mcp.use`, `skill.use`, `plugin.use`, `websearch.use`, `experimental.server.pair` (2.2.3+ for the four before `websearch.use`, 2.2.6+ for `websearch.use`, 2.4.6 for `experimental.server.pair`; `experimental.policies` is deprecated but still merges in) | [permissions.md](permissions.md#policies) |
 | `experimental` | object | See [Experimental](#experimental) | [Experimental](#experimental) |
 
 Fields that keep the V1 shape and need no migration: `shell`, `model`, `default_agent`, `watcher`, `formatter`,
@@ -485,17 +486,20 @@ V2 docs showed only `{env:}`; `{file:}` was verified working on the 2.0.27 binar
 
 ## Experimental
 
-All keys live under `experimental` and may change or disappear in any release. Verified against the 2.4.5 config
-schema (`packages/schema/src/config/experimental.ts` and `flag.ts`) and release notes. In 2.4.5 sixteen keys (`todo`,
-`media_blob`, `artifacts`, `console_watches`, `model_speeds`, `full_codemode`, `codemode_agents`, `machines`,
-`home_memory`, `project_overlay`, `opencode_api`, `mcp_skills`, `compaction_jobs`, `sqlite_fts`, `google_ai_plan`,
-`browser_stream_tunnel`)
+All keys live under `experimental` and may change or disappear in any release. Verified against the 2.5.1 config
+schema (`packages/schema/src/config/experimental.ts` and `flag.ts`) and release notes. In 2.5.1 twenty-two keys (`todo`,
+`media_blob`, `artifacts`, `console_watches`, `model_promotions`, `model_speeds`, `full_codemode`, `codemode_repl`,
+`codemode_agents`, `machines`, `home_memory`, `project_overlay`, `opencode_api`, `mcp_skills`, `compaction_jobs`,
+`sqlite_fts`, `litellm`, `browser_stream_tunnel`, `identities`, `rich_media`, `mcp_apps`, `env_secrets`)
 come from one feature-flag registry (`flag.ts`): each is on in local and dev builds and off in releases, with two kinds of
-exception. `todo` is opt-in only: `all` and `all_flags` skip it and it is off in every build until named. `opencode_api`
-and `google_ai_plan` are local-only: they stay off outside local and dev builds whatever the environment or config say.
-Between 2.4.2 and 2.4.5 `recommended_api` left the registry (each model's recommended API from models.dev is the default,
-2.4.4 release notes), `opencode_api` stopped being opt-in only (its calls are checked as the equivalent `opencode api`
-shell command), and the server reports `full_codemode` to clients at `GET /api/experimental/flag`. Between 2.3.2 and 2.4.2
+exception. `todo`, `env_secrets`, and `model_speeds` are opt-in only: `all` and `all_flags` skip them and they are off in
+every build until named. `opencode_api` is local-only: it stays off outside local and dev builds whatever the environment
+or config say (`google_ai_plan` was local-only in 2.4.5 and left the registry). `full_codemode`, `mcp_apps`, and
+`env_secrets` are reported to clients at `GET /api/experimental/flag`. Between 2.4.5 and 2.5.1 `model_speeds` became
+opt-in only although the 2.4.6 release notes say the flag, `/speed`, and `/fast` were removed (the 2.5.1 registry still
+lists it; recorded as a conflict), and `google_ai_plan` left the registry. Between 2.4.2 and 2.4.5 `recommended_api` left
+the registry (each model's recommended API from models.dev is the default, 2.4.4 release notes), `opencode_api` stopped
+being opt-in only (its calls are checked as the equivalent `opencode api` shell command). Between 2.3.2 and 2.4.2
 `automations` (now the top-level `automations` setting, default on), `mcp_events` (shipped), and `video_generate` (now an
 object setting below) left the registry, `schedules` stopped being an alias, and `full_codemode` stopped being opt-in
 only. The resolver (`packages/core/src/flag/resolve.ts`) checks, in order,
@@ -519,11 +523,14 @@ background"; treat the flag as removed.
 | `image_generate` | boolean or `{ model }` | Default model for `generate_image` (called `experimental_image_generate` through 2.3.2) as `providerID/modelID[#variant]`; the tool appears while a connected provider has an image model |
 | `video_generate` | boolean or `{ model }` | Default model for `generate_video` as `providerID/modelID`; the tool appears while a connected provider has a video model, runs in the background, survives a restart, and saves the files into the workspace (2.4.0 release notes and schema; the docs do not cover it) |
 | `location_idle_timeout` | duration string or `false`, `"60 minutes"` | How long a project location can be idle before its services unload; running sessions and background jobs keep it loaded; project config can override global |
+| `machine_relays` | array of URLs or `false` | Iroh relay server URLs (`http://` or `https://`) for machine connections; omit for n0's public relays, `false` or `[]` for direct UDP only; takes effect on server restart (2.5.0 schema description only) |
 | `artifacts` | boolean, `false` | Opt-in `artifact_create`/`artifact_read`/`artifact_update`/`artifact_delete` with a local static-file provider (2.2.4). Release-notes and schema only |
 | `media_blob` | boolean, `false` | Stores new session media once in a deduplicated blob table (2.2.0); stored blobs such as generated videos are deleted a week after they were written (2.4.0). Schema and release notes only |
-| `model_speeds` | boolean, `false` | Offers a model's service tiers (`fast`, `flex`, …) as remembered speeds of one model, with a speed selector and `/speed` and `/fast` commands, instead of one picker entry per tier such as `gpt-5.5-fast` (2.4.1 release notes and schema; the TUI keybinds `speed.list` and `speed.cycle` are in the 2.4.2 docs) |
+| `model_promotions` | boolean, `false` | Sends a model's promotion from models.dev (free, or a share off its price until a day) so the model picker can show the offer (2.5.0 schema description only) |
+| `model_speeds` | boolean, `false` | Offers a model's service tiers (`fast`, `flex`, …) as remembered speeds of one model, with a speed selector and `/speed` and `/fast` commands, instead of one picker entry per tier such as `gpt-5.5-fast` (2.4.1 release notes and schema; the TUI keybinds `speed.list` and `speed.cycle` are in the 2.4.2 docs); opt-in only in 2.5.1, and the 2.4.6 release notes say it was removed, which the 2.5.1 schema contradicts) |
 | `full_codemode` | boolean, `false` | Enables the full Code Mode work in progress, including `tools.opencode.session.interrupt` (2.4.0 release notes). No longer opt-in only |
 | `codemode_agents` | boolean, `false` | Lets Code Mode scripts start subagents with `agent()` and make single model calls with `llm()`, each optionally returning a value checked against a JSON Schema (2.4.3 release notes and 2.4.5 schema description only) |
+| `codemode_repl` | boolean, `false` | Keeps Code Mode top-level declarations alive across `execute` calls within a session, persisted to SQLite with lazy unloading of cold bindings; requires `full_codemode` (2.5.1 schema description only) |
 | `machines` | boolean, `false` | Lets a tool path name a machine, as in `gpu:/work/train.py` (2.4.2 schema description only) |
 | `home_memory` | boolean, `false` | Gives sessions a shared global `memory/`, `docs/`, and `scripts/` workspace the agent can use freely, tidied by a daily maintenance session that reads recent conversations across projects (2.4.5 schema description only; 2.4.2 limited it to sessions in the home folder) |
 | `project_overlay` | boolean, `false` | Loads a personal config directory per project from `~/.config/opencode/project/<project-id>/`, read like an extra `.opencode` directory that ranks above the repository's own (2.4.2 schema description only) |
@@ -531,7 +538,11 @@ background"; treat the flag as removed.
 | `mcp_skills` | boolean, `false` | Loads skills offered by MCP servers (the `io.modelcontextprotocol/skills` extension), named `<server>:<skill>`; a versioned MCP skill asks for approval per version, and since 2.4.4 runs without asking by default (2.4.3 and 2.4.4 release notes; schema description only) |
 | `compaction_jobs` | boolean, `false` | Lists a session's subagents and running background jobs in its compaction checkpoints (2.4.2 schema description only) |
 | `sqlite_fts` | boolean, `false` | Builds an SQLite full-text index of session titles and messages and enables the `opencode.session.search` and `opencode.session.read` tools (2.4.2 schema description only) |
-| `google_ai_plan` | boolean, `false` | Offers Sign in with Google (AI Ultra), which runs Gemini models on the user's Google AI plan instead of an API key; local and dev builds only (2.4.5 schema description only) |
+| `litellm` | boolean, `false` | Offers LiteLLM in `/connect` (browser sign-in through the proxy, LiteLLM v1.99.0 or later, or an API key) and loads the models the proxy allows from `/v1/model/info`, refreshed every 10 minutes (2.5.0 docs on the providers page; experimental) |
+| `identities` | boolean, `false` | Lets providers and remote MCP servers name an entry of top-level `identities` (2.5.0 schema description only) |
+| `rich_media` | boolean, `false` | TUI: shows videos inline, in a fullscreen viewer and in picture-in-picture, and attaches videos to prompts (2.5.0 schema description only) |
+| `mcp_apps` | boolean, `false` | Desktop: shows MCP Apps (`io.modelcontextprotocol/ui`), the interactive view a server attaches to a tool, in a sandboxed frame that can call that server's tools with the session's permissions (2.5.0 schema description only) |
+| `env_secrets` | boolean | Stores write-only environment secrets, injects them into shell commands, and scrubs them from tool output; opt-in only (2.5.0 schema description only) |
 | `browser_stream_tunnel` | boolean, `false` | Streams remote desktop browser TCP traffic over one prewarmed WebSocket per browser attachment instead of per-chunk RPC (2.4.5 schema description only) |
 | `policies` | array | Deprecated; use top-level `policies` |
 | `portable_shell_scanner` | boolean | Deprecated; the scanner is always on |

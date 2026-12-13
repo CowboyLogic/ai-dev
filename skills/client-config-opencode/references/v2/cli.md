@@ -81,7 +81,7 @@ Sources: <https://opencode.ai/v2/docs/cli/config/>, <https://opencode.ai/v2/docs
 | `keybinds` | object | See below |
 | `leader.timeout` | positive integer ms | Wait after the leader key |
 | `keybinds.session.find` | key string, default `<leader>f,super+f` | Find in session (2.4.5 docs; the feature is behind the `session-find` TUI experiment, 2.4.3 release notes) |
-| `keybinds.speed.list`, `keybinds.speed.cycle` | key strings, default `none` | List or cycle model speeds; only with `experimental.model_speeds` on (2.4.1 docs) |
+| `keybinds.speed.list`, `keybinds.speed.cycle` | key strings, default `none` | List or cycle model speeds; only with `experimental.model_speeds` on (2.4.1 docs; the 2.4.6 release notes say the flag, `/speed`, and `/fast` were removed, but the 2.5.1 schema still lists the flag) |
 | `plugins` | array | CLI-only plugins (see below) |
 | `debug.devtools` / `debug.timing` | boolean | Debug bar diagnostics |
 | `debug.turn_tokens` | boolean \| `verbose` | Per-turn token usage |
