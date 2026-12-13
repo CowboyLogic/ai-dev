@@ -6,7 +6,7 @@ MCP servers, hooks, skills, plugins, model providers, and `AGENTS.md` instructio
 
 - **Skill name:** `client-config-codex`
 - **Source:** [skills/client-config-codex](https://github.com/CowboyLogic/ai-dev/tree/main/skills/client-config-codex)
-- **Codex version:** verified against [Codex CLI 0.166.0](https://github.com/openai/codex/releases/tag/rust-v0.166.0) (released 2026-10-29; last verified 2026-11-01)
+- **Codex version:** verified against [Codex CLI 0.177.4](https://github.com/openai/codex/releases/tag/rust-v0.177.4) (released 2026-12-12; last verified 2026-12-13)
 
 ---
 
