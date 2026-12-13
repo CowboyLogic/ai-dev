@@ -480,7 +480,7 @@ approval OnRequest"); `--summary` shortens it and `--json` emits a redacted repo
 From the GitHub release notes alone (checked 2026-12-13; binary not run, not in the published docs unless stated):
 
 - `prompt-user` command rules require fresh human approval (0.167.0).
-- Non-interactive runs require explicit project trust, and `codex exec` and `codex review` accept `--trust` (0.169.0).
+- In untrusted directories, non-interactive runs keep project config and MCP servers disabled unless trust is explicit. `codex exec` and `codex review` accept `--trust`, which saves project trust persistently (0.169.0); do not use it for a one-off run in an unfamiliar repository.
 - Approval requests default to manual review; automatic review defaults conflict between the 0.175.0 and 0.176.0 notes (see `config-schema.md`).
 - The legacy Seatbelt network policy wrapper and legacy sandbox policy helpers were removed (0.168.0, 0.169.0, 0.170.0); use permission profiles.
 - Tool approvals can be scoped to a conversation for MCP (0.175.0).

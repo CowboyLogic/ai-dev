@@ -189,7 +189,7 @@ set = { MY_FLAG = "1" }
 ### TUI
 
 - `tui.notifications`: boolean, or event list such as `["agent-turn-complete", "approval-requested"]`.
-- `tui.notification_method` (`auto` \| `osc9` \| `bel`) and `tui.notification_condition`
+- `tui.notification_method` (`auto` \| `osc9` \| `bel`; `osc777` added in 0.168.0, release notes) and `tui.notification_condition`
   (`unfocused` default \| `always`).
 - `tui.animations`, `tui.show_tooltips`, `tui.alternate_screen` (`auto` \| `always` \| `never`),
   `tui.status_line` / `tui.terminal_title` (`string[]` or `null`), `tui.theme`, `tui.vim_mode_default`,
