@@ -141,6 +141,11 @@ the connection). It remains supported only for legacy SDK server startup with `-
 were retired in favor of clearer hosting and connection flags; they don't name the new flags, so
 run `copilot --help` for them.
 
+Source conflict (unresolved): the v1.0.120 release notes (read 2026-12-13) say `--remote`, `--no-remote`,
+`--remote-export` and `--no-remote-export` were "restored", and v1.0.120 also warns on stderr that
+non-interactive `--remote` needs an interactive session. The command reference text above predates
+that and was not re-fetched, so run `copilot --help` on the installed version to see which flags exist.
+
 ### Deprecated options
 
 | Option | Status |
@@ -277,6 +282,6 @@ From the github/copilot-cli release notes read on 2026-12-13; not checked agains
 - `copilot -p`: `--silent` prints only the agent's response (v1.0.120); `--output-format json` emits a
   final result record with exit status, including on early failure, and session start, resume and
   model-change events (v1.0.108, v1.0.109); `-p --agent` can select agents provided by CLI extensions
-  (v1.0.119); untrusted-folder warnings name skipped workspace MCP config (v1.0.114).
+  (v1.0.119); untrusted-folder warnings name skipped workspace MCP config (v1.0.112).
 - `copilot update` and `/update` save the chosen `stable` or `prerelease` channel (v1.0.106, v1.0.108).
 - `/delegate` and remote-session screens use the account from `--auth-token-env` (v1.0.125).
