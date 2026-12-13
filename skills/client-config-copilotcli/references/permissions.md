@@ -440,7 +440,7 @@ From the github/copilot-cli release notes read on 2026-12-13; not checked agains
   configuration and hooks read-only (v1.0.118); `allowDevToolAccess` covers more developer caches
   (Azure CLI config, Hugo/Go caches, `npm_config_cache`, Swift, Bun, Windows pip.ini) (v1.0.106, v1.0.116,
   v1.0.120); `allowLocalNetwork` applies to loopback only (v1.0.106); on macOS, sandbox rules block direct
-  TCP to local ports and localhost is reachable through the local proxy (v1.0.114); macOS Mach service
+  TCP to local ports and localhost is reachable through the local proxy (v1.0.112); macOS Mach service
   lookup and registration rules by name or prefix (v1.0.115, v1.0.125); blocked commands can offer
   disabling the sandbox for the session when policy allows (v1.0.116); existing repository settings
   files stay read-only to sandboxed commands in writable worktrees (v1.0.117); `/sandbox policy` shows

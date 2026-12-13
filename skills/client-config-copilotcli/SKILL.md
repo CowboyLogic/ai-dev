@@ -105,7 +105,7 @@ copilot --resume=my-feature-work
 # Prevent system sleep during long sessions
 /keep-alive on                # on | off | busy | DURATION
 
-# Remote control (--no-remote is removed and --remote no longer works for interactive or -p startup; it remains only for legacy --server/--headless; remoteSessions: true makes it the default)
+# Remote control (the command reference says --no-remote is removed and --remote does not work for interactive or -p startup; the v1.0.120 release notes say these flags were restored; unresolved, see references/cli-commands.md; remoteSessions: true makes it the default)
 /remote on
 /remote off
 

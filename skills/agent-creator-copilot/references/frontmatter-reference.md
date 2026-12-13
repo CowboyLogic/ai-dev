@@ -38,7 +38,7 @@ Every surface ignores tool names it does not recognize, and GitHub.com explicitl
 | `target` | ✅ | ✅ | Not listed in CLI reference |
 | `tools` | ✅ (aliases, tool names; user-defined tool sets are deprecated) | ✅ (aliases, MCP tools) | ✅ |
 | `model` | ✅ string or array | ⚠️ See [`model`](#model) | ✅ string |
-| `user-invocable` | ✅ | ✅ | Not listed in CLI reference |
+| `user-invocable` | ✅ | ✅ | Not listed in CLI reference; v1.0.110 release notes: shown in `/subagents` management (see [`user-invocable`](#user-invocable)) |
 | `disable-model-invocation` | ✅ (blocks subagent use unless a coordinator lists the agent in `agents`) | ✅ (blocks auto-selection) | Not listed in CLI reference |
 | `infer` | Deprecated | Retired | ✅ Listed as active (see [`infer`](#infer-retired--deprecated)) |
 | `argument-hint` | ✅ | ❌ Ignored | Not listed |
@@ -251,6 +251,8 @@ include-custom-instructions: true
 **Type:** boolean
 **Default:** `true`
 **Platforms:** GitHub.com, VS Code / IDEs
+
+Release notes only (CLI v1.0.110): agents with `user-invocable: false` appear in the CLI `/subagents` management list so they can be configured or disabled; this does not establish manual selection through `/agent`.
 
 When `false`, users can't select the agent manually. It can only be used as a subagent or programmatically. In VS Code this controls picker visibility for both the Local and Copilot harnesses. Editing it changes the shared agent definition, not a personal visibility preference.
 

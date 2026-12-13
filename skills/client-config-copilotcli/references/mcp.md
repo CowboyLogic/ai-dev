@@ -285,17 +285,18 @@ From the github/copilot-cli release notes read on 2026-12-13; not checked agains
 - Interactive sessions pass local MCP server `env` values literally; use `${NAME}` to reference a host
   variable (v1.0.108). `${COPILOT_PLUGIN_ROOT}` expands in plugin hook working directories, language
   server commands and hook paths (v1.0.111, v1.0.115).
-- `oauthScopes` for remote servers without an `oauthClientId` (v1.0.124); `workspaceIndependent: true`
+- `oauthScopes` for remote servers without an `oauthClientId` (v1.0.124; the table above says it
+  requires `oauthClientId`, a conflict that is unresolved here); `workspaceIndependent: true`
   speeds loading of eligible local servers across workspaces (v1.0.122); custom headers such as
   `Authorization` in `/mcp add` and `/mcp edit` (v1.0.115); an OAuth client secret can be entered from the
   authentication failure screen (v1.0.121).
 - `/mcp enable` and `/mcp disable` respect repository settings and persist across sessions (v1.0.108);
   servers disabled by repository settings stop when you trust the folder (v1.0.109). `copilot mcp remove`
-  cannot remove servers passed with `--additional-mcp-config` (v1.0.114).
+  cannot remove servers passed with `--additional-mcp-config` (v1.0.112).
 - MCP tool calls with ongoing progress are cancelled after 10x the server `timeout` (180,000 ms default)
   (v1.0.115). Stdio responses over 16 MiB fail (v1.0.107).
 - Governance: managed MCP deny patterns apply to long tool names (v1.0.118); organization registry
   policy blocks are reported in one startup warning (v1.0.118); the built-in GitHub MCP server is
-  unavailable when organization policy disables MCP servers (v1.0.114). MCP servers from repository
+  unavailable when organization policy disables MCP servers (v1.0.112). MCP servers from repository
   plugins and project agents cannot read stored MCP secrets; user-configured servers keep access
   (v1.0.125).

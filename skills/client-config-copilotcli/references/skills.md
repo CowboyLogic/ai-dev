@@ -103,8 +103,11 @@ copilot skill remove my-skill
 
 - Adding a **directory** registers it as a custom skill source (no copy). Adding a **file or URL**
   copies it into the personal or project skills directory.
-- Only personal/project skills you added can be removed; plugin and built-in skills can only be
-  disabled.
+- Only personal/project skills can be removed; plugin and built-in skills can only be disabled.
+  v1.0.121 release notes only: `copilot skill remove <name>` deletes project skills found in
+  `.agents/skills`, `.claude/skills` and the current directory's `.github/skills`, which can include
+  checked-in files you did not add. Run `copilot skill list` and check the path before removing, and
+  review `git status` afterwards.
 - `gh skill` (GitHub CLI) can also search, install, update, and publish skills.
 - The retired `copilot plugins install --skill` / `--skill` flags are replaced by `copilot skill`.
 

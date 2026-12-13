@@ -529,8 +529,8 @@ Models must support **tool calling** and **streaming**; 128k+ context recommende
 | `COPILOT_MODEL` | Yes | Model identifier (or `--model`) |
 | `COPILOT_PROVIDER_TYPE` | No | `openai` (default) \| `azure` \| `anthropic` |
 | `COPILOT_PROVIDER_API_KEY` | No | API key (not needed for local Ollama) |
-| `COPILOT_PROVIDER_API_KEY_COMMAND` | No | Command printing a fresh key before each request; beats `COPILOT_PROVIDER_API_KEY` |
-| `COPILOT_PROVIDER_BEARER_TOKEN` | No | Bearer token when not using an API key |
+| `COPILOT_PROVIDER_API_KEY_COMMAND` | No | Command printing a fresh key before each request; beats `COPILOT_PROVIDER_API_KEY`. v1.0.109 release notes: it does not run when `COPILOT_PROVIDER_BEARER_TOKEN` is set |
+| `COPILOT_PROVIDER_BEARER_TOKEN` | No | Bearer token. v1.0.109 release notes: precedence over the API key applies to `openai` and `azure` only; `anthropic` sends both when both are set |
 | `COPILOT_PROVIDER_HEADERS` | No | Custom headers (referenced by the docs; format not documented) |
 | `COPILOT_PROVIDER_WIRE_API` | No | API protocol used with the provider |
 | `COPILOT_PROVIDER_AZURE_API_VERSION` | Azure | Azure OpenAI API version |
@@ -631,7 +631,10 @@ relying on them.
   organization or enterprise agents when enabled.
 - `showTimelineTimestamps` (v1.0.115), `timelineExpansion` (v1.0.118), `transparentBackground`
   (v1.0.121), `voice.language` (v1.0.124): display and dictation preferences.
-- `sidebar.exitClosesSession` (default on) and `sidebar.ctrlCClosesSession` (default off) (v1.0.107).
+- `sidebar.exitClosesSession` (default on) and `sidebar.ctrlCClosesSession` (default off) (v1.0.107),
+  also `sidebar.hoverFocus` and `sidebar.showCloseButton` (v1.0.111, v1.0.115). The settings table above
+  lists `sidebar` as a boolean; the release notes name these as nested keys. Both forms are
+  unreconciled, so check `/settings` or `copilot help config` for the installed version.
 - `sandbox.userPolicy.filesystem.enumeratePaths` (v1.0.108), `sandbox.userPolicy.network.extraCaCertificates`
   (v1.0.117, user or managed), `sandbox.userPolicy.capabilities` (`[]` opts out of Windows package
   queries, v1.0.115), `sandbox.userPolicy.seatbelt.extraMachLookups` (v1.0.115), and
@@ -685,7 +688,8 @@ names the file, and a remote `OLLAMA_HOST` is ignored.
 
 - `--extension-preload` (repeatable; load trusted Node.js modules before extensions, v1.0.120),
   `--blind` with `--model` (hide the model, v1.0.120), `--remote`/`--no-remote`/`--remote-export`/
-  `--no-remote-export` restored (v1.0.120), `--host-allow-session-creation` (v1.0.111; as of v1.0.125
+  `--no-remote-export` "restored" (v1.0.120; conflicts with "Removed and renamed remote options" in
+  `cli-commands.md`, unresolved), `--host-allow-session-creation` (v1.0.111; as of v1.0.125
   authenticated remote clients can create sessions on hosts by default, with existing opt-outs kept),
   `--fusion-tier` and `--auto-tier` in ACP mode (v1.0.124), `--disable-client-telemetry` (v1.0.125),
   `--usage-output-file` groups subagent usage by name (v1.0.115), `--available-tools=` (empty) gives the
