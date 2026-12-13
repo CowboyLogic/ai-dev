@@ -33,9 +33,15 @@ The v1.0.114 release notes list no items.
   fixes, and most `/settings` and `/config` dashboard layout changes, because they change no
   configuration surface. v1.0.115 and v1.0.106/107 had very long notes; items were condensed, so some
   minor configuration changes may be absent.
-- Not done: the benchmark in `README.md` was not re-run, and the CLI itself was not run. The
-  github.com API and release URLs are blocked from the cloud container, so `update-references.py` could
-  not fetch them.
+- Verified on the installed v1.0.125 binary (npm, throwaway `HOME`, no GitHub sign-in): `sidebar` is an
+  object (`copilot config sidebar true` is rejected, `sidebar.enabled` and nested keys are written as
+  JSON objects); an `oauthScopes` entry without `oauthClientId` is accepted by `copilot mcp list` and an
+  empty array is rejected; `--remote`, `--no-remote`, `--remote-export` and `--no-remote-export` are
+  accepted by the parser but hidden from `--help`, and `--remote -p` warns that remote control needs an
+  interactive session. Nothing past authentication was exercised (OAuth sign-in, `/remote on`, flag
+  effects), and the other release-note claims were not checked against the binary.
+- Not done: the benchmark in `README.md` was not re-run. The github.com API and release URLs are blocked
+  from the cloud container, so `update-references.py` could not fetch them.
 
 ## 2026-11-01 — v2.7 (refresh to Copilot CLI v1.0.105)
 
