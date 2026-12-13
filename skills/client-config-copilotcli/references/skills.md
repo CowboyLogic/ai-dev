@@ -117,3 +117,16 @@ copilot skill remove my-skill
 | Best for | Detailed, task-specific guidance | Rules relevant to almost every task |
 | Loaded | When relevant, or `/skill-name` | Always |
 | Can bundle scripts | Yes | No |
+
+## Changes in v1.0.106–v1.0.125 (release notes only)
+
+From the github/copilot-cli release notes read on 2026-12-13; not checked against docs.github.com.
+
+- `disabledSkills`, `skills.disable` and `skills.enable` match names in any letter case (v1.0.108);
+  a path or URL in a prompt no longer loads a skill named after its first segment (v1.0.108);
+  `disabledSkills` entries are excluded from the budget warning and reported skill list in `copilot -p`
+  and `--resume` (v1.0.123).
+- `SKILL_CHAR_BUDGET` sets the prompt budget for skill info and the CLI warns when skill text is
+  shortened or omitted; budget warnings are not repeated within a session (v1.0.123, v1.0.124).
+- A warning appears when a selected custom agent's configured skills are missing or fail to load
+  (v1.0.108).

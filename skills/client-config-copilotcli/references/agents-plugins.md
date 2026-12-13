@@ -248,3 +248,22 @@ Looked up at `marketplace.json`, `.plugin/marketplace.json`, `.github/plugin/mar
 Plugin entry `source` may be a relative path or an object such as
 `{ "source": "github", "repo": "owner/repo", "ref": "v1.0.0", "path": "plugins/x" }`; `github` and
 `url` sources accept a full 40-character `sha` to pin a commit.
+
+## Changes in v1.0.106–v1.0.125 (release notes only)
+
+From the github/copilot-cli release notes read on 2026-12-13; not checked against docs.github.com.
+
+- Custom agents: agents in `.github/agents/` work without reloading (v1.0.109); `--agent` agents stay
+  active in `/agent` (v1.0.108); the selected agent is restored on resume (v1.0.109, v1.0.119); subagents
+  respect the tool list in their agent file (v1.0.117); custom agents can opt in to tools through
+  explicit tool exposure (v1.0.117); `--model` is needed to override an organization agent's configured
+  model (v1.0.118); `/subagents` configures per-subagent model and on/off state and shows agents marked
+  `user-invocable: false` (v1.0.108, v1.0.110).
+- Plugins: marketplace plugins can install from HTTPS ZIP archives with optional SHA-256 verification
+  (v1.0.121); team plugins can install from a branch, tag or repository subfolder (v1.0.112);
+  `copilot plugin marketplace add ./name`, `../name` and `~/name` add the local directory (v1.0.110);
+  managed plugin assignments with state `defaultEnabled` install and activate by default (v1.0.108);
+  plugin rules with `alwaysApply: false` wait for `/instructions` and comma-separated `globs` work
+  (v1.0.106); `copilot plugin install` and `/plugin install` from a repository, URL or local path carry a
+  deprecation warning (v1.0.108); `copilot skill remove <name>` deletes project skills in
+  `.agents/skills`, `.claude/skills` and the current directory's `.github/skills` (v1.0.121).

@@ -369,3 +369,19 @@ echo $?                                   # exit code
 Checklist when hooks don't run: file in the right directory, valid JSON (`jq . file.json`),
 `"version": 1` present, script executable (`chmod +x`) with a shebang, output is one JSON object,
 CLI restarted. Add `set -x` and write debug output to stderr.
+
+## Changes in v1.0.106–v1.0.125 (release notes only)
+
+From the github/copilot-cli release notes read on 2026-12-13; not checked against docs.github.com.
+
+- Hook files with a UTF-8 BOM load; `COPILOT_HOOK_DEPTH` is set; `"modifiedArgs": null` and
+  `"additionalContext": null` are harmless (v1.0.106, v1.0.109). Hooks with empty matchers run for every
+  matching event (v1.0.115). A `preToolUse` hook gives each parallel call its own confirmation
+  (v1.0.108); in ACP mode a `preToolUse` result of `ask` asks the client (v1.0.109).
+- Context from multiple `userPromptSubmitted` hooks reaches the model (v1.0.111). A `postToolUse` hook
+  that rewrites shell output changes the displayed result again (v1.0.110). A `permission_prompt`
+  notification hook does not run for requests Assisted Permissions approves (v1.0.111).
+- `disableAllHooks` does not disable managed policy hooks (v1.0.115). Hooks from installed plugins and
+  `--plugin-dir` plugins run in untrusted folders; repository hooks stay gated by folder trust
+  (v1.0.119). PowerShell hooks on Windows preserve native exit codes, so exit code 2 denies (v1.0.117).
+  `COPILOT_HOOK_DIR` lets command hooks find scripts next to the hook file (v1.0.118).

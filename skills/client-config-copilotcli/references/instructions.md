@@ -99,3 +99,13 @@ only), `**/*.py` (recursive), `src/*.py` (non-recursive in `src/`), `src/**/*.py
   security rules — short guidance relevant to nearly every task.
 - Skills: detailed task-specific procedures (see `skills.md`).
 - Avoid duplicating or contradicting content across instruction files.
+
+## Changes in v1.0.106–v1.0.125 (release notes only)
+
+From the github/copilot-cli release notes read on 2026-12-13; not checked against docs.github.com.
+
+- Project instructions can be read from `.claude/CLAUDE.md` (v1.0.115); `copilot help config` names the
+  `.claude/rules` instruction files (v1.0.108). Malformed frontmatter no longer breaks instruction
+  scoping (v1.0.109). `copilot instruction list` shows plugin rules that are off by default and external
+  files whose `excludeAgent` value contains commas or whitespace (v1.0.110, v1.0.120).
+  `--no-custom-instructions` makes `/env` report none loaded (v1.0.120).
