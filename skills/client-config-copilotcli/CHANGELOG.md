@@ -9,7 +9,9 @@ Basis: GitHub Copilot CLI **v1.0.125** (released 2026-12-11), the latest stable 
 not covered). The window is v1.0.106 through v1.0.125, 20 stable releases; the weekly runs since
 2026-11-01 did not land, so this refresh covers the whole gap. Every added claim comes from the
 github.com release notes, read through the web fetch tool (which summarizes long pages, so exact
-wording was not preserved); none was re-checked against docs.github.com, and the CLI was not run.
+wording was not preserved); none was re-checked against docs.github.com. Only the three behaviors listed
+under "Verified on the installed v1.0.125 binary" below were run against the CLI; every other claim was
+not runtime-checked.
 The v1.0.114 release notes list no items.
 
 - `references/config-schema.md`: new "Changes in v1.0.106–v1.0.125" section with new settings keys
