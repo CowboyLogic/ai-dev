@@ -313,7 +313,7 @@ plugin is not loaded, however it was configured.
 |--------|----------|
 | `mcp.use` | An MCP server by its configured name |
 | `skill.use` | A skill by its ID |
-| `plugin.use` | A plugin by unversioned package name or absolute path. Since 2.5.0 a Git or URL plugin is matched by its exact source as npm records it (`github:acme/plugin`, `git+https://github.com/acme/plugin.git`; `acme/plugin` is recorded as `github:acme/plugin`), and wildcards such as `acme-*` no longer match Git or URL sources, only a bare `*` does; an npm alias is checked as the package it installs, and a `file:` plugin by its absolute path (2.5.0 docs) |
+| `plugin.use` | A plugin by unversioned package name or absolute path. Since 2.5.0 a Git or URL plugin is matched by its exact source as npm records it (`github:acme/plugin`, `git+https://github.com/acme/plugin.git`; `acme/plugin` is recorded as `github:acme/plugin`), and a wildcard such as `acme-*` does not allow Git or URL sources, only a bare `*` does (this is about allow rules: a deny also matches the plugin as written in config, so a deny on the written source still works); an npm alias is checked as the package it installs, and a `file:` plugin by its absolute path (2.5.0 docs) |
 
 ```jsonc
 {

@@ -92,28 +92,29 @@ OpenCode IDs use the `github-copilot/` provider prefix.
 | `github-copilot/gpt-6.1-sol` | GPT-6.1 Sol | Complex coding tasks; advanced, efficient reasoning |
 | `github-copilot/gpt-6.1-terra` | GPT-6.1 Terra | Everyday agentic coding and terminal work (added to the catalog 2026-10-26) |
 | `github-copilot/gpt-6.2-sol` | GPT-6.2 Sol | Complex coding tasks; advanced, efficient reasoning (added to the catalog 2026-11-17) |
-| `github-copilot/claude-haiku-4.5` | Claude Haiku 4.5 | Fast, cheap analysis and lightweight subagents |
 | `github-copilot/claude-haiku-5.5` | Claude Haiku 5.5 | Fast, reliable answers to lightweight coding questions; simple or repetitive tasks |
 | `github-copilot/claude-opus-5.5` | Claude Opus 5.5 | Long-running agentic coding and knowledge work |
 | `github-copilot/claude-sonnet-5` | Claude Sonnet 5 | Orchestrators, general coding and agent tasks |
 | `github-copilot/claude-sonnet-5.5` | Claude Sonnet 5.5 | General-purpose coding and agent tasks; completes tasks with fewer steps, tokens, and tool calls |
-| `github-copilot/gemini-3.8-flash` | Gemini 3.8 Flash | Fast, cheap analysis subagents |
-| `github-copilot/gemini-4-argon` | Gemini 4 Argon | Complex coding, agentic, and reasoning tasks; thorough work that tests edge cases before finishing |
 | `github-copilot/gemini-4-carbon` | Gemini 4 Carbon | Complex coding, agentic, and reasoning tasks; secure code generation and security-focused work (added to the catalog 2026-11-10) |
 | `github-copilot/gemini-4-neon` | Gemini 4 Neon | Agentic coding, multistep tool use, and knowledge work; near Gemini 4 Carbon quality at a lower token cost per task (in the models.dev catalog 2026-11-18 and listed GA on GitHub's supported-models page, but the comparison page still says "coming soon"; confirm with `/models`) |
 | `github-copilot/gemini-4-hydrogen` | Gemini 4 Hydrogen | Fast, efficient agentic coding and multistep workflows; fast tool use with improved instruction following (added to the catalog 2026-11-12) |
 | `github-copilot/mai-code-2` | MAI Code 2 | Deep reasoning and complex multi-step coding tasks that need high reasoning (added to the catalog 2026-11-17) |
 | `github-copilot/mai-code-2-flash` | MAI Code 2 Flash | General-purpose coding and writing, image understanding; fast completions, explanations, and tool use (added to the catalog 2026-11-17) |
 | `github-copilot/mai-code-1.1-flash` | MAI-Code-1.1-Flash | Fast code completions, explanations, tool use |
-| `github-copilot/kimi-k3` | Kimi K3 | Agentic coding and long-context work (open-weight; disabled by default for Business/Enterprise) |
 | `github-copilot/grok-4.5` | Grok 4.5 | General-purpose coding and agent tasks |
-| `github-copilot/grok-4.6` | Grok 4.6 | General-purpose coding and agent tasks |
 | `github-copilot/grok-4.7` | Grok 4.7 | Agentic coding and complex multistep workflows |
 
 ### Retired — avoid for new agents
 
 | Model ID | Status on GitHub (2026-12-13) | Suggested replacement |
 |---|---|---|
+| `github-copilot/gemini-3.8-flash` | Retires 2026-12-14 (GitHub notice of 2026-11-13) | `gemini-4-hydrogen` (confirm in `/models`) |
+| `github-copilot/gemini-4-argon` | Retires 2026-12-14 | `gemini-4-carbon` |
+| `github-copilot/grok-4.6` | Retires 2026-12-14 | `grok-4.7` |
+| `github-copilot/kimi-k3` | Retires 2026-12-14; no replacement announced | None announced |
+| `github-copilot/claude-haiku-4.5` | Retires 2026-12-14 except annual individual subscribers | `claude-haiku-5.5` |
+| `github-copilot/claude-fable-5` | Retires 2026-12-14 (gated cost class, listed in the CAUTION below) | `claude-fable-5.2` |
 | Claude Opus 4.8 (fast mode) (preview) | Retired 2026-11-30 | `claude-opus-5.5` |
 | `github-copilot/claude-opus-5` | Retired 2026-11-16 | `claude-opus-5.5` |
 | `github-copilot/claude-opus-4.8` | Retired 2026-11-16 except annual Pro/Pro+ subscribers | `claude-opus-5.5` |
@@ -121,14 +122,14 @@ OpenCode IDs use the `github-copilot/` provider prefix.
 | `github-copilot/gpt-5-mini` | Retired 2026-10-19 | `gpt-6-luna` |
 | `github-copilot/gpt-5.4-mini` | Retired 2026-10-19 | `gpt-6-luna` |
 | `github-copilot/gpt-5.4`, `github-copilot/gpt-5.5` | Retired 2026-10-19 | `gpt-6.1-sol` |
-| `github-copilot/gemini-3.7-flash` | Retired 2026-10-19 | `gemini-3.8-flash` |
+| `github-copilot/gemini-3.7-flash` | Retired 2026-10-19 | `gemini-4-hydrogen` |
 | `github-copilot/claude-opus-4.7` | Retired 2026-10-02 | `claude-opus-5.5` |
-| `github-copilot/gemini-3.5-flash` | Retired 2026-10-02 | `gemini-3.8-flash` |
-| `github-copilot/gemini-3.6-flash` | Retired 2026-10-02 | `gemini-3.8-flash` |
-| `github-copilot/kimi-k2.7-code` | Retired 2026-10-02 | `kimi-k3` |
+| `github-copilot/gemini-3.5-flash` | Retired 2026-10-02 | `gemini-4-hydrogen` |
+| `github-copilot/gemini-3.6-flash` | Retired 2026-10-02 | `gemini-4-hydrogen` |
+| `github-copilot/kimi-k2.7-code` | Retired 2026-10-02 | `kimi-k3` (itself retires 2026-12-14; none announced) |
 | `github-copilot/claude-sonnet-4.6` | Retired 2026-09-01 except annual Pro/Pro+ subscribers | `claude-sonnet-5.5` |
 | `github-copilot/mai-code-1-flash-picker` | MAI-Code-1-Flash retired 2026-09-10 | `mai-code-1.1-flash` |
-| `claude-opus-4.5`, `claude-opus-4.6`, `claude-sonnet-4.5`, `gemini-3.1-pro-preview` | Retired 2026-09-01 | `claude-opus-5.5`, `claude-sonnet-5.5`, `gemini-3.8-flash` |
+| `claude-opus-4.5`, `claude-opus-4.6`, `claude-sonnet-4.5`, `gemini-3.1-pro-preview` | Retired 2026-09-01 | `claude-opus-5.5`, `claude-sonnet-5.5`, `gemini-4-hydrogen` |
 | `gpt-4.1`, `gpt-5.2`, `gpt-5.2-codex`, `claude-sonnet-4`, `gemini-2.5-pro`, Raptor mini | Retired | See GitHub's retirement table |
 
 The models.dev catalog can lag GitHub: on 2026-11-22 it still listed `claude-opus-5`, `gpt-5.6-terra`, `claude-opus-4.7`, `gemini-3.5-flash`,
@@ -145,7 +146,7 @@ annual subscribers). Check GitHub's retirement table, not the catalog, before ch
 > | Model | Why gated |
 > |---|---|
 > | Claude Opus 4.8 (fast mode) (preview) | Fast-mode cost class; retired on GitHub 2026-11-30. Not in the models.dev `github-copilot` catalog; confirm the exact ID with `/models`. |
-> | `github-copilot/claude-fable-5` | Extreme cost; not under GitHub's ZDR agreement; org enablement required |
+> | `github-copilot/claude-fable-5` | Retires 2026-12-14. Extreme cost; not under GitHub's ZDR agreement; org enablement required |
 > | `github-copilot/claude-fable-5.1` | Same as Fable 5 |
 > | `github-copilot/claude-fable-5.2` | Same as Fable 5 (added to the catalog 2026-11-09; GitHub lists it with the same data-retention caveat) |
 > | `github-copilot/gpt-6.3-astra` | Priced at the Fable level in models.dev ($8/$40 per M tokens, higher above 272K context); added to the catalog 2026-12-11; GitHub's comparison page still says "coming soon" while the supported-models page lists it GA |
@@ -180,7 +181,7 @@ annual subscribers). Check GitHub's retirement table, not the catalog, before ch
 | Orchestrator / primary | `claude-sonnet-5.5`, `claude-sonnet-5`, `gpt-6.1-terra` |
 | Complex reasoning / architecture | `claude-opus-5.5`, `gpt-6.1-sol`, `gpt-5.6-sol` |
 | Code generation / agentic coding | `gpt-5.3-codex`, `claude-sonnet-5.5`, `gpt-6.1-sol` |
-| Fast / cheap subagent | `claude-haiku-5.5`, `gpt-5.6-luna`, `gemini-3.8-flash` |
+| Fast / cheap subagent | `claude-haiku-5.5`, `gpt-5.6-luna`, `gemini-4-hydrogen` |
 | Read-only review / analysis | `gpt-6.1-terra`, `claude-sonnet-5.5`, `gpt-6-luna` |
 
 ---

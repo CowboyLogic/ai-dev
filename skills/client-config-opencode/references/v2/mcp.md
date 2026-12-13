@@ -47,7 +47,7 @@ field in an override, or use a different name.
 | `codemode` | No | `false` exposes tools directly instead of through Code Mode (default `true`) |
 | `timeout` | No | Per-server `{startup, catalog, execution}` overrides |
 | `protocol` | No | `auto` (default since 2.4.0: probes for the `2026-07-28` revision, then falls back to the legacy handshake), `legacy`, or `2026-07-28` (2.4.5 schema and 2.4.0 release notes; through 2.3.2 the default was `legacy`) |
-| `pool` | No | Shares one connection across directories with identical settings; default `true` for a remote server since 2.5.0 (it was `false` from 2.2.6). `false` gives each directory its own. See [Shared connections](#shared-connections) |
+| `pool` | No | `true` shares one process across directories with identical settings. A local server defaults to `false` and still runs once per directory unless you set `pool: true` (the 2.5.0 default change applies to remote servers only). See [Shared connections](#shared-connections) |
 
 ## Remote (Streamable HTTP)
 
