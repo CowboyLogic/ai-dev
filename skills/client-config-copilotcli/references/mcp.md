@@ -310,7 +310,7 @@ From the github/copilot-cli release notes read on 2026-12-13; not checked agains
 - `/mcp enable` and `/mcp disable` respect repository settings and persist across sessions (v1.0.108);
   servers disabled by repository settings stop when you trust the folder (v1.0.109). `copilot mcp remove`
   cannot remove servers passed with `--additional-mcp-config` (v1.0.112).
-- MCP tool calls with ongoing progress are cancelled after 10x the server `timeout` (180,000 ms default)
+- An MCP tool call that keeps reporting progress is canceled after 10x the server's configured `timeout`
   (v1.0.115). Stdio responses over 16 MiB fail (v1.0.107).
 - Governance: managed MCP deny patterns apply to long tool names (v1.0.118); organization registry
   policy blocks are reported in one startup warning (v1.0.118); the built-in GitHub MCP server is

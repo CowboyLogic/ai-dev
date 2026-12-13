@@ -105,7 +105,7 @@ copilot --resume=my-feature-work
 # Prevent system sleep during long sessions
 /keep-alive on                # on | off | busy | DURATION
 
-# Remote control: interactive sessions only (checked on v1.0.125; account or managed remoteControl.mode may block it; remoteSessions: true makes it the default; history sync is separate: --sync-session)
+# Remote control: interactive sessions only, per `copilot help sessions` (v1.0.125 signed-out checks covered only flag parsing and the non-interactive --remote warning; a signed-in /remote on was not tested; account or managed remoteControl.mode may block it; remoteSessions: true makes it the default; history sync is separate: --sync-session)
 /remote on
 /remote off
 
