@@ -619,7 +619,9 @@ export COPILOT_MODEL=YOUR-MODEL-NAME
 ## Changes in v1.0.106–v1.0.125 (release notes only)
 
 Everything in this section comes from the github/copilot-cli release notes for v1.0.106 through
-v1.0.125 (read 2026-12-13) and has not been checked against docs.github.com. The v1.0.114 notes list
+v1.0.125 (read 2026-12-13) and has not been checked against docs.github.com, with one exception: the
+"Sidebar settings" subsection and the remote-flag behavior noted in `cli-commands.md` were checked on the
+installed v1.0.125 binary. The v1.0.114 notes list
 no items. Verify exact key names and value types with `copilot help config` or `/settings` before
 relying on them.
 

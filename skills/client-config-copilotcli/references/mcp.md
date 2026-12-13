@@ -106,7 +106,7 @@ WorkIQ server in `/mcp`, disabled by default (`/mcp enable WorkIQ`).
 
 ---
 
-Remote server with scopes and no client ID (checked on Copilot CLI v1.0.125, 2026-12-13: `copilot mcp list`
+Remote server with scopes and no client ID (checked on Copilot CLI v1.0.125, 2026-12-13, with `"tools": ["*"]` included: `copilot mcp list`
 and `copilot mcp get` accepted this entry; the OAuth sign-in itself was not exercised because the host
 was a placeholder, and `"oauthScopes": []` was skipped with "Expected at least one scope"):
 
@@ -116,6 +116,7 @@ was a placeholder, and `"oauthScopes": []` was skipped with "Expected at least o
     "remote-demo": {
       "type": "http",
       "url": "https://mcp.example.com/mcp",
+      "tools": ["*"],
       "oauthScopes": ["read", "write"]
     }
   }
