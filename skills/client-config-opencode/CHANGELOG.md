@@ -2,6 +2,33 @@
 
 Changes to the `client-config-opencode` skill, newest first.
 
+## 2026-12-13 — v2.10 (verified against V2 2.5.1 and V1 1.19.6)
+
+Baselines: V2 2.4.5 → 2.5.1 (tags `v2.4.6`, 2026-12-08, `v2.5.0` and `v2.5.1`, 2026-12-09); V1 1.19.6 is still the newest
+V1 tag. Sources are the tag diff `v2.4.5...v2.5.1` of the English V2 docs source (`services/site/src/docs/content`: 7
+pages bear on these skills), the V2 config schema and flag source at `v2.5.1`, and the V2 `CHANGELOG.md` sections for
+2.4.6 to 2.5.1. The binaries were **not** run.
+
+- **Correction to v2.9:** the `agents.title.model` top-level row added in v2.9 came from `Config.Patch`, the config-patch
+  API, not the config file schema, so it is removed. `small_model` still maps to `agents.title.model` (migration docs).
+- `references/v2/mcp.md`: `pool` now defaults to `true` for remote servers (2.5.0 docs; `false` gives each directory its own,
+  and a local server still needs `pool: true`); a server `identity` field.
+- `references/v2/config-schema.md`: registry now has 22 keys (`model_promotions`, `codemode_repl`, `litellm`, `identities`,
+  `rich_media`, `mcp_apps`, `env_secrets` added; `google_ai_plan` removed); `env_secrets` and `model_speeds` are opt-in only;
+  top-level `identities` and `experimental.machine_relays` (schema descriptions only); `experimental.server.pair` policy
+  action; Windows managed config path resolution. Source conflict recorded: the 2.4.6 release notes say `model_speeds`,
+  `/speed`, and `/fast` were removed, but the 2.5.1 schema still lists the flag.
+- `references/v2/permissions.md`: the stricter `plugin.use` rule (exact Git and URL sources, no wildcards) and the
+  `experimental.server.pair` remote-access policy.
+- `references/v2/providers.md`: LiteLLM provider (experimental), provider `identity`, Copilot model list for
+  `COPILOT_GITHUB_TOKEN` and Auto tier variants (release notes only).
+- `references/v2/cli.md`: the `model_speeds` conflict is noted on the speed keybinds.
+- `sources.json`: pins moved to `v2.5.1`.
+- Not changed: enterprise `/.well-known/opencode` manifest and `remote_config`, MCP Apps and `rich_media` behavior beyond the
+  flag rows, ACP, Code Mode engine and `classify` tool, Gemini audio and video reading, media and payload recovery, usage
+  windows for OpenCode Go, Desktop, TUI, SDK, and install-script changes, none of which have a configuration or
+  agent-authoring surface here.
+
 ## 2026-12-06 — v2.9 (verified against V2 2.4.5 and V1 1.19.6)
 
 Baselines: V2 2.4.2 → 2.4.5 (tags `v2.4.3`, 2026-11-29, `v2.4.4`, 2026-12-02, and `v2.4.5`, 2026-12-04); V1 1.19.6 is

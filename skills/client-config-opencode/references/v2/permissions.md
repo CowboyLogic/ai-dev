@@ -210,7 +210,7 @@ Policies live under the top-level `policies` array. They are binary (`allow`/`de
 
 | Field | Values |
 |-------|--------|
-| `action` | `provider.use` \| `tool.use` \| `experimental.tool.auto` \| `experimental.permission.save` (2.4.4 release notes and schema comments: both take a `tool.use`-style resource; `deny` on the first requires a fresh decision every time, no Allow always and no auto-approval; `deny` on the second turns off Allow always and ignores saved approvals without turning allowed calls into prompts; a required prompt for unparseable shell commands applies when shell deny policies are active) \| `integration.connect` \| `integration.use` \| `mcp.use` \| `skill.use` \| `plugin.use` \| `websearch.use` (2.2.6; older clients ignore it) (`integration.connect`, `mcp.use`, `skill.use`, `plugin.use`, and the new meaning of `integration.use` need 2.2.3+; older clients ignore them) |
+| `action` | `provider.use` \| `tool.use` \| `experimental.server.pair` (2.4.6 docs: resource `*`, `deny` turns off remote access to the background service, meaning pairing links, paired devices, connections from other machines, and the `opencode pair --remote` tunnel; local CLI, desktop, and editors keep working; in managed config it also stops the tunnel starting, while a Console workspace policy loads after startup and does not; run `opencode service restart` after changing managed config) \| `experimental.tool.auto` \| `experimental.permission.save` (2.4.4 release notes and schema comments: both take a `tool.use`-style resource; `deny` on the first requires a fresh decision every time, no Allow always and no auto-approval; `deny` on the second turns off Allow always and ignores saved approvals without turning allowed calls into prompts; a required prompt for unparseable shell commands applies when shell deny policies are active) \| `integration.connect` \| `integration.use` \| `mcp.use` \| `skill.use` \| `plugin.use` \| `websearch.use` (2.2.6; older clients ignore it) (`integration.connect`, `mcp.use`, `skill.use`, `plugin.use`, and the new meaning of `integration.use` need 2.2.3+; older clients ignore them) |
 | `resource` | Wildcard pattern; meaning depends on the action |
 | `effect` | `allow` \| `deny` |
 
@@ -313,7 +313,7 @@ plugin is not loaded, however it was configured.
 |--------|----------|
 | `mcp.use` | An MCP server by its configured name |
 | `skill.use` | A skill by its ID |
-| `plugin.use` | A plugin by unversioned package name or absolute path |
+| `plugin.use` | A plugin by unversioned package name or absolute path. Since 2.5.0 a Git or URL plugin is matched by its exact source as npm records it (`github:acme/plugin`, `git+https://github.com/acme/plugin.git`; `acme/plugin` is recorded as `github:acme/plugin`), and wildcards such as `acme-*` no longer match Git or URL sources, only a bare `*` does; an npm alias is checked as the package it installs, and a `file:` plugin by its absolute path (2.5.0 docs) |
 
 ```jsonc
 {
