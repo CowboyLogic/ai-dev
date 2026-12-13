@@ -173,7 +173,7 @@ Piped stdin plus a prompt argument is appended as a `<stdin>` block. Default out
 | `--ignore-rules` | Skip user and project execpolicy `.rules` files |
 | `--thread-source SOURCE` | Source classification for new or forked threads |
 
-| `--trust` | Save project trust for the run (`codex exec` and `codex review`; 0.169.0 release notes). The same notes say non-interactive runs now require explicit project trust, and under `--sandbox workspace-write` project config and MCP servers stay disabled in untrusted directories |
+| `--trust` | Saves project trust (`codex exec` and `codex review`; 0.169.0 release notes). This is a lasting grant, not a per-run setting, so do not use it just to run once in an unfamiliar repository. Without it, the notes say non-interactive runs need explicit trust to load project config, and under `--sandbox workspace-write` project config and MCP servers stay disabled in untrusted directories. Not in the published docs; confirm the exact semantics in `codex exec -h` |
 | `--cyber-access-program standard\|daybreak_blue\|daybreak_red` | Per-turn Cyber access program (OpenAI provider only; not supported with `review`; `fork` requires a prompt). Added in 0.161.0 |
 
 `exec` also takes `-m`, `-p`, `-s`, `-C`, `-i`, `--add-dir`, `--oss`, `--local-provider`, `--worktree`,
