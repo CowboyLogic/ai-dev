@@ -18,12 +18,12 @@ pages bear on these skills), the V2 config schema and flag source at `v2.5.1`, a
   top-level `identities` and `experimental.machine_relays` (schema descriptions only); `experimental.server.pair` policy
   action; Windows managed config path resolution. Source conflict recorded: the 2.4.6 release notes say `model_speeds`,
   `/speed`, and `/fast` were removed, but the 2.5.1 schema still lists the flag.
-- `references/v2/permissions.md`: the stricter `plugin.use` rule (exact Git and URL sources, no wildcards) and the
+- `references/v2/permissions.md`: the stricter `plugin.use` rule (exact Git and URL sources for allow rules, no wildcards; a deny also matches the source as written) and the
   `experimental.server.pair` remote-access policy.
 - `references/v2/providers.md`: LiteLLM provider (experimental), provider `identity`, Copilot model list for
   `COPILOT_GITHUB_TOKEN` and Auto tier variants (release notes only).
 - `references/v2/cli.md`: the `model_speeds` conflict is noted on the speed keybinds.
-- `sources.json`: pins moved to `v2.5.1`.
+- `sources.json`: pins and `covers` text moved to `v2.5.1`.
 - Not changed: enterprise `/.well-known/opencode` manifest and `remote_config`, MCP Apps and `rich_media` behavior beyond the
   flag rows, ACP, Code Mode engine and `classify` tool, Gemini audio and video reading, media and payload recovery, usage
   windows for OpenCode Go, Desktop, TUI, SDK, and install-script changes, none of which have a configuration or
