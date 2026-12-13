@@ -1,7 +1,7 @@
 # Agents and Plugins Reference
 
 Plugins package reusable capabilities. Subagents delegate work to parallel agents. Verified
-against codex-cli 0.163.0.
+against codex-cli 0.163.0. Later release-note-only additions are marked inline (checked 2026-12-13; binary not run).
 
 ## Plugins
 
@@ -173,6 +173,7 @@ A custom agent with the same `name` overrides a built-in.
 | Key | Purpose |
 |-----|---------|
 | `agents.enabled` | Multi-agent tools on or off. Default `true` |
+| (release notes) | Multi-agent V3 adds `stop_agent`, and workers must report results with `send_message`, which also resumes idle V3 workers (0.174.0, 0.175.0). Per-session concurrency can be adjusted and saved as a default (0.176.0). No custom-role-file changes are listed for 0.167.0-0.177.4 |
 | `agents.max_concurrent_threads_per_session` | Cap on concurrent spawned threads, excluding the primary (`agents.max_threads` is a legacy alias) |
 | `agents.default_subagent_model` | Default model for spawned agents |
 | `agents.default_subagent_reasoning_effort` | Default effort for spawned agents |
@@ -181,7 +182,7 @@ A custom agent with the same `name` overrides a built-in.
 Explicit spawn values override the `default_*` keys. Any other key directly under `[agents]` is
 read as a role table (`[agents.<name>]` with `description`, `config_file`,
 `nickname_candidates`), so a misspelled scalar such as `max_thread = 3` fails config loading.
-`multi_agent` is a stable feature flag, on by default (`codex features list`). `multi_agent_v2` is a
+`multi_agent` is a stable feature flag, on by default (`codex features list`). The 0.168.0 release notes deprecate it in favor of `agents.enabled` (the published docs still list it as Stable; conflict recorded, not resolved), so prefer `agents.enabled = false` to turn subagent tools off. `multi_agent_v2` is a
 separate stable flag that is off by default. From the 0.163.0 config source (not documented
 upstream): an enabled `features.multi_agent_v2` takes precedence over `agents.enabled`, and
 `agents.max_depth` is ignored by V2.
