@@ -35,6 +35,7 @@ ENUMS = {
     "tui": {"default", "fullscreen"},
     "editorMode": {"normal", "vim"},
     "defaultShell": {"bash", "powershell"},
+    "desktopMcpServersListScope": {"code", "all", "off"},
     "teammateMode": {"in-process", "auto", "tmux", "iterm2"},
     "preferredNotifChannel": {"auto", "terminal_bell", "iterm2", "iterm2_with_bell",
                               "kitty", "ghostty", "notifications_disabled"},
@@ -67,7 +68,7 @@ HOOK_EVENTS = {
     "TeammateIdle", "TaskCreated", "TaskCompleted", "Stop", "StopFailure", "PreCompact",
     "PostCompact", "ConfigChange", "CwdChanged", "DirectoryAdded", "FileChanged",
     "WorktreeCreate", "WorktreeRemove", "PreModelSwitch", "PostModelSwitch", "SessionEnd",
-    "Elicitation", "ElicitationResult",
+    "Elicitation", "ElicitationResult", "Interrupt",
 }
 NO_MATCHER_EVENTS = {
     "UserPromptSubmit", "PostToolBatch", "Stop", "TeammateIdle", "TaskCreated", "TaskCompleted",
@@ -100,7 +101,7 @@ ANY_FILE_KEYS = {
     "isolatePeerMachines", "language", "maxEffortLevel", "maxProseWidth", "minimumVersion",
     "model", "modelOverrides", "modelSettings", "otelHeadersHelper", "outputStyle", "permissions",
     "plansDirectory", "prUrlTemplate", "preferredNotifChannel", "prefersReducedMotion",
-    "promptCacheTtl", "promptSuggestionEnabled", "remote", "remoteControlAtStartup",
+    "precomputeCompactionEnabled", "promptCacheTtl", "promptSuggestionEnabled", "remote", "remoteControlAtStartup",
     "respectGitignore", "respondToBashCommands", "sandbox", "showClearContextOnPlanAccept",
     "showThinkingSummaries", "showTurnDuration", "skillListingBudgetFraction",
     "skillListingMaxDescChars", "skillOverrides", "skipWebFetchPreflight", "spinnerTipsEnabled",
@@ -112,7 +113,7 @@ ANY_FILE_KEYS = {
 }
 # Read only from user settings, --settings, and managed settings
 USER_OR_MANAGED_KEYS = {
-    "appendPlugins", "askUserQuestionTimeout", "autoContinueAtUsageLimit", "autoMode",
+    "appendPlugins", "askUserQuestionTimeout", "autoContinueAtUsageLimit", "autoMode", "customHeadersHelper",
     "bashEditDiffEnabled", "desktopSessionCleanupPeriodDays", "dialogExpiry", "feedbackDrafts",
     "footerLinksRegexes", "forceLoginGatewayUrl", "modelPicker", "pluginConfigs",
     "prependPlugins", "processWrapper", "skipAutoPermissionPrompt", "spellcheck", "sshConfigs", "sshHostCommands",
@@ -127,7 +128,7 @@ MANAGED_ONLY_KEYS = {
     "allowAllClaudeAiMcps", "allowClaudeInChromeWithManagedMcp", "allowManagedHooksOnly",
     "allowManagedMcpServersOnly", "allowManagedPermissionRulesOnly", "allowedAdminConsoleOrgUUIDs",
     "allowedChannelPlugins",
-    "allowedProviders", "availableModelsMatch", "blockedMarketplaces", "browserExternalPageTools",
+    "allowedProviders", "availableModelsMatch", "desktopMcpServersListScope", "blockedMarketplaces", "browserExternalPageTools",
     "channelsEnabled", "claudeMd", "deniedModels", "disableBrowserExternalNavigation", "disableDirectMcpSkills",
     "disableCommandPluginSources", "disableDesktopLocalSessions", "disableMobileSimulatorTools",
     "disableSideloadFlags", "forceRemoteSettingsRefresh", "gatewayInternalNetworks",
@@ -143,7 +144,7 @@ MANAGED_ONLY_SANDBOX_PATHS = {
 USER_OR_MANAGED_SANDBOX_PATHS = {
     ("allowAppleEvents",), ("allowNestedUserNamespaces",), ("ripgrep",), ("filesystem", "disabled"),
     ("network", "strictAllowlist"), ("network", "tlsTerminate"),
-    ("credentials", "allowPlaintextInject"), ("credentials", "awsPairs"), ("credentials", "sigv4"),
+    ("allowNewRepositories",), ("credentials", "preset"), ("credentials", "allowPlaintextInject"), ("credentials", "awsPairs"), ("credentials", "sigv4"),
 }
 
 DEPRECATED_KEYS = {
@@ -432,6 +433,9 @@ def validate_sandbox(sb, scope):
                     err(f"sandbox.credentials.{lst}[{idx}].mode: must be \"deny\" or \"mask\"")
                 elif isinstance(entry, dict) and entry.get("mode") == "mask" and scope in {"project", "local"}:
                     warn(f"sandbox.credentials.{lst}[{idx}]: mask entries are dropped from {scope} settings")
+        preset = creds.get("preset")
+        if preset is not None and preset not in ("standard", "none"):
+            err('sandbox.credentials.preset: must be "standard" or "none"')
         sig = creds.get("sigv4")
         if isinstance(sig, dict):
             for k, v in sig.items():

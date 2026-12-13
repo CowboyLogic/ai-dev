@@ -2,6 +2,49 @@
 
 Changes to the `client-config-claudecode` skill, newest first.
 
+## 2026-12-13 — v2.11 (verified against Claude Code 2.1.346)
+
+Basis: Claude Code 2.1.346 (published to npm 2026-12-11; `latest` and `next`, `stable` is 2.1.332),
+the 2.1.338–2.1.346 changelog (read from the repository `CHANGELOG.md`, which has no 2.1.338, 2.1.342,
+2.1.343 or 2.1.344 heading), and the `code.claude.com/docs` pages fetched 2026-12-13. The Claude
+Code binary was not run. Claims only the changelog supports are labeled "changelog only".
+
+- `references/hooks.md`: documents the `Interrupt` event (v2.1.335+; now in the hooks docs): events
+  row, `source`/`reason`/`via` input, matcher on `source`, ignored output and `async`, 30 s default
+  timeout. Replaces last week's "changelog only, unplaced" note. Adds `${CLAUDE_PROJECT_DIR}` after
+  `/cd` (v2.1.345), hook approvals in auto mode (v2.1.345), and the `http` hook host needing
+  `sandbox.network.allowedDomains` with the sandbox on. Changelog only: `InstructionsLoaded` also
+  fires when Claude reads an `AGENTS.md` (v2.1.346); tool, permission and `Stop` hooks receive
+  `model` and `context_window.context_window_size` (v2.1.345; the docs still list `model` only for
+  `SessionStart`).
+- `references/settings-schema.md`: adds `customHeadersHelper` (v2.1.341), `desktopMcpServersListScope`
+  (managed), `precomputeCompactionEnabled`, `sandbox.credentials.preset` (v2.1.341),
+  `sandbox.allowNewRepositories` (macOS, v2.1.346), the `anthropic-skills` reserved name and the
+  `DISABLE_TELEMETRY`/`DO_NOT_TRACK` syncing note for `syncClaudeAiSkills`, and the v2.1.345
+  `autoAllowBashIfSandboxed` behavior in auto mode. Changelog only: managed
+  `sandbox.allowManagedExcludedCommandsOnly` and `lockedEffortLevel` (neither is in the
+  settings-reference docs), the read-only Claude Code program in the sandbox, and the Linux sandbox
+  using the system `bwrap` and `socat`.
+- `references/permissions.md`: hook approvals in auto mode, sandbox auto-allow in auto mode and plan
+  mode, and file transfers to connectors (permission-modes and mcp docs). Changelog only: accept-edits
+  `mv` prompts (v2.1.340), managed `permissions.webFetchAllowRulesSkipAsk` and auto-mode checks of
+  hook-script edits (v2.1.345), and removal of auto mode's one-time outside-directory read question
+  (v2.1.339).
+- `references/mcp.md`: adds `desktopMcpServersListScope`. Changelog only: background MCP results over
+  50,000 characters saved to a file (`anthropic/maxResultSizeChars`, v2.1.345) and `--callback-port`
+  (v2.1.341).
+- `scripts/validate-settings.py`: accepts the `Interrupt` hook event, `customHeadersHelper`,
+  `precomputeCompactionEnabled`, `desktopMcpServersListScope` (managed-only, enum
+  `code`/`all`/`off`), and validates `sandbox.credentials.preset` (`standard` or `none`); warns when
+  `sandbox.allowNewRepositories` or `credentials.preset` appears in project or local settings.
+- `skills/agent-creator-claudecode`: the sub-agents docs field table is unchanged apart from the
+  `plan` row link, so the field list and validator are unchanged; verification banners and dates are
+  refreshed.
+
+Not covered (outside the four `sources.json` pages): Code Mode, mods, plugins, the self-hosted runner,
+the Claude apps gateway, VS Code and terminal UI items, Desktop admin console items, OpenTelemetry
+additions, and environment variables outside those pages.
+
 ## 2026-12-06 — v2.10 (verified against Claude Code 2.1.337)
 
 Basis: Claude Code 2.1.337 (published to npm 2026-12-04; `latest` and `next`, `stable` is 2.1.332),
