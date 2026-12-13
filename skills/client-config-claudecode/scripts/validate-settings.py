@@ -425,6 +425,8 @@ def validate_sandbox(sb, scope):
     for keys in USER_OR_MANAGED_SANDBOX_PATHS:
         if dig(sb, keys) is not None and scope in {"project", "local"}:
             warn(f"sandbox.{'.'.join(keys)}: user-or-managed only; ignored in {scope} settings")
+    if "allowNewRepositories" in sb and not isinstance(sb["allowNewRepositories"], bool):
+        err(f"sandbox.allowNewRepositories: must be a boolean, got {sb['allowNewRepositories']!r}")
     creds = sb.get("credentials", {})
     if isinstance(creds, dict):
         for lst in ("files", "envVars"):
@@ -433,9 +435,8 @@ def validate_sandbox(sb, scope):
                     err(f"sandbox.credentials.{lst}[{idx}].mode: must be \"deny\" or \"mask\"")
                 elif isinstance(entry, dict) and entry.get("mode") == "mask" and scope in {"project", "local"}:
                     warn(f"sandbox.credentials.{lst}[{idx}]: mask entries are dropped from {scope} settings")
-        preset = creds.get("preset")
-        if preset is not None and preset not in ("standard", "none"):
-            err('sandbox.credentials.preset: must be "standard" or "none"')
+        if "preset" in creds and creds["preset"] not in ("standard", "none"):
+            err(f'sandbox.credentials.preset: must be "standard" or "none", got {creds["preset"]!r}')
         sig = creds.get("sigv4")
         if isinstance(sig, dict):
             for k, v in sig.items():
@@ -497,6 +498,11 @@ def validate(data, scope):
         whole = isinstance(mpw, int) or (isinstance(mpw, float) and mpw.is_integer())
         if isinstance(mpw, bool) or not whole or mpw < 40:
             warn(f"maxProseWidth: {mpw!r} is ignored; must be a whole number of at least 40")
+
+    if "precomputeCompactionEnabled" in data and not isinstance(data["precomputeCompactionEnabled"], bool):
+        err(f"precomputeCompactionEnabled: must be a boolean, got {data['precomputeCompactionEnabled']!r}")
+    if "customHeadersHelper" in data and not isinstance(data["customHeadersHelper"], str):
+        err(f"customHeadersHelper: must be a string (an executable path or shell command), got {data['customHeadersHelper']!r}")
 
     if "allowedProviders" in data:
         ap = data["allowedProviders"]
