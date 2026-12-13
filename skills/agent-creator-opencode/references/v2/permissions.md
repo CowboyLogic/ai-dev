@@ -3,7 +3,7 @@
 The native V2 `permissions` array: rule shape, matching, actions, defaults, and
 policies.
 
-**Sources (checked 2026-12-06, V2 2.4.5):** <https://opencode.ai/v2/docs/permissions/> ·
+**Sources (checked 2026-12-13, V2 2.5.1):** <https://opencode.ai/v2/docs/permissions/> ·
 <https://opencode.ai/v2/docs/tools/> · <https://opencode.ai/v2/docs/policies/> ·
 <https://opencode.ai/v2/docs/skills/>
 
@@ -240,7 +240,8 @@ and can only turn `allow` or `ask` into `deny`.
 - `websearch.use` resource: a web search provider ID such as `opencode`, `exa`, or `tavily`; denied providers are removed
   and the `websearch` tool disappears when none remain.
 - `mcp.use` resource: server name; `skill.use`: skill ID; `plugin.use`: package
-  name or absolute path. A denied MCP server or skill is removed and a denied
+  name or absolute path (since 2.5.0 a Git or URL plugin needs an allow rule for its exact source such as `github:acme/plugin`;
+  wildcards like `acme-*` no longer match it, only a bare `*` does). A denied MCP server or skill is removed and a denied
   plugin is not loaded.
 - If nothing matches, the action is allowed. Last match wins.
 - A policy `allow` never grants access; it only lifts an earlier broader policy

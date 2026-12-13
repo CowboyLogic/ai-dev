@@ -6,15 +6,13 @@ on V1 or their existing files are V1-shaped.
 
 > [!NOTE]
 > **OpenCode version:** verified against OpenCode V2
-> [2.4.5](https://github.com/anomalyco/opencode/tree/v2.4.5) (tagged 2026-12-04) and V1
+> [2.5.1](https://github.com/anomalyco/opencode/tree/v2.5.1) (tagged 2026-12-09) and V1
 > [1.19.6](https://github.com/anomalyco/opencode/tree/v1.19.6) (tagged 2026-11-17),
-> checked 2026-12-06. Since the 2.4.2 refresh the agent-authoring surface changed in three places: a Markdown agent file may
-> set `name` frontmatter to choose its ID (2.4.3), project `.opencode` agent directories are discovered up to the
-> filesystem root (2.4.3 docs), and MCP tool permission actions keep hyphens in server and tool names (2.4.5 docs). V1
-> 1.19.6 is still the newest V1 tag. The Copilot model table in `references/models.md` was re-checked against GitHub's
-> supported-models, comparison, and retirement pages and the models.dev `github-copilot` catalog on 2026-12-06: no
-> models were added, Claude Opus 4.8 (fast mode) was retired on 2026-11-30, and the Anthropic example list now names
-> `claude-sonnet-4-6` because the catalog dropped `claude-sonnet-4-5`. Neither binary was
+> checked 2026-12-13. Since the 2.4.5 refresh the agent-authoring surface changed in one place: the `plugin.use` policy
+> now matches Git and URL plugins by their exact source (2.5.0); the agents, permissions, and migration docs are otherwise
+> unchanged through 2.5.1. V1 1.19.6 is still the newest V1 tag. The Copilot model table in `references/models.md` was
+> re-checked against GitHub's supported-models, comparison, and retirement pages and the models.dev `github-copilot`
+> catalog on 2026-12-13: GPT-6.3 Astra was added to the gated extreme-cost list, and nothing was retired. Neither binary was
 > run for this check, so V2 notes that were verified on the 2.0.27 binary keep that basis. Re-verify when either
 > line ships a new release.
 
