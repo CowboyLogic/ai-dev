@@ -394,9 +394,9 @@ release lines to read. The script needs Python 3.10 or later and network access.
 
 ### Client-specific checks
 
-- `release_notes` is empty here. Codex's release line is in the `client-config-codex`
-  skill's `sources.json`; apply the notes it stages to this skill too. Notes that list no
-  role-file change don't show that there is none: check the sources.
+- `release_notes` carries the same release line as the `client-config-codex` skill, so this
+  skill can refresh on its own. Notes that list no role-file change don't show that there is
+  none: check the sources.
 - Add a documentation page to `sources.json` by its Markdown twin, the `learn.chatgpt.com`
   page URL with `.md`.
 - Role-file behavior comes from Codex source files pinned to a tag in their

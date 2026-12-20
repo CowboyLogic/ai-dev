@@ -1,7 +1,13 @@
 {
   "schema_version": 1,
   "index": "https://docs.github.com/en/copilot/how-tos/copilot-cli",
-  "release_notes": {},
+  "release_notes": {
+    "default": {
+      "type": "changelog",
+      "url": "https://raw.githubusercontent.com/github/copilot-cli/main/changelog.md",
+      "heading_regex": "^## (?P<version>\\d+\\.\\d+\\.\\d+) - \\d{4}-\\d{2}-\\d{2}\\s*$"
+    }
+  },
   "references": {
     "references/frontmatter-reference.md": {
       "covers": "Agent profile frontmatter properties, per-surface compatibility, models and reasoning effort, subagents, handoffs, hooks, MCP servers, the Claude agent format, naming conflicts and processing rules, moving a Local agent to the Copilot harness",

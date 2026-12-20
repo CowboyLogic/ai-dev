@@ -332,9 +332,8 @@ release lines to read. The script needs Python 3.10 or later and network access.
 
 ### Client-specific checks
 
-- `release_notes` is empty here. Claude Code's release lines are in the
-  `client-config-claudecode` skill's `sources.json`; apply the notes it stages to this skill
-  too.
+- `release_notes` carries the same release line as the `client-config-claudecode` skill, so
+  this skill can refresh on its own. Run step 2 for it even when that skill is installed too.
 - Add a documentation page to `sources.json` by its Markdown twin, the `code.claude.com`
   page URL with `.md`.
 - Sync the known fields and enum values in `scripts/validate-agent.py` with the updated
