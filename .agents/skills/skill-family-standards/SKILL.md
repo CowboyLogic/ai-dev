@@ -108,6 +108,16 @@ know. A skill maps every topic to the file or files that cover it. Its scripts f
 roles: show the current configuration, validate it, and fetch the upstream sources. It
 keeps its evaluation cases in `evals/evals.json`.
 
+Where a topic is one section of a file that covers several, map it as `path#Heading`:
+
+```yaml
+skills: "references/config-schema.md#Skills"
+```
+
+`Heading` is the exact text of a `##` or `###` heading outside code blocks. The validator
+then fails when the section goes, even though the file stays. Rename the heading and the
+mapping together.
+
 ## agent-creator family
 
 Skills that write custom agent files for a client. The outline runs from deciding whether
