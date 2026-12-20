@@ -83,7 +83,7 @@ the authority.
 | `-i PROMPT`, `--interactive=PROMPT` | Start interactive and run this prompt |
 | `-n NAME`, `--name=NAME` | Name the new session |
 | `-r`, `--resume[=VALUE]` | Resume by ID, ID prefix, or name (exact, case-insensitive); bare opens picker (needs TTY). The picker appears only when several sessions exist, and `--yolo`/`--allow-all` apply on resume (release notes only: v1.0.106, v1.0.115; not in the docs as of 2026-12-20) |
-| `--continue` | Resume most recent session in cwd (else globally); skips sessions open elsewhere (release notes only: v1.0.106; not in the docs as of 2026-12-20). Headless runs report an error when resuming a session another Copilot process is using (release notes only: v1.0.108) |
+| `--continue` | Resume most recent session in cwd (else globally); skips sessions open elsewhere (release notes only: v1.0.106; not in the docs as of 2026-12-20). Headless runs report an error when resuming a session another Copilot process is using (release notes only: v1.0.108; not in the docs as of 2026-12-20) |
 | `--session-id ID` | Exact session/task ID; creates a new session only for a valid UUID |
 | `--connect[=SESSION-ID]` | Connect to a remote session |
 | `--sync-session[=on\|off]` | Turn read-only session-history syncing on or off for this run. Without a value it turns syncing on. It does not enable remote control; use `/remote on` for that |
