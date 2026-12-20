@@ -14,7 +14,8 @@ Basis unchanged: Codex CLI 0.177.4. No reference file changed, and no claim was 
 - `SKILL.md`: the self-update procedure is the shared one, with the installed-CLI check under
   "Client-specific checks".
 - No source has a reconciled baseline yet, so the first refresh reads every source.
-- Reconciliation is recorded per reference mapping, so a new mapping or a changed `covers` is unreconciled.
+- Reconciliation is recorded per reference mapping, so a new mapping or a changed `covers` is unreconciled;
+  a release window is also checked against the published releases, so a gap in the notes fails.
 
 ## 2026-12-20 — v1.0 (changelog started at the current basis)
 

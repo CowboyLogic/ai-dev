@@ -12,7 +12,8 @@ Basis unchanged: GitHub Copilot CLI **v1.0.125**. No reference file changed, and
   and a run with a failed URL keeps and records nothing. Python 3.10 or later.
 - `SKILL.md`: the self-update procedure is the shared one.
 - No source has a reconciled baseline yet, so the first refresh reads every source.
-- Reconciliation is recorded per reference mapping, so a new mapping or a changed `covers` is unreconciled.
+- Reconciliation is recorded per reference mapping, so a new mapping or a changed `covers` is unreconciled;
+  a release window is also checked against the published releases, so a gap in the notes fails.
 
 ## 2026-12-20 — v2.9 (release-note claims integrated and re-checked; basis unchanged)
 

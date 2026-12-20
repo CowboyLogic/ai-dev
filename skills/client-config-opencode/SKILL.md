@@ -126,7 +126,9 @@ release lines to read. The script needs Python 3.10 or later and network access.
 2. **Release notes.** For each line under `release_notes` in `sources.json` that has a
    stable release newer than this skill's recorded basis, run
    `python scripts/update-references.py release-notes --line <name> --from <basis> --to <version>`.
-   It must exit 0. If it fails, stop and report why. Never substitute a summarizing web fetch.
+   It must exit 0. It fails when a published release in the window has no notes, or when the
+   line's `inventory` of releases cannot be read. If it fails, stop and report why. Never
+   substitute a summarizing web fetch.
 3. **Read.** Open `coverage.md`. Read the staged body of each `new` or `changed` source in
    full, alongside every reference file it feeds, and read the staged release notes. The
    index feeds no reference file; use it to find pages `sources.json` doesn't cover yet.

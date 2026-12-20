@@ -5,7 +5,11 @@
     "default": {
       "type": "changelog-html",
       "url": "https://learn.chatgpt.com/docs/changelog",
-      "heading_regex": "^Codex CLI (?P<version>\\d+\\.\\d+\\.\\d+)$"
+      "heading_regex": "^Codex CLI (?P<version>\\d+\\.\\d+\\.\\d+)$",
+      "inventory": {
+        "type": "npm",
+        "package": "@openai/codex"
+      }
     }
   },
   "references": {

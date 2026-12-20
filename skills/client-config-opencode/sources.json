@@ -10,7 +10,12 @@
     "v2": {
       "type": "changelog",
       "url": "https://raw.githubusercontent.com/anomalyco/opencode/v{to}/CHANGELOG.md",
-      "heading_regex": "^## v(?P<version>\\d+\\.\\d+\\.\\d+) — \\d{4}-\\d{2}-\\d{2}\\s*$"
+      "heading_regex": "^## v(?P<version>\\d+\\.\\d+\\.\\d+) — \\d{4}-\\d{2}-\\d{2}\\s*$",
+      "inventory": {
+        "type": "github-tags",
+        "repo": "anomalyco/opencode",
+        "tag_prefix": "v"
+      }
     }
   },
   "references": {

@@ -19,7 +19,9 @@ the fetched body and the reference's current ``covers`` text. A fetch with any f
 keeps nothing and records nothing.
 
 ``release-notes`` stages the raw notes of every stable version after ``--from`` up to and
-including ``--to``. It fails rather than falling back to a summary.
+including ``--to``. A changelog line is checked against its ``inventory`` of published
+releases (npm, or a repository's tags), so a release missing from the changelog fails the
+window. It fails rather than falling back to a summary.
 
 Set ``GITHUB_TOKEN`` to raise the GitHub API rate limit. Exit codes: 0 success, 1 a fetch
 or reconcile failure, 2 a usage or manifest error.
@@ -50,6 +52,10 @@ DOCS_ARTICLE_API = "https://docs.github.com/api/article/body?pathname="
 GITHUB_API = "https://api.github.com"
 # GitHub times out (HTTP 504) on 100 releases of a repository with many assets.
 PER_PAGE = 30
+TAGS_PER_PAGE = 100
+NPM_REGISTRY = "https://registry.npmjs.org"
+NPM_TYPES = ("application/vnd.npm.install-v1+json", "application/json")
+INVENTORY_KEYS = {"npm": ("package",), "github-tags": ("repo", "tag_prefix")}
 TIMEOUT = 30
 USER_AGENT = "Mozilla/5.0 (compatible; client-config-updater/1.0)"
 
@@ -672,6 +678,78 @@ def markdown_sections(text: str, heading: re.Pattern) -> list[tuple[str, list[st
     return sections
 
 
+def github_list(url: str) -> list:
+    """One page of a GitHub API listing."""
+    token = os.environ.get("GITHUB_TOKEN")
+    secret = {"Authorization": f"Bearer {token}"} if token else None
+    _, content_type, body = request(url, "application/vnd.github+json", secret)
+    require_type(url, content_type, ("application/json",))
+    try:
+        entries = json.loads(decode(url, body))
+        if not isinstance(entries, list) or not all(isinstance(e, dict) for e in entries):
+            raise ValueError("not a list of objects")
+    except ValueError as error:
+        host = urllib.parse.urlsplit(url).netloc
+        raise FetchError(f"unexpected response from {host} for {url}: {error}") from None
+    return entries
+
+
+def npm_inventory(config: dict) -> tuple[str, list[str]]:
+    url = f"{NPM_REGISTRY}/{urllib.parse.quote(config['package'], safe='@')}"
+    host = urllib.parse.urlsplit(url).netloc
+    _, content_type, body = request(url, NPM_TYPES[0])
+    require_type(url, content_type, NPM_TYPES)
+    try:
+        versions = json.loads(decode(url, body))["versions"]
+        if not isinstance(versions, dict):
+            raise ValueError("versions is not an object")
+    except (ValueError, KeyError, TypeError) as error:
+        raise FetchError(f"unexpected response from {host} for {url}: {error}") from None
+    return host, list(versions)
+
+
+def tag_inventory(config: dict) -> tuple[str, list[str]]:
+    repo, prefix = config["repo"], config["tag_prefix"]
+    host = urllib.parse.urlsplit(GITHUB_API).netloc
+    versions: list[str] = []
+    page = 1
+    while True:
+        url = f"{GITHUB_API}/repos/{repo}/tags?per_page={TAGS_PER_PAGE}&page={page}"
+        entries = github_list(url)
+        for entry in entries:
+            name = entry.get("name")
+            if not isinstance(name, str):
+                raise FetchError(f"unexpected response from {host} for {url}: a tag has no name")
+            if name.startswith(prefix):
+                versions.append(name[len(prefix):])
+        if len(entries) < TAGS_PER_PAGE:
+            return host, versions
+        page += 1
+
+
+def check_inventory(inventory: dict, notes: dict, low: tuple, high: tuple, end: str) -> None:
+    """Every stable release the inventory lists in the window must have been staged."""
+    unverified = "inventory unverified, window incomplete"
+    collect = npm_inventory if inventory["type"] == "npm" else tag_inventory
+    try:
+        host, listed = collect(inventory)
+    except FetchError as error:
+        raise FetchError(f"{unverified}: {error}") from None
+    stable = {v: parse_version(v) for v in listed if re.fullmatch(r"\d+\.\d+\.\d+", v)}
+    # An inventory without the upper bound is stale or the wrong one, and proves nothing.
+    if end not in stable:
+        raise FetchError(f"{unverified}: {host} does not list {end}")
+    staged = {parse_version(v) for v in notes}
+    missing = sorted(
+        (v for v, number in stable.items() if low < number <= high and number not in staged),
+        key=parse_version,
+    )
+    if missing:
+        raise FetchError(
+            f"window incomplete: no release notes for {', '.join(missing)}, listed at {host}"
+        )
+
+
 def changelog_notes(config: dict, low: tuple, high: tuple, bounds: tuple[str, str]) -> dict:
     url = config["url"].replace("{to}", bounds[1])
     host = urllib.parse.urlsplit(url).netloc
@@ -703,24 +781,19 @@ def changelog_notes(config: dict, low: tuple, high: tuple, bounds: tuple[str, st
         if not any(line.strip() for line in lines[1:]) or (is_html and version not in with_body):
             raise FetchError(f"version {version} has no release notes at {host} ({url})")
         notes[version] = "\n".join(lines).rstrip() + "\n"
+    check_inventory(config["inventory"], notes, low, high, bounds[1])
     return notes
 
 
 def github_notes(config: dict, low: tuple, high: tuple, bounds: tuple[str, str]) -> dict:
     repo, prefix = config["repo"], config["tag_prefix"]
     host = urllib.parse.urlsplit(GITHUB_API).netloc
-    token = os.environ.get("GITHUB_TOKEN")
-    secret = {"Authorization": f"Bearer {token}"} if token else None
     releases: dict[str, str] = {}
     page = 1
     while True:
         url = f"{GITHUB_API}/repos/{repo}/releases?per_page={PER_PAGE}&page={page}"
-        _, content_type, body = request(url, "application/vnd.github+json", secret)
-        require_type(url, content_type, ("application/json",))
+        entries = github_list(url)
         try:
-            entries = json.loads(decode(url, body))
-            if not isinstance(entries, list):
-                raise ValueError("not a list")
             for entry in entries:
                 tag = entry["tag_name"]
                 if entry.get("draft") or entry.get("prerelease") or not tag.startswith(prefix):
@@ -730,7 +803,7 @@ def github_notes(config: dict, low: tuple, high: tuple, bounds: tuple[str, str])
                 if number is None:
                     continue
                 releases[version] = entry.get("body") or ""
-        except (ValueError, KeyError, TypeError, AttributeError) as error:
+        except (KeyError, TypeError, AttributeError) as error:
             raise FetchError(f"unexpected response from {host} for {url}: {error}") from None
         # Releases are listed by creation date, and a late patch to an older line can
         # list before a release inside the window, so only the last page ends the scan.
@@ -762,6 +835,13 @@ def release_notes(manifest_path: Path, staging: Path, line: str, start: str, end
     kind = config.get("type") if isinstance(config, dict) else None
     if kind not in needed or not all(isinstance(config.get(key), str) for key in needed[kind]):
         raise ManifestError(f"release_notes[{line!r}] is not a valid release line")
+    if kind != "github-releases":
+        inventory = config.get("inventory")
+        source = inventory.get("type") if isinstance(inventory, dict) else None
+        if not isinstance(source, str) or source not in INVENTORY_KEYS or not all(
+            isinstance(inventory.get(key), str) for key in INVENTORY_KEYS[source]
+        ):
+            raise ManifestError(f"release_notes[{line!r}] needs a valid npm or github-tags inventory")
     bounds = tuple(
         value.removeprefix(config.get("tag_prefix") or "v").removeprefix("v")
         for value in (start, end)
