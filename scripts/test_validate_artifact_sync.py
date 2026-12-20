@@ -850,6 +850,19 @@ class StandardTest(unittest.TestCase):
         self.edit(rel, "# " + "a" * 118, "# " + "a" * 119)
         self.assert_fails_with("code comment of 121 characters")
 
+    def test_a_toml_literal_ending_in_a_backslash_does_not_hide_a_comment(self) -> None:
+        rel = f"skills/{DEMO}/SKILL.md"
+        text = (self.root / rel).read_text()
+
+        def with_comment(length: int) -> str:
+            code = "path = 'C:\\' " + "#" + "a" * (length - 1)
+            return text + "\n```toml\n" + code + "\n```\n"
+
+        self.write(rel, with_comment(120))
+        self.assert_passes()
+        self.write(rel, with_comment(121))
+        self.assert_fails_with("code comment of 121 characters")
+
     def test_attached_jsonc_comment_of_121_characters_fails(self) -> None:
         rel = f"skills/{DEMO}/SKILL.md"
         text = (self.root / rel).read_text()
