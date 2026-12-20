@@ -27,6 +27,9 @@ websearch, enterprise, build/plugins), the V2 config schema and flag source at `
   `references/v2/cli.md`: `/highlights` is only in builds that embed highlights; command palette `ctrl+shift+p`/`super+k` and
   `super+alt+[`/`]` user-message bindings; `experimental.terminal-results`.
 - `sources.json`: pins and `covers` text moved to `v2.6.6`; the enterprise docs page added to the providers entry.
+- Built-in `general` subagent: the 2.6.6 source no longer denies `subagent` for it (it still denies questions), while the 2.6.6 agents docs
+  page still says it cannot launch subagents; the references follow the source and record the conflict. The Claude context cap is its own
+  plugin, `opencode.provider.claude-context-caps`, to list with `-` beside the documented OpenAI one.
 - Source conflicts recorded, not resolved: `model_speeds` (2.4.6 notes say removed, the 2.6.6 registry still lists it);
   `shell_timeout_background` (still absent from the schema); the Windows registry, Entra, `gcloud`, and Workforce Identity Federation
   paths rest on docs the vendor says it has not tested.

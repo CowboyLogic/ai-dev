@@ -159,8 +159,8 @@ Note the changes from V1: `.env` reads **ask** in V2 (V1 denied them), and
 the V1 prompt.
 
 Shipped agents append policies: `build` and `plan` allow questions; `plan` denies
-edits except under `~/.opencode/plan`; `general` denies questions and launching
-subagents; `explore` denies everything except shell, read, glob, grep, webfetch,
+edits except under `~/.opencode/plan`; `general` denies questions (it also denied launching subagents through 2.5.1; the 2.6.6
+source dropped that deny, though the 2.6.6 agents docs page still says it cannot); `explore` denies everything except shell, read, glob, grep, webfetch,
 websearch, and external directories (`.env` reads still ask); `title` and `summary` deny all; `compaction` keeps the base policy.
 
 OpenCode also allows external-directory access to its own tool-output,

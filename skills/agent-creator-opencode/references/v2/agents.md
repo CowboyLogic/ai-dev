@@ -271,7 +271,7 @@ are not documented for V2.
 |---|---|---|
 | `build` | primary | Default coding agent. Tools and access outside the workspace are allowed; `.env` reads ask. Allows questions. (The 2.0.29 docs said access outside the workspace asks; the 2.2.x docs and base policy allow it.) |
 | `plan` | primary | Explores and plans. Denies edits except files under `~/.opencode/plan`. Shell stays permission-controlled. |
-| `general` | subagent | Research and multi-step work with broad tool access. Denies questions and launching subagents. |
+| `general` | subagent | Research and multi-step work with broad tool access. Denies questions; since 2.6.0 it may launch subagents within `experimental.subagent_depth` (the 2.6.6 source removed its `subagent` deny; the 2.6.6 agents docs page still says it cannot, recorded as a conflict). |
 | `explore` | subagent | Reads code and web sources. Denies everything except shell, read, glob, grep, webfetch, websearch, and external directories; `.env` reads ask. |
 
 Hidden maintenance agents: `compaction`, `title`, `summary`. They cannot be

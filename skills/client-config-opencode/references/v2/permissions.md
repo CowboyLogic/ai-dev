@@ -95,7 +95,7 @@ edits outside the Location and worktree proceed without a prompt (V1 prompted). 
 |-------|----------------------------|
 | `build` | Allows questions |
 | `plan` | Allows questions; denies edits except files under `~/.opencode/plan` |
-| `general` | Denies questions and launching subagents |
+| `general` | Denies questions; no longer denies launching subagents since 2.6.0 (2.6.6 source; the 2.6.6 agents docs page still says it cannot, recorded as a conflict) |
 | `explore` | Denies everything except shell, reads, globs, grep, webfetch, websearch, and external directories; asks for `.env` reads |
 | `title`, `summary` | Deny all actions |
 | `compaction` | Base policy only |

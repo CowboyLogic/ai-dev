@@ -357,8 +357,8 @@ and newer models (2.6.x docs). Direct OpenAI API keys use the 500,000-token wind
 and OpenAI's long-context API rates still apply above 272,000 input tokens. For other GPT API models and providers such as Zen and
 OpenRouter, OpenCode caps input at the first context length where the provider's catalog prices increase; models with no recorded
 price increase, such as GPT-4.1, keep their catalog limits. Claude models above 432k cap at 432,000 tokens across all providers,
-auto-compacting near 367,200 (2.6.0 release notes). Opt out across providers with `{ "plugins": ["-opencode.provider.openai-context-caps"] }` (2.1.4; the `-` prefix turns off a
-built-in plugin).
+auto-compacting near 367,200 (2.6.0 release notes; a separate built-in plugin, `opencode.provider.claude-context-caps`, per the 2.6.6 source). The docs show only the OpenAI opt-out: `{ "plugins": ["-opencode.provider.openai-context-caps"] }` (2.1.4; the `-` prefix turns off a
+built-in plugin). To lift the Claude cap too, also list `"-opencode.provider.claude-context-caps"`.
 
 ### Claude Agent
 
