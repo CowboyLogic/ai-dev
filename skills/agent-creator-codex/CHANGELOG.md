@@ -7,7 +7,7 @@ Changes to the `agent-creator-codex` skill, newest first.
 Basis unchanged: Codex CLI 0.177.4. No claim was re-verified.
 
 - `sources.json` maps the config reference to the subagents and config reference pages and to
-  four Codex source files at `rust-v0.166.0`, and lists the examples and troubleshooting as
+  five Codex source files at `rust-v0.166.0`, the role-file parser included, and lists the examples and troubleshooting as
   written here.
 - Documentation links point to `learn.chatgpt.com`, where `developers.openai.com/codex`
   redirects.
