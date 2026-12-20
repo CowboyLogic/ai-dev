@@ -185,12 +185,16 @@ number in the PR body or a commit message: GitHub acts on it even in "does not c
    unreconciled sources and the table for the PR body. In the table, replace each `TODO` with the
    reference files this run changed for that source, or `no`; change no other cell. Keep the
    staging folder until section 7, so the table can be regenerated after a later `reconcile`.
-2. Push `refresh/<client>` per step 1.3. Otherwise never force-push.
-3. Continuing an open PR: the push updates it. With GitHub MCP `update_pull_request`, replace
-   the body's "Sources checked" table and its `Closes` or `Refs` line with this run's. Comment
-   on the PR with what this run added, including the coverage counts and unreconciled sources,
-   then go to section 6. Otherwise open the PR with GitHub MCP `create_pull_request`
-   (head `refresh/<client>`, base `main`), body filled from
+2. Continuing an open PR with incomplete coverage: demote the body **before** pushing. With
+   GitHub MCP `update_pull_request`, change its keyword line to `Refs #<issue>` and its
+   "Sources checked" tables and coverage lines to this run's, then read the body back
+   (`pull_request_read`) and confirm it says `Refs`. If the update or the read-back fails, don't push: stop and report.
+3. Push `refresh/<client>` per step 1.3. Otherwise never force-push.
+4. Continuing an open PR: the push updates it. Confirm the PR head is the commit you pushed.
+   Only if coverage of that head is complete, set the body to `Closes #<issue>` with this
+   run's tables and coverage lines. Comment on the PR with what this run added, including the
+   coverage counts and unreconciled sources, then go to section 6. Otherwise open the PR with
+   GitHub MCP `create_pull_request` (head `refresh/<client>`, base `main`), body filled from
    `.github/PULL_REQUEST_TEMPLATE/weekly_maintenance.md`, with `Closes #<issue>` or
    `Refs #<issue>` as coverage decides. Title:
    `docs(skills): weekly <Tool> skills refresh against <Tool> <version> (<YYYY-MM-DD>)`.
@@ -198,14 +202,13 @@ number in the PR body or a commit message: GitHub acts on it even in "does not c
    merging. It must summarize, in plain terms: what changed per skill and why (with the
    source for each claim), the sources table, coverage counts and unreconciled sources from
    step 1, what was verified with no change, what was deliberately left out or could not be
-   verified,
-   which claims rest on release notes alone, and the outcome of
-   each release-notes-only label re-checked under step 4.7. A date-only
+   verified, which claims rest on release notes alone, and the outcome of each
+   release-notes-only label re-checked under step 4.7. A date-only
    refresh says so under "Changes made" and lists the sources checked. Begin the
    body with any attribution block the routine or session context requires.
-4. Comment on the issue with the PR link and leave it open. With `Closes` it closes when the
+5. Comment on the issue with the PR link and leave it open. With `Closes` it closes when the
    PR merges; with `Refs`, say in the comment which sources are missing.
-5. Only if there is no diff at all (dates already match today), skip the PR: comment on the
+6. Only if there is no diff at all (dates already match today), skip the PR: comment on the
    issue with the basis and sources checked. Close it as completed only if coverage is
    complete; otherwise leave it open and list the missing sources.
 
@@ -231,8 +234,10 @@ run:
 - **Draft state.** The PR must not be a draft unless the routine said draft.
 - **Coverage.** Merge readiness also requires complete coverage (section 5). A PR without it
   is never reported ready, whatever its checks and threads say: report it as unfinished and
-  list the missing and uncovered sources. If a review cycle runs
-  `reconcile`, regenerate the table and update the body's table and `Closes` or `Refs` line.
+  list the missing and uncovered sources.
+- **Every push.** A push in this section follows section 5 steps 2 to 4: regenerate the
+  tables, demote the body to `Refs` and read it back before pushing a head with incomplete
+  coverage, and set `Closes` only after the pushed head's coverage is verified complete.
 - **Conflicts.** Check `git merge-tree --write-tree origin/main HEAD` exits 0 after
   `git fetch origin +refs/heads/main:refs/remotes/origin/main`. If it conflicts, merge
   `origin/main` into `refresh/<client>`, resolve, rerun the validators, push, and repeat
