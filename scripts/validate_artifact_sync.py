@@ -790,9 +790,10 @@ def validate_manifests() -> None:
     check(canonical is not None, f"{CANONICAL_UPDATER} is missing")
     blocks: dict[str, str] = {}
     for skill in skills:
-        client_config = skill.name.startswith("client-config-")
+        # A client-config skill must have a manifest; any skill with one gets the same checks.
+        required = skill.name.startswith("client-config-")
         has_manifest = (skill / "sources.json").is_file()
-        if not (client_config or has_manifest):
+        if not (required or has_manifest):
             continue
         check(
             not (skill / "assets" / "sources.json").exists(),
@@ -807,16 +808,15 @@ def validate_manifests() -> None:
                 f"skills/{skill.name}/{SKILL_UPDATER} differs from {CANONICAL_UPDATER}",
                 "copy the canonical script over it",
             )
-        if client_config:
-            block = self_update_block(skill)
-            if block is not None:
-                blocks[skill.name] = block
+        block = self_update_block(skill)
+        if block is not None:
+            blocks[skill.name] = block
     if blocks:
         shared = max(blocks.values(), key=list(blocks.values()).count)
         for name, block in blocks.items():
             check(
                 block == shared,
-                f"skills/{name}/SKILL.md self-update block differs from the other client-config skills",
+                f"skills/{name}/SKILL.md self-update block differs from the other skills with a manifest",
             )
 
 

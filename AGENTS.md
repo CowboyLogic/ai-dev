@@ -36,7 +36,7 @@ When adding, removing, renaming or updating anything in `agents/`, `skills/` or 
 
 Topology inventories, rosters and Copilot install blocks, and the specialist roster in `docs/agents/index.md`, are generated from agent frontmatter. A role is the first sentence of `description`. After changing a roster, model, description, client mirror or harness mapping, run `python scripts/validate_artifact_sync.py --write`. Never hand-edit between `artifact-sync` markers. The script writes nothing unless all sources and marker pairs validate; CI runs it without `--write` to check generated content, skill coverage, mirrors and harness mappings. After changing the script, run `python -m unittest discover -s scripts`.
 
-Skills that refresh from upstream docs keep a `sources.json` at the skill root and a byte-identical copy of `scripts/update_references.py` as `scripts/update-references.py`: edit the canonical script, then copy it over. The sync script also checks these manifests and the shared self-update block in the `client-config-*` skills.
+Skills that refresh from upstream docs keep a `sources.json` at the skill root and a byte-identical copy of `scripts/update_references.py` as `scripts/update-references.py`: edit the canonical script, then copy it over. The sync script also checks each such skill's manifest, script copy and shared self-update block, and requires a manifest in every `client-config-*` skill.
 
 Published skills live in `skills/<name>/` with a required YAML-frontmatter `SKILL.md` and optional `README.md`, `references/`, `scripts/` and `assets/`. Maintenance skills in `.agents/skills/` and `.claude/skills/` are not published and do not belong in catalogs or navigation; reference them from agent entrypoints when required.
 
