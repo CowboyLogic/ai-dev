@@ -19,9 +19,9 @@ the fetched body and the reference's current ``covers`` text. A fetch with any f
 keeps nothing and records nothing.
 
 ``release-notes`` stages the raw notes of every stable version after ``--from`` up to and
-including ``--to``. A changelog line is checked against its ``inventory`` of published
-releases (npm, or a repository's tags), so a release missing from the changelog fails the
-window. It fails rather than falling back to a summary.
+including ``--to``. Every line is checked against its ``inventory`` of published releases
+(npm, or a repository's tags), so a release missing from the changelog or from GitHub's
+release list fails the window. It fails rather than falling back to a summary.
 
 Set ``GITHUB_TOKEN`` to raise the GitHub API rate limit. Exit codes: 0 success, 1 a fetch
 or reconcile failure, 2 a usage or manifest error.
@@ -817,6 +817,8 @@ def github_notes(config: dict, low: tuple, high: tuple, bounds: tuple[str, str])
     for version, body in notes.items():
         if not body.strip():
             raise FetchError(f"version {version} has no release notes in the releases of {repo} at {host}")
+    # GitHub's release list can omit a release that exists, so it is not its own inventory.
+    check_inventory(config["inventory"], notes, low, high, bounds[1])
     return notes
 
 
@@ -835,13 +837,12 @@ def release_notes(manifest_path: Path, staging: Path, line: str, start: str, end
     kind = config.get("type") if isinstance(config, dict) else None
     if kind not in needed or not all(isinstance(config.get(key), str) for key in needed[kind]):
         raise ManifestError(f"release_notes[{line!r}] is not a valid release line")
-    if kind != "github-releases":
-        inventory = config.get("inventory")
-        source = inventory.get("type") if isinstance(inventory, dict) else None
-        if not isinstance(source, str) or source not in INVENTORY_KEYS or not all(
-            isinstance(inventory.get(key), str) for key in INVENTORY_KEYS[source]
-        ):
-            raise ManifestError(f"release_notes[{line!r}] needs a valid npm or github-tags inventory")
+    inventory = config.get("inventory")
+    source = inventory.get("type") if isinstance(inventory, dict) else None
+    if not isinstance(source, str) or source not in INVENTORY_KEYS or not all(
+        isinstance(inventory.get(key), str) for key in INVENTORY_KEYS[source]
+    ):
+        raise ManifestError(f"release_notes[{line!r}] needs a valid npm or github-tags inventory")
     bounds = tuple(
         value.removeprefix(config.get("tag_prefix") or "v").removeprefix("v")
         for value in (start, end)

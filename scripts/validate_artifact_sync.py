@@ -593,7 +593,7 @@ def validate_skills() -> None:
 
 MANIFEST_KEYS = {"schema_version", "index", "release_notes", "references", "authored"}
 RELEASE_LINE_KEYS = {
-    "github-releases": {"type", "repo", "tag_prefix"},
+    "github-releases": {"type", "repo", "tag_prefix", "inventory"},
     "changelog": {"type", "url", "heading_regex", "inventory"},
     "changelog-html": {"type", "url", "heading_regex", "inventory"},
 }
@@ -641,7 +641,7 @@ def is_state_entry(value: object) -> bool:
 
 
 def check_inventory(where: str, inventory: object) -> None:
-    """The list of published releases a changelog line is checked against."""
+    """The list of published releases a release line is checked against."""
     kind = inventory.get("type") if isinstance(inventory, dict) else None
     if not isinstance(kind, str) or kind not in INVENTORY_KEYS:
         check(False, f"{where}.inventory needs a type of {', '.join(INVENTORY_KEYS)}")
