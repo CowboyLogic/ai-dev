@@ -8,7 +8,7 @@ to both V1 and V2; syntax differences are called out.
 - <https://docs.github.com/en/copilot/reference/ai-models/supported-models>
 - <https://docs.github.com/en/copilot/reference/ai-models/model-comparison>
 - <https://models.dev/api.json> (the catalog OpenCode uses)
-- <https://opencode.ai/docs/models/> (V1) · <https://opencode.ai/docs/models/> (V2)
+- <https://opencode.ai/v1/docs/models/> (V1) · <https://opencode.ai/docs/models/> (V2)
 
 Load this file when choosing or validating a `model` value. For the `model`
 property behavior and inheritance rules, load `v2/agents.md` or
