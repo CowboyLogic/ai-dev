@@ -610,11 +610,11 @@ def markdown_sections(text: str, heading: re.Pattern) -> list[tuple[str, list[st
     level = 0
     fenced = False
     for line in text.replace("\r\n", "\n").split("\n"):
-        match = heading.search(line)
+        # A heading inside a fenced example is text, not a release.
+        match = None if fenced else heading.search(line)
         if match:
             current = [line]
             level = len(line) - len(line.lstrip("#"))
-            fenced = False
             sections.append((match.group("version"), current))
             continue
         if current is not None:
