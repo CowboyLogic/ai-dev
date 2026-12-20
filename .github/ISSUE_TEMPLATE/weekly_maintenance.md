@@ -40,7 +40,7 @@ Add the kind label (`skill`, `agent`, or `harness`) when you file it.
 - [ ] Update `SKILL.md` and `references/` where claims changed; leave accurate sections alone
 - [ ] Integrate each change into the section it affects; add no version-window ("Changes in v…") sections
 - [ ] Re-check every existing release-notes-only label against the current docs, and date each one
-- [ ] For each skill: record each change in its `CHANGELOG.md` and update version and verification dates in its `README.md`
+- [ ] For each skill: add a `CHANGELOG.md` entry for this run, even with no content change, and update version and verification dates in its `README.md`
 - [ ] Update the documentation for every artifact type changed, per AGENTS.md "Documentation Synchronization":
   - skills: `docs/skills/<name>.md` and the `docs/skills/index.md` wording
   - agents: the matching `docs/agents/` pages, then `python scripts/validate_artifact_sync.py --write`
