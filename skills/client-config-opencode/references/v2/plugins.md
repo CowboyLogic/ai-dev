@@ -81,7 +81,7 @@ Experimental, since 2.2.0. A package that exports `./gui-experimental` pointing 
 `plugin.toml` manifest with zero-build `.js`, `.jsx`, `.ts`, or `.tsx` source; older Electron and legacy GUI bundles log a warning and need an
 update, while `server` and `tui` entrypoints keep working) adds panels, commands, or settings to OpenCode Desktop. The app loads GUI plugins
 from the global `opencode.json(c)`, from active local project `opencode.json(c)` files after you approve them, and from local folders such as
-`~/.config/opencode/plugins` (2.6.x docs; 2.6.6 adds Web and remote servers, release notes only). **Settings > Extensions > Plugins** lists them when the app's own server is selected; a
+`~/.config/opencode/plugins` (2.6.x docs). 2.6.6 adds Web and remote servers (release notes; the GUI build page covers remote servers and the wasm32 web build). **Settings > Extensions > Plugins** lists them when the app's own server is selected; a
 plugin's switch turns off only its desktop UI, and **Reload** loads it again after a failure. To turn off the whole
 plugin, add `-<id>` to `plugins`. To disable the notice that 2.3.0 adds to new forks, add `"-opencode.fork-notice"` to `plugins` (docs). In 2.2.6 GUI plugins can also add color themes, render or add actions to code blocks, and use native settings and menu
 components (release notes and the changed `build/plugins/gui` page; not exercised). Build details are on the `build/plugins/gui` page, which this skill does not
@@ -119,22 +119,22 @@ export default Plugin.define({
 - The API reference documents context domains for agents, providers, models, commands, integrations, MCP,
   plugins, references, generate, permissions, sessions, skills, storage, tools, VCS, worktrees, web search, and
   events, plus hooks on sessions, permissions, shell, and tools. See the build docs for exact method names.
-- Added after 2.0.29 (release notes): `ctx.session.list(...)` (paginated, Effect and Promise APIs; 2.1.0),
+- Added after 2.0.29: `ctx.session.list(...)` (paginated, Effect and Promise APIs; 2.1.0) and
   `ctx.session.instructions.entry.put/list/remove` for keyed session instructions that add small updates instead of
-  editing the system prompt and survive compaction and reverts (2.2.0), an `experimental.idle` session hook that lets a
-  plugin continue work before a session goes idle (2.2.1), and `ctx.experimental.artifact.transform(...)` for artifact
-  providers (2.2.4). 2.1.0 renamed provider replay data to `native` on the public SDK, event, and plugin surfaces
+  editing the system prompt and survive compaction and reverts (2.2.0), both in the server and Effect build docs; an
+  `experimental.idle` session hook that lets a plugin continue work before a session goes idle (2.2.1), and
+  `ctx.experimental.artifact.transform(...)` for artifact providers (2.2.4) (release notes only; not in the docs as of 2026-12-20). 2.1.0 renamed provider replay data to `native` on the public SDK, event, and plugin surfaces
   (for example `SessionCompactionResult.providerState` is now `.native`); check any plugin that read the old names.
 - Plugins that called `ctx.catalog.transform` or `ctx.catalog.reload` fail to load in 2.4.5: use `ctx.provider.transform`
   (`editor.update(id, fn)`, `editor.models.update(providerID, modelID, fn)`) and `ctx.model.transform`, and
-  `ctx.provider.reload()` / `ctx.model.reload()` (2.4.5 migration docs). Since 2.4.4 a `session.http.request` hook can set
-  `event.response` to answer a model HTTP request itself (release notes), and since 2.4.3 tools can call other registered
-  tools through `context.tool.call(name, input)` (release notes).
+  `ctx.provider.reload()` / `ctx.model.reload()` (2.4.5 migration docs). Since 2.4.4 a session `http.request` hook can set
+  `event.response` to answer a model HTTP request itself ("Native HTTP" in the build docs), and since 2.4.3 tools can call
+  other registered tools through `context.tool.call(name, input)` (release notes only: 2.4.3; not in the docs as of 2026-12-20).
 - `ctx.credential.activate({ credentialID })` makes a saved credential the active one for its integration (in the
   2.0.29 build docs; `credential.activate` reached Effect and Promise server plugins in 2.0.28).
-- `ctx.permission.assert` (2.0.29 release notes; not in the build docs) lets an Effect or Promise plugin check the
-  configured permission rules and use the native approval prompt. A block or a correction fails the tool call with an
-  error carrying the rule's message or the user's feedback.
+- `ctx.permission.assert` (added in 2.0.29; in the server build docs) lets a plugin check the configured permission
+  rules, including saved approvals, and use the native approval prompt. A deny rule or a rejection with feedback fails
+  the tool call with an error carrying the reason; a plain rejection ends the current step.
 
 ## V1 hook → V2 API
 

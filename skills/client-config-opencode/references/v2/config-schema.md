@@ -64,7 +64,7 @@ Settings merge; non-conflicting keys are preserved. Exceptions to "closest wins"
 - `plugins` arrays apply from lowest to highest precedence rather than replacing each other.
 - `skills` arrays from every discovered config are combined.
 - `policies` reverse precedence: broader config (Console, managed, system, global) wins over project config.
-- A connected OpenCode Console workspace can set `model`, `default_agent`, `compaction`, `tool_output`, `media`, `warming`, and `agents`; they apply automatically, with remote `allow` and `request` rules stripped, and your user and project config still override them (2.6.0 release notes only).
+- A connected OpenCode Console workspace can set `model`, `default_agent`, `compaction`, `tool_output`, `media`, `warming`, and `agents`; they apply automatically, with remote `allow` and `request` rules stripped, and your user and project config still override them (release notes only: 2.6.0; not in the docs as of 2026-12-20).
 - An MCP server with the same name in a higher-precedence file **replaces** the whole server object.
 - `update` is read from the global config only; project-level values are ignored.
 
@@ -206,7 +206,7 @@ Template syntax:
   frontmatter `name` is a display label only. In an HTTP catalog each downloaded skill directory becomes a source root
   named after the entry, so `git-release.md` and a root-level `SKILL.md` both get the ID `git-release`.
 - `OPENCODE_DISABLE_CLAUDE_CODE` and `OPENCODE_DISABLE_CLAUDE_CODE_SKILLS` are honored when discovering `.claude`
-  skills (2.0.30 release notes). `OPENCODE_DISABLE_CLAUDE_CODE` also disables the `CLAUDE.md` fallback (see
+  skills (release notes only: 2.0.30; the skills page does not mention them as of 2026-12-20). `OPENCODE_DISABLE_CLAUDE_CODE` also disables the `CLAUDE.md` fallback (see
   [Instructions](#instructions)).
 - Frontmatter: `name`, `description` (required for the model to see it), `metadata.opencode/autoinvoke` (`false`
   hides the skill from the model's list), and `disable-model-invocation` (`true` has the same effect; if both are
@@ -461,7 +461,7 @@ Remote access: `opencode pair --remote` pairs through an OpenTunnel address and 
 That exposes the server to the internet, so the first time it asks you to accept; without an interactive terminal it
 fails unless you also pass `--yes`. Once accepted, later runs skip the prompt, even after
 `opencode service set remote false`. The remote URL is a random subdomain that persists across restarts; turning
-remote access off and on again issues a new one (2.0.26 release notes). Both flags are in the V2 CLI docs (unchanged through 2.0.29)
+remote access off and on again issues a new one (release notes only: 2.0.26; not in the docs as of 2026-12-20). Both flags are in the V2 CLI docs (unchanged through 2.0.29)
 and were in the 2.0.27 `opencode pair --help`.
 
 | Variable | Purpose |
@@ -515,7 +515,7 @@ them is harmless but does nothing), and `session_asset`, `codemode_wait`, `subag
 still in the 2.6.6 registry (opt-in only) although the 2.4.6 release notes say the flag, `/speed`, and `/fast` were removed;
 recorded as a conflict. Between 2.4.5 and 2.5.1 `google_ai_plan` left the registry (Google AI Ultra sign-in is documented as a
 shipped provider since 2.6.0). Between 2.4.2 and 2.4.5 `recommended_api` left
-the registry (each model's recommended API from models.dev is the default, 2.4.4 release notes), `opencode_api` stopped
+the registry (each model's recommended API from models.dev is the default; release notes only: 2.4.4; not in the docs as of 2026-12-20), `opencode_api` stopped
 being opt-in only (its calls are checked as the equivalent `opencode api` shell command). Between 2.3.2 and 2.4.2
 `automations` (now the top-level `automations` setting, default on), `mcp_events` (shipped), and `video_generate` (now an
 object setting below) left the registry, `schedules` stopped being an alias, and `full_codemode` stopped being opt-in
@@ -543,10 +543,10 @@ background"; treat the flag as removed.
 | `location_idle_timeout` | duration string or `false`, `"60 minutes"` | How long a project location can be idle before its services unload; running sessions and background jobs keep it loaded; project config can override global |
 | `machine_relays` | array of URLs or `false` | Iroh relay server URLs (`http://` or `https://`) for machine connections; omit for n0's public relays, `false` or `[]` for direct UDP only; takes effect on server restart (2.5.0 schema description only) |
 | `artifacts` | boolean, `false` | Opt-in `artifact_create`/`artifact_read`/`artifact_update`/`artifact_delete` with a local static-file provider (2.2.4). Release-notes and schema only |
-| `media_blob` | boolean, `false` | Stores new session media once in a deduplicated blob table (2.2.0); stored blobs such as generated videos are deleted a week after they were written (2.4.0). Schema and release notes only |
+| `media_blob` | boolean, `false` | Stores new session media once in a deduplicated blob table (2.2.0); stored blobs such as generated videos are deleted a week after they were written (2.4.0). Schema and release notes only; not in the docs as of 2026-12-20 |
 | `model_promotions` | boolean, `false` | Sends a model's promotion from models.dev (free, or a share off its price until a day) so the model picker can show the offer (2.5.0 schema description only) |
 | `model_speeds` | boolean, `false` | Offers a model's service tiers (`fast`, `flex`, …) as remembered speeds of one model, with a speed selector and `/speed` and `/fast` commands, instead of one picker entry per tier such as `gpt-5.5-fast` (2.4.1 release notes and schema; the TUI keybinds `speed.list` and `speed.cycle` are in the 2.4.2 docs); opt-in only in 2.5.1, and the 2.4.6 release notes say it was removed, which the 2.5.1 schema contradicts) |
-| `full_codemode` | boolean, `false` | Enables the full Code Mode work in progress, including `tools.opencode.session.interrupt` (2.4.0 release notes). No longer opt-in only |
+| `full_codemode` | boolean, `false` | Enables the full Code Mode work in progress, including `tools.opencode.session.interrupt` (release notes only: 2.4.0; not in the docs as of 2026-12-20). No longer opt-in only |
 | `codemode_agents` | boolean, `false` | Lets Code Mode scripts start subagents with `agent()` and make single model calls with `llm()`, each optionally returning a value checked against a JSON Schema (2.4.3 release notes and 2.4.5 schema description only) |
 | `codemode_repl` | boolean, `false` | Keeps Code Mode top-level declarations alive across `execute` calls within a session, persisted to SQLite with lazy unloading of cold bindings; requires `full_codemode` (2.5.1 schema description only) |
 | `machines` | boolean, `false` | Lets a tool path name a machine, as in `gpu:/work/train.py` (2.4.2 schema description only) |

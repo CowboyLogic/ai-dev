@@ -55,7 +55,7 @@ Sources: <https://opencode.ai/v2/docs/cli/config/>, <https://opencode.ai/v2/docs
 | `session.submit_scroll` | `bottom` \| `keep` | After sending a prompt, jump to the latest message (`bottom`) or keep your reading position (`keep`). Added in 2.2.6 (docs, published `cli.json` schema, release notes) |
 | `session.thinking` | `show` \| `hide` | Model reasoning visibility |
 | `session.grouping` | `auto` \| `none` | |
-| `session.verbosity` | `low` \| `medium` \| `high` | Transcript detail: `low` summarizes each run of tools and thoughts, `high` opens exploration and instruction groups. Not in the V2 settings page; it is in the published schema. The default became `low` in 2.3.0 (release notes only; a value you already set is kept) |
+| `session.verbosity` | `low` \| `medium` \| `high` | Transcript detail: `low` summarizes each run of tools and thoughts, `high` opens exploration and instruction groups. Not in the V2 settings page; it is in the published schema. The default became `low` in 2.3.0, and a value you already set is kept (release notes only: 2.3.0; not in the docs as of 2026-12-20) |
 | `session.image_preview` | boolean | |
 | `session.tps` | boolean | Output tokens/sec in footers |
 | `session.markdown` | `source` \| `rendered` | |
@@ -80,8 +80,8 @@ Sources: <https://opencode.ai/v2/docs/cli/config/>, <https://opencode.ai/v2/docs
 | `mini.*` | see docs | `thinking`, `tools`, `shell_output`, `turn_summary`, `footer`, `splash` (`show`/`hide`), `work_spinner`, `mono`, `replay`, `replay_limit` (default `200`) |
 | `keybinds` | object | See below |
 | `leader.timeout` | positive integer ms | Wait after the leader key |
-| `keybinds.session.find` | key string, default `<leader>f,super+f` | Find in session (2.4.5 docs; the feature is behind the `session-find` TUI experiment, 2.4.3 release notes) |
-| `keybinds.speed.list`, `keybinds.speed.cycle` | key strings, default `none` | List or cycle model speeds; only with `experimental.model_speeds` on (2.4.1 docs; the 2.4.6 release notes say the flag, `/speed`, and `/fast` were removed, but the 2.5.1 schema still lists the flag) |
+| `keybinds.session.find` | key string, default `<leader>f,super+f` | Find in session (docs). The feature sits behind the `session-find` TUI experiment (release notes only: 2.4.3; not in the docs as of 2026-12-20) |
+| `keybinds.speed.list`, `keybinds.speed.cycle` | key strings, default `none` | List or cycle model speeds; only with `experimental.model_speeds` on (2.4.1 docs; the 2.4.6 release notes say the flag, `/speed`, and `/fast` were removed, but the 2.6.6 schema still lists the flag; source conflict as of 2026-12-20, recorded not resolved) |
 | `keybinds.session.message.user.next`, `keybinds.session.message.user.previous` | key strings, default `super+alt+]` and `super+alt+[` | Step between user messages (2.6.3; `none` before) |
 | `experimental.terminal-results` | boolean | Terminal result badges: lets a terminal that supports OSC 7501 show unread results; the full TUI reports `done` or `error` per session and a focused terminal clears it (2.6.x docs; also under **Experiments**) |
 | `plugins` | array | CLI-only plugins (see below) |
@@ -93,7 +93,7 @@ Sources: <https://opencode.ai/v2/docs/cli/config/>, <https://opencode.ai/v2/docs
 > V2 `attention` has no `enabled` flag (V1 `tui.json` did). Set `notifications` and `sound` directly.
 
 Transcript hyperlinks use OSC 8 and work in more terminals since 2.0.26. When automatic detection does not enable
-them, start OpenCode with `FORCE_HYPERLINK=1` (from the 2.0.26 release notes, not the V2 docs).
+them, start OpenCode with `FORCE_HYPERLINK=1` (release notes only: 2.0.26; not in the docs as of 2026-12-20).
 
 ## V1 `tui.json` → V2 `cli.json` key map
 

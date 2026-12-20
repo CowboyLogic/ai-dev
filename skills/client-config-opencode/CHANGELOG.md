@@ -2,6 +2,21 @@
 
 Changes to the `client-config-opencode` skill, newest first.
 
+## 2026-12-20 — v2.12 (release-notes-only labels re-checked; basis unchanged)
+
+Basis unchanged: V2 2.6.6 and V1 1.19.6. Every V2 claim that rested on release notes alone was
+re-checked against the published V2 docs (opencode.ai/v2/docs, fetched 2026-12-20). The binaries were
+not run.
+
+- `references/v2/plugins.md`: promoted `ctx.permission.assert`, `ctx.session.list`, session
+  instruction entries and the session `http.request` response hook, which the build docs now cover.
+  `ctx.permission.assert` now records that a plain rejection ends the current step.
+- `references/v2/mcp.md`: MCP elicitation forms are documented; the resilience changes stay labeled.
+- Every remaining release-notes-only claim in `cli.md`, `config-schema.md`, `mcp.md`, `plugins.md`
+  and `providers.md` now carries its version and the docs-check date.
+- `sources.json`: removed the two `CHANGELOG.md` URLs, which are release notes, and their `covers` text.
+  Release notes stay window input for the weekly refresh. The `/v2/docs/sharing/` page now returns 404.
+
 ## 2026-12-20 — v2.11 (verified against V2 2.6.6 and V1 1.19.6)
 
 Baselines: V2 2.5.1 → 2.6.6 (tags `v2.6.0`, `v2.6.1`, and `v2.6.3`, 2026-12-17, `v2.6.4`, 2026-12-18, `v2.6.5`, 2026-12-19, and `v2.6.6`, 2026-12-20;
