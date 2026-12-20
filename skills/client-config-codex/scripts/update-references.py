@@ -13,8 +13,10 @@ Commands (the manifest is ``sources.json`` in the skill folder):
     update-references.py report
 
 ``fetch`` stages every source and writes a coverage report. It records only what was
-fetched: a source stays unreconciled until ``reconcile`` says its references have been
-checked against it. A fetch with any failed URL keeps nothing and records nothing.
+fetched. Reconciliation is recorded for each mapping of a source, to a reference file or to
+the index: a mapping stays unreconciled until ``reconcile`` says it has been checked against
+the fetched body and the reference's current ``covers`` text. A fetch with any failed URL
+keeps nothing and records nothing.
 
 ``release-notes`` stages the raw notes of every stable version after ``--from`` up to and
 including ``--to``. It fails rather than falling back to a summary.
@@ -54,6 +56,7 @@ USER_AGENT = "Mozilla/5.0 (compatible; client-config-updater/1.0)"
 DOC_TYPES = ("text/markdown", "text/x-markdown", "text/plain", "application/json")
 HTML_TYPES = ("text/html",)
 STATUSES = ("failed", "new", "changed", "unchanged")
+INDEX_KEY = "index"
 
 
 class ManifestError(Exception):
@@ -216,6 +219,7 @@ def load_manifest(path: Path) -> dict:
         need(isinstance(data.get(key), dict), f"{key} must be an object")
     for name, entry in data["references"].items():
         need(isinstance(entry, dict), f"references[{name!r}] must be an object")
+        need(isinstance(entry.get("covers"), str), f"references[{name!r}].covers must be text")
         urls = entry.get("urls")
         need(
             isinstance(urls, list) and bool(urls) and all(_is_web_url(u) for u in urls),
@@ -225,12 +229,15 @@ def load_manifest(path: Path) -> dict:
     need(isinstance(state, dict), "state must be an object")
     for url, entry in state.items():
         need(isinstance(entry, dict), f"state[{url!r}] must be an object")
-        for key, record in entry.items():
+        need(set(entry) <= {"fetched", "reconciled"}, f"state[{url!r}] has unknown keys")
+        reconciled = entry.get("reconciled", {})
+        need(isinstance(reconciled, dict), f"state[{url!r}].reconciled must be an object")
+        records = [("fetched", entry["fetched"])] if "fetched" in entry else []
+        records += [(f"reconciled[{key!r}]", record) for key, record in reconciled.items()]
+        for where, record in records:
             need(
-                key in ("fetched", "reconciled")
-                and isinstance(record, dict)
-                and isinstance(record.get("sha256"), str),
-                f"state[{url!r}].{key} is not a fetched or reconciled record",
+                isinstance(record, dict) and isinstance(record.get("sha256"), str),
+                f"state[{url!r}].{where} is not a record with a sha256",
             )
     return data
 
@@ -260,15 +267,32 @@ def references_by_url(manifest: dict) -> dict[str, list[str]]:
     return urls
 
 
+def mappings_of(manifest: dict, url: str, feeds: list[str]) -> dict[str, str | None]:
+    """A URL's current mappings, each with the hash of the reference's ``covers`` text."""
+    mappings: dict[str, str | None] = {INDEX_KEY: None} if url == manifest["index"] else {}
+    mappings.update({name: digest(manifest["references"][name]["covers"]) for name in feeds})
+    return mappings
+
+
 # -- coverage -----------------------------------------------------------------
 
 
-def status_of(state: dict, fetched_sha: str | None = None) -> str:
-    reconciled = state.get("reconciled", {}).get("sha256")
-    if reconciled is None:
-        return "new"
+def review_status(
+    state: dict, mappings: dict[str, str | None], fetched_sha: str | None = None
+) -> tuple[str, list[str]]:
+    """A source's status, and the mappings not reconciled with what was fetched."""
+    reconciled = state.get("reconciled", {})
     fetched = fetched_sha or state.get("fetched", {}).get("sha256")
-    return "unchanged" if fetched == reconciled else "changed"
+    pending = [
+        key
+        for key, covers in mappings.items()
+        if key not in reconciled
+        or reconciled[key]["sha256"] != fetched
+        or reconciled[key].get("covers_sha256") != covers
+    ]
+    if not pending:
+        return "unchanged", pending
+    return ("changed" if any(key in reconciled for key in mappings) else "new"), pending
 
 
 def render_coverage(skill: str, heading: str, rows: list[dict]) -> str:
@@ -300,7 +324,11 @@ def render_coverage(skill: str, heading: str, rows: list[dict]) -> str:
     lines.append(f"- total: {len(rows)}")
     lines += ["", "## Unreconciled sources", ""]
     unreconciled = [row for row in rows if row["status"] != "unchanged"]
-    lines += [f"- {row['url']} ({row['status']})" for row in unreconciled] or ["None."]
+    lines += [
+        f"- {row['url']} ({row['status']}): "
+        + ", ".join("(index)" if key == INDEX_KEY else key for key in row["unreconciled"])
+        for row in unreconciled
+    ] or ["None."]
     return "\n".join(lines) + "\n"
 
 
@@ -381,9 +409,13 @@ def fetch(manifest_path: Path, staging: Path, ref: str | None) -> int:
         state = manifest.get("state", {})
         failed = sum(1 for row in rows if row["error"])
         for row in rows:
-            row["status"] = (
-                "failed" if row["error"] else status_of(state.get(row["url"], {}), row["sha256"])
-            )
+            mappings = mappings_of(manifest, row["url"], row["references"])
+            if row["error"]:
+                row["status"], row["unreconciled"] = "failed", list(mappings)
+            else:
+                row["status"], row["unreconciled"] = review_status(
+                    state.get(row["url"], {}), mappings, row["sha256"]
+                )
             if failed:
                 row["staged"] = None
         if failed:
@@ -445,8 +477,16 @@ def reconcile(manifest_path: Path, urls: list[str] | None, refs: list[str] | Non
         print("nothing was reconciled")
         return 1
     for url in urls:
-        state[url]["reconciled"] = {"sha256": state[url]["fetched"]["sha256"], "on": today()}
-        print(f"reconciled: {url}")
+        mappings = mappings_of(manifest, url, known[url])
+        # --ref accepts only the named references' mappings, never a shared URL's others.
+        accepted = [key for key in mappings if not refs or key in refs]
+        records = state[url].setdefault("reconciled", {})
+        for key in accepted:
+            record = {"sha256": state[url]["fetched"]["sha256"], "on": today()}
+            if mappings[key] is not None:
+                record["covers_sha256"] = mappings[key]
+            records[key] = record
+        print(f"reconciled: {url} ({', '.join(accepted)})")
     save_manifest(manifest_path, manifest)
     return 0
 
@@ -464,12 +504,17 @@ def report(manifest_path: Path, staging: Path) -> int:
     for url, feeds in references_by_url(manifest).items():
         previous = last.get(url, {})
         staged = previous.get("staged")
+        mappings = mappings_of(manifest, url, feeds)
+        status, pending = review_status(state.get(url, {}), mappings)
+        if previous.get("error"):
+            status, pending = "failed", list(mappings)
         rows.append(
             {
                 "url": url,
                 "references": feeds,
                 "index": url == manifest["index"],
-                "status": "failed" if previous.get("error") else status_of(state.get(url, {})),
+                "status": status,
+                "unreconciled": pending,
                 "staged": staged if staged and (staging / staged).is_file() else None,
                 "size": previous.get("size"),
                 "final_url": previous.get("final_url"),

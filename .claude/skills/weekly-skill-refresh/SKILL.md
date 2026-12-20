@@ -103,10 +103,10 @@ Skip when step 1.3 found an open PR; use the issue it closes.
    skill's `SKILL.md`, with its "Client-specific checks": `fetch`, `release-notes` from the
    previous basis to the new version for each release line with a newer release, read every
    `new` or `changed` source, update, and `reconcile`. Steps 3 to 7 below govern those
-   updates, so reconcile a source only once they are met for it. If `fetch` or
-   `release-notes` exits nonzero, stop the run: comment on the issue with the command and
-   its error, which names the host and the reason, and report it. Never work from a partial
-   set or a summarizing fetch.
+   updates, so reconcile a reference file's mappings only once they are met for it. If
+   `fetch` or `release-notes` exits nonzero, stop the run: comment on the issue with the
+   command and its error, which names the host and the reason, and report it. Never work
+   from a partial set or a summarizing fetch.
 2. Check the published documentation behind the agent-creator skill's inline source links,
    and apply the staged release notes to that skill too. Use authoritative sources only.
    Release notes are input for the window, not a source: release notes are configured only

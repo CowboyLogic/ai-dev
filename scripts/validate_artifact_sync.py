@@ -607,15 +607,32 @@ def is_web_url(value: object) -> bool:
     return isinstance(value, str) and value.startswith(("https://", "http://"))
 
 
-def is_record(value: object) -> bool:
-    """One fetched or reconciled entry in a manifest's state."""
+def is_record(value: object, hashes: tuple[str, ...] = ("sha256",)) -> bool:
+    """One fetched or reconciled record in a manifest's state."""
     return (
         isinstance(value, dict)
-        and set(value) == {"sha256", "on"}
-        and isinstance(value["sha256"], str)
-        and re.fullmatch(r"[0-9a-f]{64}", value["sha256"]) is not None
+        and set(value) == {*hashes, "on"}
+        and all(
+            isinstance(value[key], str) and re.fullmatch(r"[0-9a-f]{64}", value[key]) is not None
+            for key in hashes
+        )
         and isinstance(value["on"], str)
         and re.fullmatch(r"\d{4}-\d{2}-\d{2}", value["on"]) is not None
+    )
+
+
+def is_state_entry(value: object) -> bool:
+    """A URL's state: what was fetched, and what each of its mappings has accepted."""
+    if not isinstance(value, dict) or not value or not set(value) <= {"fetched", "reconciled"}:
+        return False
+    reconciled = value.get("reconciled", {})
+    return (
+        ("fetched" not in value or is_record(value["fetched"]))
+        and isinstance(reconciled, dict)
+        and all(
+            is_record(record, ("sha256",) if key == "index" else ("sha256", "covers_sha256"))
+            for key, record in reconciled.items()
+        )
     )
 
 
@@ -672,11 +689,14 @@ def validate_manifest(skill: Path) -> None:
     for name, line in sections["release_notes"].items():
         check_release_line(label, name, line)
 
-    used = {data["index"]} if is_web_url(data.get("index")) else set()
+    # Every URL the manifest uses, with its current mappings.
+    used = {data["index"]: {"index"}} if is_web_url(data.get("index")) else {}
     for name, entry in sections["references"].items():
         urls = entry.get("urls") if isinstance(entry, dict) else None
         if isinstance(urls, list):
-            used.update(url for url in urls if isinstance(url, str))
+            for url in urls:
+                if isinstance(url, str):
+                    used.setdefault(url, set()).add(name)
         check(
             isinstance(entry, dict)
             and set(entry) == {"covers", "urls"}
@@ -713,13 +733,14 @@ def validate_manifest(skill: Path) -> None:
 
     for url, entry in sections["state"].items():
         check(url in used, f"{label} has state for a URL it does not use; delete it", url)
-        check(
-            isinstance(entry, dict)
-            and bool(entry)
-            and set(entry) <= {"fetched", "reconciled"}
-            and all(is_record(record) for record in entry.values()),
-            f"{label} state for {url} is not a fetched or reconciled record",
-        )
+        check(is_state_entry(entry), f"{label} state for {url} is not a fetched or reconciled record")
+        reconciled = entry.get("reconciled") if isinstance(entry, dict) else None
+        if url in used and isinstance(reconciled, dict):
+            check(
+                set(reconciled) <= used[url],
+                f"{label} has a reconciled entry that is not a current mapping; delete it",
+                f"{url}: {', '.join(sorted(set(reconciled) - used[url]))}",
+            )
 
 
 def self_update_block(skill: Path) -> str | None:

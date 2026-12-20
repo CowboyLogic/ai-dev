@@ -134,11 +134,14 @@ release lines to read. The script needs Python 3.10 or later and network access.
    index feeds no reference file; use it to find pages `sources.json` doesn't cover yet.
 4. **Update.** Update each affected reference file, or decide that no change is needed. Keep
    the existing structure and style, and change only what the sources change.
-5. **Reconcile.** Only after step 4 is done for a source, the index included, run
-   `python scripts/update-references.py reconcile --url <url>...`. A source that feeds
-   several reference files is done only when each of them has been checked.
-   `reconcile --ref references/<file>.md` reconciles every URL of that file, shared ones
-   included, so use it only when those are done too.
+5. **Reconcile.** Reconciliation is recorded for each reference file a source feeds, and for
+   the index, so `coverage.md` lists what is still unreconciled for each source. A new
+   mapping, or a changed `covers` text, makes a source `changed` again. Once step 4 is done
+   for a reference file and all of its sources, run
+   `python scripts/update-references.py reconcile --ref references/<file>.md`. It marks only
+   that file's mapping, so a shared source stays unreconciled for its other files.
+   `reconcile --url <url>...` marks every mapping of a source, so use it for the index, and
+   only for a source whose mappings are all done.
 6. **Label.** Label a claim that rests on release notes alone inline, in the format the
    reference files already use, with the version that introduced it.
 7. **Record.** Update the version basis and verification date in `README.md`, and in

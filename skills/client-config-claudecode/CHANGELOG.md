@@ -14,6 +14,7 @@ Basis unchanged: Claude Code 2.1.353. No reference file changed, and no claim wa
 - `SKILL.md`: the self-update procedure is the shared one, with the `validate-settings.py` sync
   under "Client-specific checks".
 - No source has a reconciled baseline yet, so the first refresh reads every source.
+- Reconciliation is recorded per reference mapping, so a new mapping or a changed `covers` is unreconciled.
 
 ## 2026-12-20 — v2.12 (verified against Claude Code 2.1.353)
 
