@@ -1,8 +1,8 @@
 # V2 Plugins Reference
 
-Sources: <https://opencode.ai/v2/docs/plugins/>, <https://opencode.ai/v2/docs/build/plugins/>,
-<https://opencode.ai/v2/docs/build/plugins/server/>, <https://opencode.ai/v2/docs/build/plugins/gui/>,
-<https://opencode.ai/v2/docs/build/plugins/migrate-v1/>, <https://opencode.ai/v2/docs/cli/plugins/>. Verified against 2.6.6;
+Sources: <https://opencode.ai/docs/plugins/>, <https://opencode.ai/docs/build/plugins/>,
+<https://opencode.ai/docs/build/plugins/server/>, <https://opencode.ai/docs/build/plugins/gui/>,
+<https://opencode.ai/docs/build/plugins/migrate-v1/>, <https://opencode.ai/docs/cli/plugins/>. Verified against 2.6.6;
 the build-docs index was split into `server` and `gui` pages in 2.2.x.
 
 > [!WARNING]

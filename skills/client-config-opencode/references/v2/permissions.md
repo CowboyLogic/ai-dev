@@ -1,7 +1,7 @@
 # V2 Permissions and Policies Reference
 
-Sources: <https://opencode.ai/v2/docs/permissions/>, <https://opencode.ai/v2/docs/policies/>,
-<https://opencode.ai/v2/docs/tools/>.
+Sources: <https://opencode.ai/docs/permissions/>, <https://opencode.ai/docs/policies/>,
+<https://opencode.ai/docs/tools/>.
 
 V2 replaces the V1 `permission` object (and the deprecated `tools` map) with one ordered `permissions` array.
 
