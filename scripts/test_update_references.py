@@ -393,6 +393,130 @@ class ReconcileAndReportTest(Case):
         self.assertEqual(self.run_script("fetch")[0], 2)
 
 
+class PrTableTest(Case):
+    def table(self) -> tuple[dict[str, list[str]], str]:
+        code, output = self.run_script("report", "--format", "pr-table")
+        self.assertEqual(code, 0, output)
+        cells = (
+            [cell.strip() for cell in line.strip("|").split("|")]
+            for line in output.splitlines()
+            if line.startswith("| http")
+        )
+        return {row[0]: row[1:] for row in cells}, output
+
+    def test_one_row_per_source_and_incomplete_until_reconciled(self) -> None:
+        url = self.server.add("/page.md", "version A\n")
+        self.write_manifest({"references/a.md": [url], "references/b.md": [url]})
+        index = self.data()["index"]
+        self.assertEqual(self.run_script("fetch")[0], 0)
+        rows, output = self.table()
+        self.assertIn("| Source URL | Fetched | Hash changed | Read in full |", output)
+        self.assertEqual(list(rows), [index, url])
+        self.assertEqual(rows[index], ["yes", "new", "no", "-"])
+        self.assertEqual(
+            rows[url], ["yes", "new", "no", "TODO (references/a.md, references/b.md)"]
+        )
+        self.assertIn("Coverage INCOMPLETE: of 2 source(s), 0 not fetched and 2", output)
+
+    def test_complete_keeps_what_the_fetch_saw_after_reconcile(self) -> None:
+        url = self.server.add("/page.md", "version A\n")
+        self.write_manifest({"references/a.md": [url]})
+        index = self.data()["index"]
+        self.assertEqual(self.run_script("fetch")[0], 0)
+        self.assertEqual(self.run_script("reconcile", "--url", url, index)[0], 0)
+        self.server.add("/page.md", "version B\n")
+        self.assertEqual(self.run_script("fetch")[0], 0)
+        self.assertEqual(self.table()[0][url][:3], ["yes", "yes", "no"])
+        self.assertEqual(self.run_script("reconcile", "--url", url)[0], 0)
+        rows, output = self.table()
+        self.assertEqual(rows[url][:3], ["yes", "yes", f"yes ({ur.today()})"])
+        self.assertEqual(rows[index][:2], ["yes", "no"])
+        self.assertIn("Coverage complete: all 2 source(s)", output)
+
+    def test_a_failed_fetch_is_never_complete(self) -> None:
+        url = self.server.add("/page.md", "version A\n")
+        self.write_manifest({"references/a.md": [url]})
+        index = self.data()["index"]
+        self.assertEqual(self.run_script("fetch")[0], 0)
+        self.assertEqual(self.run_script("reconcile", "--url", url, index)[0], 0)
+        self.server.add("/page.md", status=500)
+        self.assertEqual(self.run_script("fetch")[0], 1)
+        rows, output = self.table()
+        self.assertEqual(rows[url][:3], ["FAILED", "-", "no"])
+        self.assertIn("Coverage INCOMPLETE: of 2 source(s), 1 not fetched and 0", output)
+        self.assertIn("The last fetch failed.", output)
+
+        # Dropping the failed URL does not turn a failed run into a complete one.
+        self.write_manifest({}, state=self.data()["state"], index=index)
+        self.assertIn("Coverage INCOMPLETE: of 1 source(s), 0 not fetched", self.table()[1])
+
+    def test_a_shared_url_is_read_only_when_every_mapping_is_reconciled(self) -> None:
+        a, b = "references/a.md", "references/b.md"
+        url = self.server.add("/shared.md", "same bytes\n")
+        self.write_manifest({a: [url], b: [url]})
+        index = self.data()["index"]
+        self.assertEqual(self.run_script("fetch")[0], 0)
+        self.assertEqual(self.run_script("reconcile", "--url", index)[0], 0)
+        self.assertEqual(self.run_script("reconcile", "--ref", a)[0], 0)
+        rows, output = self.table()
+        update = f"TODO ({a}, {b})"
+        self.assertEqual(rows[url], ["yes", "new", f"no (pending: {b})", update])
+        self.assertIn("0 not fetched and 1 fetched but not reconciled.", output)
+
+        # A pending mapping is not a changed body.
+        self.assertEqual(self.run_script("fetch")[0], 0)
+        self.assertEqual(self.rows()[url]["status"], "changed")
+        self.assertEqual(self.table()[0][url], ["yes", "no", f"no (pending: {b})", update])
+
+        self.assertEqual(self.run_script("reconcile", "--ref", b)[0], 0)
+        rows, output = self.table()
+        self.assertEqual(rows[url][2], f"yes ({ur.today()})")
+        self.assertIn("Coverage complete: all 2 source(s)", output)
+
+        data = self.data()
+        data["references"][a]["covers"] = "test, and a new topic"
+        self.manifest.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+        rows, output = self.table()
+        self.assertEqual(rows[url][2], f"no (pending: {a})")
+        self.assertIn("Coverage INCOMPLETE", output)
+
+    def test_a_scoped_fetch_of_every_url_is_still_incomplete(self) -> None:
+        index = self.server.add("/llms.txt", "index\n", "text/plain")
+        url = self.server.add("/page.md", "page\n")
+        self.write_manifest({"references/a.md": [index, url]}, index=index)
+        self.assertEqual(self.run_script("fetch", "--ref", "references/a.md")[0], 0)
+        self.assertEqual(self.run_script("reconcile", "--url", index, url)[0], 0)
+        rows, output = self.table()
+        self.assertEqual({row[0] for row in rows.values()}, {"yes"})
+        self.assertIn(
+            "Coverage INCOMPLETE: of 2 source(s), 0 not fetched and 0 fetched but not "
+            "reconciled. The last fetch was limited to references/a.md; run a full one.",
+            output,
+        )
+
+        self.assertEqual(self.run_script("fetch")[0], 0)
+        self.assertIn("Coverage complete: all 2 source(s)", self.table()[1])
+
+    def test_sources_outside_the_last_fetch_are_not_fetched(self) -> None:
+        first = self.server.add("/a.md", "a\n")
+        second = self.server.add("/b.md", "b\n")
+        self.write_manifest({"references/a.md": [first], "references/b.md": [second]})
+        index = self.data()["index"]
+        self.assertEqual(self.run_script("fetch")[0], 0)
+        self.assertEqual(self.run_script("reconcile", "--url", first, second, index)[0], 0)
+        self.assertEqual(self.run_script("fetch", "--ref", "references/a.md")[0], 0)
+        rows, output = self.table()
+        self.assertIn("Limited to references/a.md.", output)
+        self.assertEqual(rows[second][:3], ["no", "-", "no"])
+        self.assertIn("2 not fetched", output)
+
+        shutil.rmtree(self.staging)
+        rows, output = self.table()
+        self.assertIn("No staged run", output)
+        self.assertEqual({row[0] for row in rows.values()}, {"no"})
+        self.assertIn("3 not fetched", output)
+
+
 class MappingTest(Case):
     A, B = "references/a.md", "references/b.md"
 

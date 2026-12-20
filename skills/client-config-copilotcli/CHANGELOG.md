@@ -10,6 +10,8 @@ Basis unchanged: GitHub Copilot CLI **v1.0.125**. No reference file changed, and
 - `scripts/update-references.py` is now the script the four client-config skills share: `fetch`,
   `release-notes`, `reconcile` and `report`. Fetching a source no longer counts as reviewing it,
   and a run with a failed URL keeps and records nothing. Python 3.10 or later.
+- `scripts/update-references.py report --format pr-table` prints the "Sources checked" table of a
+  weekly refresh PR.
 - `SKILL.md`: the self-update procedure is the shared one.
 - No source has a reconciled baseline yet, so the first refresh reads every source.
 - Reconciliation is recorded per reference mapping, so a new mapping or a changed `covers` is unreconciled;
