@@ -15,10 +15,10 @@ below for everything client-specific; every other step is identical.
 
 | client | Skills in scope | Tool and version source | `sources.json` |
 |---|---|---|---|
-| `claudecode` | `skills/agent-creator-claudecode`, `skills/client-config-claudecode` | npm `@anthropic-ai/claude-code` `latest` dist-tag and `anthropics/claude-code` releases | `skills/client-config-claudecode/sources.json` |
-| `codex` | `skills/agent-creator-codex`, `skills/client-config-codex` | `openai/codex` GitHub releases (tag `rust-v<version>`), stable only | `skills/client-config-codex/sources.json` |
-| `copilot` | `skills/agent-creator-copilot`, `skills/client-config-copilotcli` | `github/copilot-cli` GitHub releases, stable only | `skills/client-config-copilotcli/sources.json` |
-| `opencode` | `skills/agent-creator-opencode`, `skills/client-config-opencode` | `anomalyco/opencode`: V1 from GitHub releases, V2 from git tags (no releases); release notes are the repository `CHANGELOG.md` | `skills/client-config-opencode/sources.json` |
+| `claudecode` | `skills/agent-creator-claudecode`, `skills/client-config-claudecode` | npm `@anthropic-ai/claude-code` `latest` dist-tag and `anthropics/claude-code` releases | `skills/agent-creator-claudecode/sources.json`, `skills/client-config-claudecode/sources.json` |
+| `codex` | `skills/agent-creator-codex`, `skills/client-config-codex` | `openai/codex` GitHub releases (tag `rust-v<version>`), stable only | `skills/agent-creator-codex/sources.json`, `skills/client-config-codex/sources.json` |
+| `copilot` | `skills/agent-creator-copilot`, `skills/client-config-copilotcli` | `github/copilot-cli` GitHub releases, stable only | `skills/agent-creator-copilot/sources.json`, `skills/client-config-copilotcli/sources.json` |
+| `opencode` | `skills/agent-creator-opencode`, `skills/client-config-opencode` | `anomalyco/opencode`: V1 from GitHub releases, V2 from git tags (no releases); release notes are the repository `CHANGELOG.md` | `skills/agent-creator-opencode/sources.json`, `skills/client-config-opencode/sources.json` |
 
 Branch name: `refresh/<client>`. This run owns that branch and nothing else.
 
@@ -107,8 +107,11 @@ Skip when step 1.3 found an open PR; use the issue its body names.
    `fetch` or `release-notes` exits nonzero, stop the run: comment on the issue with the
    command and its error, which names the host and the reason, and report it. Never work
    from a partial set or a summarizing fetch.
-2. Check the published documentation behind the agent-creator skill's inline source links,
-   and apply the staged release notes to that skill too. Use authoritative sources only.
+2. Run steps 1 to 5 of the agent-creator skill's "Self-update procedure" the same way, with
+   its "Client-specific checks". It carries the same release lines, so run its
+   `release-notes` for the same window as in step 1. If its `fetch` or `release-notes`
+   exits nonzero, stop as in step 1. Where section 5 commits `state`, reports coverage and
+   deletes the staging folder, do the same for this skill. Use authoritative sources only.
    Release notes are input for the window, not a source: release notes are configured only
    in `release_notes`; never add a release, tag or changelog URL to `references`.
 3. Make targeted edits. Do not rewrite sections that are still accurate.
