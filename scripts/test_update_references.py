@@ -79,6 +79,7 @@ REAL_HOSTS = (
     "raw.githubusercontent.com",
     "learn.chatgpt.com",
     "registry.npmjs.org",
+    "opencode.ai",
 )
 
 NPM = {"type": "npm", "package": "@o/p"}
@@ -900,6 +901,43 @@ class InventoryTest(Case):
         )
         self.assert_incomplete("inventory unverified, window incomplete", "HTTP 403", "api.github.com")
 
+    JSON_LIST = {
+        "type": "json-list",
+        "url": "https://opencode.ai/changelog.json",
+        "list": "releases",
+        "field": "tag",
+        "tag_prefix": "v",
+    }
+
+    def json_list(self, *tags: str) -> None:
+        self.configure(self.JSON_LIST)
+        body = json.dumps({"releases": [{"tag": tag, "name": tag} for tag in tags]})
+        self.server.add("/opencode.ai/changelog.json", body, "application/json")
+
+    def test_a_release_the_json_list_has_and_the_notes_lack_fails(self) -> None:
+        self.json_list("v1.0.2", "v1.0.1", "v1.0.0")
+        self.assert_incomplete("no release notes for 1.0.1", "opencode.ai")
+
+    def test_a_json_list_must_reach_back_to_the_start_of_the_window(self) -> None:
+        # Truncated: whatever came between 1.0.0 and 1.0.2 has dropped off the end.
+        self.json_list("v1.0.3", "v1.0.2")
+        self.assert_incomplete(
+            "inventory unverified, window incomplete", "opencode.ai does not list 1.0.0"
+        )
+
+    def test_a_json_list_ignores_prereleases_and_other_lines(self) -> None:
+        self.json_list("v2.0.0", "v1.0.2", "v1.0.1-rc.1", "rust-v1.0.1", "v0.9.0", "v1.0.0")
+        code, output = self.notes()
+        self.assertEqual(code, 0, output)
+        self.assertEqual(self.staged_notes(), ["1.0.2.md", "index.md"])
+
+    def test_an_unreadable_json_list_is_unverified(self) -> None:
+        self.configure(self.JSON_LIST)
+        for body in ('[]', '{"releases": [{"name": "v1.0.2"}]}', '{"releases": [{"tag": 2}]}'):
+            with self.subTest(body=body):
+                self.server.add("/opencode.ai/changelog.json", body, "application/json")
+                self.assert_incomplete("inventory unverified, window incomplete", "opencode.ai")
+
     def test_a_github_releases_line_needs_an_inventory_too(self) -> None:
         line = {"type": "github-releases", "repo": "o/r", "tag_prefix": "v"}
         self.write_manifest(release_notes={"default": line})
@@ -909,7 +947,14 @@ class InventoryTest(Case):
         self.assertEqual(self.server.requests, [])
 
     def test_a_missing_or_invalid_inventory_is_a_manifest_error(self) -> None:
-        for inventory in (None, {"type": "rss"}, {"type": "npm"}, {"type": "github-tags", "repo": "o/r"}):
+        for inventory in (
+            None,
+            {"type": "rss"},
+            {"type": "npm"},
+            {"type": "github-tags", "repo": "o/r"},
+            {key: value for key, value in self.JSON_LIST.items() if key != "field"},
+            {**self.JSON_LIST, "url": "http://opencode.ai/changelog.json"},
+        ):
             with self.subTest(inventory=inventory):
                 self.configure(inventory)
                 code, output = self.notes()

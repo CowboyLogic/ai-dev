@@ -600,6 +600,7 @@ RELEASE_LINE_KEYS = {
 INVENTORY_KEYS = {
     "npm": {"type", "package"},
     "github-tags": {"type", "repo", "tag_prefix"},
+    "json-list": {"type", "url", "list", "field", "tag_prefix"},
 }
 CANONICAL_UPDATER = "scripts/update_references.py"
 SKILL_UPDATER = "scripts/update-references.py"
@@ -650,6 +651,11 @@ def check_inventory(where: str, inventory: object) -> None:
         set(inventory) == INVENTORY_KEYS[kind] and all(has_text(v) for v in inventory.values()),
         f"{where}.inventory needs exactly {', '.join(sorted(INVENTORY_KEYS[kind]))}",
     )
+    if kind == "json-list":
+        check(
+            str(inventory.get("url", "")).startswith("https://"),
+            f"{where}.inventory.url must be an https URL",
+        )
 
 
 def check_release_line(label: str, name: str, line: object) -> None:
