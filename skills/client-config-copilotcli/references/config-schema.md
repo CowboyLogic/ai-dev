@@ -608,11 +608,19 @@ Models must support **tool calling** and **streaming**; 128k+ context recommende
 ### providers.json
 
 `~/.copilot/providers.json` (override with `COPILOT_PROVIDERS_CONFIG`) is a JSON object with
-`providers` and `models` arrays. Precedence against the `COPILOT_PROVIDER_*` variables depends on
-how the file was chosen: a file that `COPILOT_PROVIDERS_CONFIG` selects and that declares any
-provider or model takes precedence over the environment settings; otherwise an active
-environment-configured provider takes precedence over the default `providers.json` (BYOK page,
-troubleshooting; the v1.0.109 release notes agree). Automatic Ollama discovery checks only your own
+`providers` and `models` arrays. Its precedence over the `COPILOT_PROVIDER_*` variables is a source
+conflict as of 2026-12-20, recorded not resolved:
+
+- The BYOK page's troubleshooting section, and the v1.0.109 release notes describing
+  `copilot help providers-env`, say a file that `COPILOT_PROVIDERS_CONFIG` selects and that declares
+  any provider or model takes precedence over the environment settings, while an active
+  environment-configured provider takes precedence over the default `providers.json`.
+- The configuration directory reference and the command reference's `COPILOT_PROVIDERS_CONFIG` row
+  say any file that declares a provider or model takes precedence over the variables.
+
+Both agree when `COPILOT_PROVIDERS_CONFIG` selects the file. For predictable behavior, select the
+file explicitly or leave the `COPILOT_PROVIDER_*` variables unset, and check what the installed CLI
+says with `copilot help providers-env`. Automatic Ollama discovery checks only your own
 machine (`OLLAMA_HOST` for another local address); for a server on another machine, use a provider
 file.
 
