@@ -20,8 +20,10 @@ keeps nothing and records nothing.
 
 ``release-notes`` stages the raw notes of every stable version after ``--from`` up to and
 including ``--to``. Every line is checked against its ``inventory`` of published releases
-(npm, or a repository's tags), so a release missing from the changelog or from GitHub's
-release list fails the window. It fails rather than falling back to a summary.
+(npm, a repository's tags, or a JSON list of releases), so a release missing from the
+changelog or from GitHub's release list fails the window. A JSON list holds only recent
+releases, so it must list ``--from`` as well as ``--to``. It fails rather than falling back
+to a summary.
 
 Set ``GITHUB_TOKEN`` to raise the GitHub API rate limit. Exit codes: 0 success, 1 a fetch
 or reconcile failure, 2 a usage or manifest error.
@@ -55,7 +57,11 @@ PER_PAGE = 30
 TAGS_PER_PAGE = 100
 NPM_REGISTRY = "https://registry.npmjs.org"
 NPM_TYPES = ("application/vnd.npm.install-v1+json", "application/json")
-INVENTORY_KEYS = {"npm": ("package",), "github-tags": ("repo", "tag_prefix")}
+INVENTORY_KEYS = {
+    "npm": ("package",),
+    "github-tags": ("repo", "tag_prefix"),
+    "json-list": ("url", "list", "field", "tag_prefix"),
+}
 TIMEOUT = 30
 USER_AGENT = "Mozilla/5.0 (compatible; client-config-updater/1.0)"
 
@@ -727,18 +733,41 @@ def tag_inventory(config: dict) -> tuple[str, list[str]]:
         page += 1
 
 
-def check_inventory(inventory: dict, notes: dict, low: tuple, high: tuple, end: str) -> None:
+def json_list_inventory(config: dict) -> tuple[str, list[str]]:
+    """Versions from a JSON document's ``data[list][*][field]``."""
+    url = config["url"]
+    host = urllib.parse.urlsplit(url).netloc
+    _, content_type, body = request(url, "application/json")
+    require_type(url, content_type, ("application/json",))
+    try:
+        names = [entry[config["field"]] for entry in json.loads(decode(url, body))[config["list"]]]
+        if not all(isinstance(name, str) for name in names):
+            raise ValueError("a release tag is not text")
+    except (ValueError, KeyError, TypeError) as error:
+        raise FetchError(f"unexpected response from {host} for {url}: {error!r}") from None
+    prefix = config["tag_prefix"]
+    return host, [name[len(prefix):] for name in names if name.startswith(prefix)]
+
+
+INVENTORIES = {"npm": npm_inventory, "github-tags": tag_inventory, "json-list": json_list_inventory}
+
+
+def check_inventory(
+    inventory: dict, notes: dict, low: tuple, high: tuple, bounds: tuple[str, str]
+) -> None:
     """Every stable release the inventory lists in the window must have been staged."""
     unverified = "inventory unverified, window incomplete"
-    collect = npm_inventory if inventory["type"] == "npm" else tag_inventory
     try:
-        host, listed = collect(inventory)
+        host, listed = INVENTORIES[inventory["type"]](inventory)
     except FetchError as error:
         raise FetchError(f"{unverified}: {error}") from None
     stable = {v: parse_version(v) for v in listed if re.fullmatch(r"\d+\.\d+\.\d+", v)}
     # An inventory without the upper bound is stale or the wrong one, and proves nothing.
-    if end not in stable:
-        raise FetchError(f"{unverified}: {host} does not list {end}")
+    # A JSON list is truncated, so it covers the window only if it reaches back to the start.
+    required = bounds if inventory["type"] == "json-list" else bounds[1:]
+    absent = [version for version in required if version not in stable]
+    if absent:
+        raise FetchError(f"{unverified}: {host} does not list {', '.join(absent)}")
     staged = {parse_version(v) for v in notes}
     missing = sorted(
         (v for v, number in stable.items() if low < number <= high and number not in staged),
@@ -781,7 +810,7 @@ def changelog_notes(config: dict, low: tuple, high: tuple, bounds: tuple[str, st
         if not any(line.strip() for line in lines[1:]) or (is_html and version not in with_body):
             raise FetchError(f"version {version} has no release notes at {host} ({url})")
         notes[version] = "\n".join(lines).rstrip() + "\n"
-    check_inventory(config["inventory"], notes, low, high, bounds[1])
+    check_inventory(config["inventory"], notes, low, high, bounds)
     return notes
 
 
@@ -818,7 +847,7 @@ def github_notes(config: dict, low: tuple, high: tuple, bounds: tuple[str, str])
         if not body.strip():
             raise FetchError(f"version {version} has no release notes in the releases of {repo} at {host}")
     # GitHub's release list can omit a release that exists, so it is not its own inventory.
-    check_inventory(config["inventory"], notes, low, high, bounds[1])
+    check_inventory(config["inventory"], notes, low, high, bounds)
     return notes
 
 
@@ -842,7 +871,11 @@ def release_notes(manifest_path: Path, staging: Path, line: str, start: str, end
     if not isinstance(source, str) or source not in INVENTORY_KEYS or not all(
         isinstance(inventory.get(key), str) for key in INVENTORY_KEYS[source]
     ):
-        raise ManifestError(f"release_notes[{line!r}] needs a valid npm or github-tags inventory")
+        raise ManifestError(
+            f"release_notes[{line!r}] needs a valid inventory ({', '.join(INVENTORY_KEYS)})"
+        )
+    if source == "json-list" and not inventory["url"].startswith("https://"):
+        raise ManifestError(f"release_notes[{line!r}].inventory.url must be an https URL")
     bounds = tuple(
         value.removeprefix(config.get("tag_prefix") or "v").removeprefix("v")
         for value in (start, end)
