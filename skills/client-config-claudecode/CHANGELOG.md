@@ -49,6 +49,12 @@ the changelog supports are labeled "changelog only".
   tools reference adds `CodeHost` to the tools removed from every subagent and records the
   changelog-only change of the concurrent-subagent default (64, or 32 with 4 GB of memory or less,
   v2.1.349; the docs still say at least 20).
+- Review follow-up: `references/hooks.md` no longer calls `"continue"` the `onFailure` default. Unset
+  behaves like `"continue"` on most events, except Windows shell-form hooks without Git Bash (hooks
+  docs) and `mcp_tool` hooks that lose their server connection (changelog only). The failure list
+  now includes an `mcp_tool` hook whose server isn't connected. `references/mcp.md` now says the
+  HIPAA limit on MCP skills does not apply on a cloud provider, where the administrator decides
+  (mcp docs).
 
 Not covered (outside the four `sources.json` pages): Code Mode, mods, plugins and `pluginRedirects`,
 the self-hosted runner, the Claude apps gateway, VS Code, terminal and accessibility items, Desktop
