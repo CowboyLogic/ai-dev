@@ -209,7 +209,11 @@ ENV_IGNORED_EVERYWHERE = {
     "CLAUDE_CODE_MESSAGING_TOKEN", "CLAUDE_CODE_PROJECT_DIR_NAME", "CLAUDE_CODE_RESTRICTED",
     "CLAUDE_CODE_DISABLE_POWERSHELL_CMD_RM_DENY", "CLAUDE_CODE_DISABLE_DANGEROUS_RM_TIMEOUT",
     "CLAUDE_CODE_DISABLE_SUBSTITUTION_RM_PROMPT", "CLAUDE_CODE_DISABLE_INLINE_SHELL_RM_PROMPT",
-    "CLAUDE_CODE_DISABLE_ADMIN_ENV_UNION",
+    "CLAUDE_CODE_DISABLE_ADMIN_ENV_UNION", "CLAUDE_CODE_ATTRIBUTION_PROJECT",
+    "CLAUDE_CODE_STRICT_INLINE_SHELL_RM_PROMPT", "CLAUDE_CODE_DISABLE_MOUNTED_DRIVE_RM_PROMPT",
+    "CLAUDE_CODE_DISABLE_ULTRAREVIEW_TRUST_CHECK", "CLAUDE_CODE_DISABLE_UNCHECKED_ACTIONS_ERROR",
+    "CLAUDE_CODE_EVEN_MORE_DANGEROUSLY_SKIP_PERMISSIONS", "CLAUDE_CODE_WARN_DISK_FREE_GIB",
+    "CLAUDE_CODE_WARN_MEMORY_FREE_GIB",
 }
 ENV_IGNORED_IN_PROJECT_LOCAL = {
     "CLAUDE_CONFIG_DIR", "CLAUDE_CODE_TMPDIR", "HOME", "TMPDIR", "TMP", "TEMP",
@@ -222,8 +226,14 @@ ENV_IGNORED_IN_PROJECT_LOCAL = {
     "CLAUDE_CODE_SYNC_PLUGINS", "CLAUDE_CODE_PLUGIN_CACHE_DIR", "CLAUDE_CODE_PLUGIN_SEED_DIR",
     "CLAUDE_CODE_USER_DIALOG_TIMEOUT_MS", "CLAUDE_AFK_TIMEOUT_MS", "CLAUDE_AFK_COUNTDOWN_MS",
     "CLAUDE_CODE_DISABLE_ATTACHMENTS", "CLAUDE_CODE_DISABLE_FILE_MENTIONS",
+    "OTEL_RESOURCE_INCLUDE_HOST", "CLAUDE_CODE_OAUTH_TOKEN", "CLAUDE_CODE_OAUTH_REFRESH_TOKEN",
+    "CLAUDE_CODE_OAUTH_SCOPES", "CLAUDE_CODE_ENABLE_DEPRECATED_ADVISOR", "CLAUDE_CODE_EXPERIMENTAL_MCP_EVENTS",
+    "CLAUDE_CODE_DISABLE_EARLY_KEY_GUARD", "CLAUDE_CODE_DISABLE_RESPONSE_COMPRESSION",
+    "CLAUDE_CODE_MCP_TOOL_DISCOVERY", "CLAUDE_CODE_EXPERIMENTAL_CODE_MODE",
 }
-ENV_IGNORED_PREFIXES = ("XDG_",)
+ENV_IGNORED_PREFIXES = ("XDG_", "CLAUDE_AX_")
+# Code Mode is read from the shell, user settings and --settings; managed settings can only keep it off.
+ENV_CODE_MODE = "CLAUDE_CODE_EXPERIMENTAL_CODE_MODE"
 # Windows environment names are case-insensitive, so these match upper-cased.
 ENV_IGNORED_WINDOWS_NAMES = {"SYSTEMROOT", "COMSPEC", "PROGRAMDATA", "LOCALAPPDATA", "PATHEXT", "PSMODULEPATH",
                               "PROGRAMW6432"}
@@ -704,8 +714,12 @@ def validate(data, scope):
                     err(f"env.{k}: value must be a string, got {type(v).__name__}")
                 if k in ENV_IGNORED_EVERYWHERE:
                     warn(f"env.{k}: ignored from every settings file; Claude Code reads it from the launch environment only")
+                elif scope in {"project", "local"} and k == ENV_CODE_MODE:
+                    warn(f"env.{k}: ignored in {scope} settings; set it in your shell, user settings, or a --settings file")
                 elif scope in {"project", "local"} and env_ignored_in_project_local(k, v):
                     warn(f"env.{k}: ignored in {scope} settings; set it in your shell, user settings, or managed settings")
+                elif scope == "managed" and k == ENV_CODE_MODE and str(v).strip() != "0":
+                    warn(f"env.{k}: managed settings can only keep Code Mode off (\"0\"); other values don't turn it on")
 
     if "mcpServers" in data:
         warn("mcpServers: MCP servers belong in ~/.claude.json or .mcp.json, not settings.json")

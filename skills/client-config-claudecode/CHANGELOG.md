@@ -55,6 +55,15 @@ the changelog supports are labeled "changelog only".
   now includes an `mcp_tool` hook whose server isn't connected. `references/mcp.md` now says the
   HIPAA limit on MCP skills does not apply on a cloud provider, where the administrator decides
   (mcp docs).
+- Review follow-up: `references/settings-schema.md` and `scripts/validate-settings.py` now match the
+  settings reference's "Variables Claude Code ignores in `env`" section and the env-vars page.
+  Added for project and local settings: the three OAuth sign-in variables, the `CLAUDE_AX_*`
+  family, `OTEL_RESOURCE_INCLUDE_HOST`, `CLAUDE_CODE_ENABLE_DEPRECATED_ADVISOR`,
+  `CLAUDE_CODE_EXPERIMENTAL_MCP_EVENTS`, `CLAUDE_CODE_DISABLE_EARLY_KEY_GUARD`,
+  `CLAUDE_CODE_DISABLE_RESPONSE_COMPRESSION`, `CLAUDE_CODE_MCP_TOOL_DISCOVERY` and
+  `CLAUDE_CODE_EXPERIMENTAL_CODE_MODE` (managed settings can only keep Code Mode off). Added for
+  every file: eight launch-environment-only variables. `CLAUDE_CODE_DISABLE_ADMIN_ENV_UNION` is no
+  longer named on those pages; it was kept and marked as not re-verified.
 
 Not covered (outside the four `sources.json` pages): Code Mode, mods, plugins and `pluginRedirects`,
 the self-hosted runner, the Claude apps gateway, VS Code, terminal and accessibility items, Desktop
