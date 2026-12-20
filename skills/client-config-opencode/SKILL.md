@@ -114,15 +114,47 @@ Run with: `python scripts/<script>.py`
 
 ## Self-update procedure
 
-When the user asks to **update**, **refresh**, or **sync** this skill:
+<!-- self-update:start -->
 
-1. Run `python scripts/update-references.py` → fetches docs to `_fetched/`
-2. If the script exits nonzero, resolve the reported failures and rerun it; do not use a partial `_fetched/` set
-3. Read each `_fetched/` file alongside its `references/` or `references/v2/` file (see `manifest.json` `used_by`)
-4. Update the reference files to reflect documentation changes
-5. Delete `_fetched/` and report what changed
+When the user asks you to **update**, **refresh** or **sync** this skill, work from the
+skill folder. `sources.json` lists the sources each reference file is built from and the
+release lines to read. The script needs Python 3.10 or later and network access.
 
-Source URLs are in `sources.json`.
+1. **Fetch.** Run `python scripts/update-references.py fetch`. It must exit 0. A run with
+   any failed URL keeps nothing and records nothing, so never work from a partial set. The
+   script prints the path of the coverage report, `coverage.md`.
+2. **Release notes.** For each line under `release_notes` in `sources.json` that has a
+   stable release newer than this skill's recorded basis, run
+   `python scripts/update-references.py release-notes --line <name> --from <basis> --to <version>`.
+   It must exit 0. If it fails, stop and report why. Never substitute a summarizing web fetch.
+3. **Read.** Open `coverage.md`. Read the staged body of each `new` or `changed` source in
+   full, alongside every reference file it feeds, and read the staged release notes. The
+   index feeds no reference file; use it to find pages `sources.json` doesn't cover yet.
+4. **Update.** Update each affected reference file, or decide that no change is needed. Keep
+   the existing structure and style, and change only what the sources change.
+5. **Reconcile.** Only after step 4 is done for a source, the index included, run
+   `python scripts/update-references.py reconcile --url <url>...`. A source that feeds
+   several reference files is done only when each of them has been checked.
+   `reconcile --ref references/<file>.md` reconciles every URL of that file, shared ones
+   included, so use it only when those are done too.
+6. **Label.** Label a claim that rests on release notes alone inline, in the format the
+   reference files already use, with the version that introduced it.
+7. **Record.** Update the version basis and verification date in `README.md`, and in
+   `SKILL.md` where it states them, and add a `CHANGELOG.md` entry.
+8. **Report.** Run `python scripts/update-references.py report`, delete the staging folder
+   that holds `coverage.md`, and tell the user what changed and which sources are still
+   unreconciled.
+
+<!-- self-update:end -->
+
+### Client-specific checks
+
+- Keep the V1 and V2 split. `references/*.md` cover V1 and `references/v2/*.md` cover
+  native V2, and each has its own release line and basis (`v1`, `v2`).
+- Before you update a reference, confirm the staged page describes that version. A redirect,
+  or a V1 source with the same body as a V2 source, means it may not.
+- Some V2 sources are raw files pinned to a tag in their URL. To move them to a new tag,
+  change the URLs, delete the old URLs' `state` entries, and run `fetch` again.
 
 ## Safety rules
 

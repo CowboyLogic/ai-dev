@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Validate documentation coverage for repository agents, harnesses, and skills.
+"""Validate documentation coverage for repository agents, harnesses, and skills, and the
+source manifests of the skills that refresh themselves from upstream documentation.
 
 Run with ``--write`` after changing an agent roster or client format to refresh
 the generated inventory, roster, and install blocks in the topology pages and the
@@ -590,6 +591,189 @@ def validate_skills() -> None:
         )
 
 
+MANIFEST_KEYS = {"schema_version", "index", "release_notes", "references", "authored"}
+RELEASE_LINE_KEYS = {
+    "github-releases": {"type", "repo", "tag_prefix"},
+    "changelog": {"type", "url", "heading_regex"},
+    "changelog-html": {"type", "url", "heading_regex"},
+}
+CANONICAL_UPDATER = "scripts/update_references.py"
+SKILL_UPDATER = "scripts/update-references.py"
+SELF_UPDATE_START = "<!-- self-update:start -->"
+SELF_UPDATE_END = "<!-- self-update:end -->"
+
+
+def is_web_url(value: object) -> bool:
+    return isinstance(value, str) and value.startswith(("https://", "http://"))
+
+
+def is_record(value: object) -> bool:
+    """One fetched or reconciled entry in a manifest's state."""
+    return (
+        isinstance(value, dict)
+        and set(value) == {"sha256", "on"}
+        and isinstance(value["sha256"], str)
+        and re.fullmatch(r"[0-9a-f]{64}", value["sha256"]) is not None
+        and isinstance(value["on"], str)
+        and re.fullmatch(r"\d{4}-\d{2}-\d{2}", value["on"]) is not None
+    )
+
+
+def check_release_line(label: str, name: str, line: object) -> None:
+    where = f"{label} release_notes.{name}"
+    kind = line.get("type") if isinstance(line, dict) else None
+    if not isinstance(kind, str) or kind not in RELEASE_LINE_KEYS:
+        check(False, f"{where} needs a type of {', '.join(RELEASE_LINE_KEYS)}")
+        return
+    check(
+        re.fullmatch(r"[A-Za-z0-9_-][A-Za-z0-9._-]*", name) is not None,
+        f"{where} is not usable as a folder name",
+    )
+    check(
+        set(line) == RELEASE_LINE_KEYS[kind] and all(has_text(line[key]) for key in line),
+        f"{where} needs exactly {', '.join(sorted(RELEASE_LINE_KEYS[kind]))}",
+    )
+    if "url" in line:
+        check(is_web_url(line["url"]), f"{where}.url must be an http(s) URL")
+    if has_text(line.get("heading_regex")):
+        try:
+            groups = re.compile(line["heading_regex"]).groupindex
+        except re.error as error:
+            check(False, f"{where}.heading_regex does not compile", str(error))
+        else:
+            check("version" in groups, f"{where}.heading_regex needs a 'version' group")
+
+
+def validate_manifest(skill: Path) -> None:
+    """The schema of one skill's sources.json and its coverage of references/."""
+    label = f"skills/{skill.name}/sources.json"
+    try:
+        data = json.loads((skill / "sources.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError) as error:
+        check(False, f"{label} cannot be read", str(error))
+        return
+    if not isinstance(data, dict):
+        check(False, f"{label} top level must be an object")
+        return
+    check(
+        MANIFEST_KEYS <= set(data) <= MANIFEST_KEYS | {"state"},
+        f"{label} keys do not match schema version 1",
+        f"expected {sorted(MANIFEST_KEYS)} and optionally state, found {sorted(data)}",
+    )
+    version = data.get("schema_version")
+    check(type(version) is int and version == 1, f"{label} schema_version must be 1")
+    check(is_web_url(data.get("index")), f"{label} index must be an http(s) URL")
+    sections = {}
+    for key in ("release_notes", "references", "authored", "state"):
+        value = data.get(key, {})
+        check(isinstance(value, dict), f"{label} {key} must be an object")
+        sections[key] = value if isinstance(value, dict) else {}
+
+    for name, line in sections["release_notes"].items():
+        check_release_line(label, name, line)
+
+    used = {data["index"]} if is_web_url(data.get("index")) else set()
+    for name, entry in sections["references"].items():
+        urls = entry.get("urls") if isinstance(entry, dict) else None
+        if isinstance(urls, list):
+            used.update(url for url in urls if isinstance(url, str))
+        check(
+            isinstance(entry, dict)
+            and set(entry) == {"covers", "urls"}
+            and has_text(entry["covers"])
+            and isinstance(urls, list)
+            and bool(urls)
+            and all(is_web_url(url) for url in urls),
+            f"{label} references[{name}] needs a covers text and a list of http(s) urls",
+        )
+    for name, reason in sections["authored"].items():
+        check(has_text(reason), f"{label} authored[{name}] needs a reason")
+
+    present = {
+        path.relative_to(skill).as_posix()
+        for path in (skill / "references").rglob("*")
+        if path.is_file()
+    }
+    mapped, authored = set(sections["references"]), set(sections["authored"])
+    check(
+        not mapped & authored,
+        f"{label} lists files as both mapped and authored",
+        ", ".join(sorted(mapped & authored)),
+    )
+    check(
+        not present - mapped - authored,
+        f"{label} has unmapped reference files",
+        ", ".join(sorted(present - mapped - authored)),
+    )
+    check(
+        not (mapped | authored) - present,
+        f"{label} lists reference files that do not exist",
+        ", ".join(sorted((mapped | authored) - present)),
+    )
+
+    for url, entry in sections["state"].items():
+        check(url in used, f"{label} has state for a URL it does not use; delete it", url)
+        check(
+            isinstance(entry, dict)
+            and bool(entry)
+            and set(entry) <= {"fetched", "reconciled"}
+            and all(is_record(record) for record in entry.values()),
+            f"{label} state for {url} is not a fetched or reconciled record",
+        )
+
+
+def self_update_block(skill: Path) -> str | None:
+    """The shared block of a SKILL.md, or None after reporting why there is none."""
+    label = f"skills/{skill.name}/SKILL.md"
+    text = (skill / "SKILL.md").read_text(encoding="utf-8")
+    start, end = text.find(SELF_UPDATE_START), text.find(SELF_UPDATE_END)
+    if text.count(SELF_UPDATE_START) != 1 or text.count(SELF_UPDATE_END) != 1 or start > end:
+        check(False, f"{label} needs one self-update start marker followed by one end marker")
+        return None
+    check(
+        re.search(r"^#+ Client-specific checks$", text[end:], re.MULTILINE) is not None,
+        f"{label} has no 'Client-specific checks' section after the self-update block",
+    )
+    return text[start:end]
+
+
+def validate_manifests() -> None:
+    skills = sorted(path.parent for path in (ROOT / "skills").glob("*/SKILL.md"))
+    canonical_path = ROOT / CANONICAL_UPDATER
+    canonical = canonical_path.read_bytes() if canonical_path.is_file() else None
+    check(canonical is not None, f"{CANONICAL_UPDATER} is missing")
+    blocks: dict[str, str] = {}
+    for skill in skills:
+        client_config = skill.name.startswith("client-config-")
+        has_manifest = (skill / "sources.json").is_file()
+        if not (client_config or has_manifest):
+            continue
+        check(
+            not (skill / "assets" / "sources.json").exists(),
+            f"skills/{skill.name}/assets/sources.json is left over; sources.json lives at the skill root",
+        )
+        check(has_manifest, f"skill {skill.name} has no sources.json")
+        if has_manifest:
+            validate_manifest(skill)
+            copy = skill / SKILL_UPDATER
+            check(
+                copy.is_file() and copy.read_bytes() == canonical,
+                f"skills/{skill.name}/{SKILL_UPDATER} differs from {CANONICAL_UPDATER}",
+                "copy the canonical script over it",
+            )
+        if client_config:
+            block = self_update_block(skill)
+            if block is not None:
+                blocks[skill.name] = block
+    if blocks:
+        shared = max(blocks.values(), key=list(blocks.values()).count)
+        for name, block in blocks.items():
+            check(
+                block == shared,
+                f"skills/{name}/SKILL.md self-update block differs from the other client-config skills",
+            )
+
+
 def validate_discovery() -> None:
     discovered_topologies = {
         path.name for path in (ROOT / "agents").glob("*-topology") if path.is_dir()
@@ -636,6 +820,10 @@ def main() -> int:
         validate_skills()
     except (OSError, ValueError, yaml.YAMLError) as error:
         failures.append(f"skills: {error}")
+    try:
+        validate_manifests()
+    except (OSError, ValueError) as error:
+        failures.append(f"manifests: {error}")
 
     print(f"artifact-sync: {checks_run} checks")
     if failures:

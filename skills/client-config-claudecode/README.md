@@ -7,7 +7,7 @@ Evaluation results for the `client-config-claudecode` skill. The skill itself is
 > **Claude Code version:** verified against [Claude Code 2.1.353](https://github.com/anthropics/claude-code/releases/tag/v2.1.353)
 > (published to npm 2026-12-18; the npm `latest` and `next` tags on 2026-12-20, with `stable` at 2.1.352).
 > References come from the `code.claude.com/docs` pages listed in
-> [assets/sources.json](assets/sources.json), checked against the changelog through 2.1.353.
+> [sources.json](sources.json), checked against the changelog through 2.1.353.
 > Where only the changelog supports a claim, the reference says so. Last re-verified
 > 2026-12-20. Re-verify when Claude Code ships a new release.
 
