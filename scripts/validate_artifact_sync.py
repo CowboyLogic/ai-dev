@@ -846,6 +846,9 @@ HASH_COMMENTS = {
 }
 
 
+LITERAL_SINGLE_QUOTES = {"toml", "bash", "sh", "shell", "zsh"}
+
+
 def markdown_lines(text: str):
     """Each line with its fence language, which is None outside fenced code.
 
@@ -877,7 +880,8 @@ def code_comment(line: str, language: str) -> str:
     i = 0
     while i < len(line):
         if quote:
-            if line[i] == "\\":
+            # Single-quoted TOML and shell strings are literal: a backslash escapes nothing.
+            if line[i] == "\\" and not (quote == "'" and language in LITERAL_SINGLE_QUOTES):
                 i += 1
             elif line[i] == quote:
                 quote = ""
