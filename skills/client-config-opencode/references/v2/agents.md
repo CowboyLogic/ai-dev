@@ -8,7 +8,7 @@ Source: <https://opencode.ai/v2/docs/agents/> (2.2.5). Permission rules: [permis
 |-------|------|---------|
 | `build` | `primary` | Default coding agent; tools and access outside the workspace are allowed, `.env` reads ask (external dirs asked in the 2.0.29 docs) |
 | `plan` | `primary` | Explores and plans; no edits to normal project files (may write OpenCode plan files) |
-| `general` | `subagent` | Research and multi-step work; cannot launch more subagents |
+| `general` | `subagent` | Research and multi-step work; may launch subagents within `experimental.subagent_depth` (default 2) since 2.6.0, when its `subagent` deny was removed in the 2.6.6 source (the 2.6.6 agents docs page still says it cannot; recorded as a conflict) |
 | `explore` | `subagent` | Searches and reads code or web sources without editing |
 | `compaction`, `title`, `summary` | hidden | Maintenance; not selectable |
 
