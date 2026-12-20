@@ -143,7 +143,3 @@ exceptions:
   - {skill: client-config-copilotcli, requirement: "evals", known_gap: 196}
   - {skill: client-config-opencode, requirement: "script:validator", known_gap: 197}
   - {skill: client-config-opencode, requirement: "topic:cli-commands", known_gap: 197}
-  - {skill: agent-creator-claudecode, requirement: "file:sources.json", known_gap: 183}
-  - {skill: agent-creator-codex, requirement: "file:sources.json", known_gap: 183}
-  - {skill: agent-creator-copilot, requirement: "file:sources.json", known_gap: 183}
-  - {skill: agent-creator-opencode, requirement: "file:sources.json", known_gap: 183}
