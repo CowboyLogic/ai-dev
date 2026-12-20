@@ -632,8 +632,21 @@ class ChangelogHtmlTest(Case):
         self.assertEqual(prs(self.read("0.177.0").split("\n", 1)[1]), {91, 92, 93})
         self.assertEqual(prs(self.read("0.177.1").split("\n", 1)[1]), {101})
         self.assertIn("## New Features", self.read("0.177.0"))
-        self.assertIn("- Search installed plugins with /plugins. (#91, #92)", self.read("0.177.0"))
-        self.assertIn("rust-v0.176.0...rust-v0.176.1", self.read("0.176.1"))
+        self.assertIn(
+            "- Search installed plugins with /plugins. ([#91](https://github.com/openai/codex/pull/91), "
+            "[#92](https://github.com/openai/codex/pull/92))",
+            self.read("0.177.0"),
+        )
+
+    def test_link_targets_are_kept_as_markdown_links(self) -> None:
+        self.assertEqual(self.notes("0.166.0", "0.177.1")[0], 0)
+        self.assertIn(
+            "Full Changelog: [rust-v0.176.0...rust-v0.176.1]"
+            "(https://github.com/openai/codex/compare/rust-v0.176.0...rust-v0.176.1)",
+            self.read("0.176.1"),
+        )
+        # Page links outside a release, and in-page anchors, add no link markup.
+        self.assertNotIn("](#", self.read("0.177.0"))
 
     def test_other_entries_and_page_text_are_not_swallowed(self) -> None:
         self.assertEqual(self.notes("0.166.0", "0.177.1")[0], 0)
