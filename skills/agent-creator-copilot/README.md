@@ -2,16 +2,15 @@
 
 A skill for creating custom agents for GitHub Copilot: Copilot cloud agent on GitHub.com, GitHub Copilot CLI, VS Code, and other supported IDEs. Its history is in [CHANGELOG.md](CHANGELOG.md).
 
-## Associated Copilot CLI version
-
-| | |
-|---|---|
-| GitHub Copilot CLI | **v1.0.125** (released 2026-12-11, the latest stable release as of 2026-12-13; the npm `latest` dist-tag points to it) |
-| References last reviewed | 2026-12-13 (documentation and release notes only; the CLI binary was not run). Release-notes-only labels were re-checked against the docs on 2026-12-20 |
-| Sources | docs.github.com Copilot custom-agent and CLI documentation, the supported-models page, and VS Code documentation at code.visualstudio.com as published through 2026-10-30; only the GitHub custom-agents configuration page was re-read on 2026-12-13 (see the reference files for URLs) |
-
-The model roster and retirement dates change often; check the supported-models page before
-pinning a model.
+> [!NOTE]
+> **GitHub Copilot CLI version:** verified against [GitHub Copilot CLI 1.0.125](https://github.com/github/copilot-cli/releases/tag/v1.0.125) (released 2026-12-11; last verified 2026-12-13)
+> It was the latest stable release on 2026-12-13, and the npm `latest` dist-tag pointed to it. The
+> references were checked against the documentation and release notes only; the CLI binary was
+> not run. Release-notes-only labels were re-checked against the docs on 2026-12-20. Sources are
+> the docs.github.com Copilot custom-agent and CLI pages, the supported-models page, and the VS
+> Code documentation at code.visualstudio.com as published through 2026-10-30; only the GitHub
+> custom-agents configuration page was re-read on 2026-12-13. The model roster and retirement
+> dates change often. Re-verify when Copilot CLI ships a new release.
 
 ## Overview
 
@@ -28,44 +27,14 @@ This skill covers:
 - MCP server configuration and secrets for the cloud agent
 - Writing effective agent prompts and descriptions
 - The Claude agent format for cross-tool compatibility
+- Example files:
+  - [workspace-agent-example.agent.md](references/workspace-agent-example.agent.md): VS Code workspace agent with a model fallback list, `argument-hint`, and handoffs
+  - [user-profile-agent-example.agent.md](references/user-profile-agent-example.agent.md): minimal personal agent
+  - [cloud-agent-with-mcp-example.agent.md](references/cloud-agent-with-mcp-example.agent.md): GitHub.com cloud agent with inline MCP server config, a `COPILOT_MCP_` secret, and metadata
 
-## Quick Start
+## Scripts
 
-1. In VS Code, select **Open Customizations** in the Chat view title bar → **Agents**, then select **New Agent** (plus icon) next to the **Workspace** group
-2. Enter a filename. A `.agent.md` file is created in `.github/agents/`
-3. Add a `description` and write the prompt body
-4. Select your agent in the agents dropdown and test it
-
-Alternatives: run `/agent` and press **N** in Copilot CLI, or use **Create an agent** at [github.com/copilot/agents](https://github.com/copilot/agents).
-
-## Key Concepts
-
-### Agent Profiles vs. Other Customizations
-
-| Use | When |
-|---|---|
-| **Agent profile** | Persistent persona, tool restrictions, handoffs between roles |
-| **Prompt file** | One-off reusable instructions |
-| **Skill (SKILL.md)** | Portable domain knowledge loaded when relevant |
-| **Hook** | Deterministic command at a lifecycle event |
-| **VS Code extension** | Deep IDE integration, custom UI |
-| **MCP server** | Custom tools exposed via Model Context Protocol |
-
-### Scope Levels
-
-| Scope | Location |
-|---|---|
-| Repository | `.github/agents/<name>.agent.md` |
-| User | `~/.copilot/agents/<name>.agent.md` (VS Code, CLI) |
-| Organization | `agents/<name>.md` in the org's `.github` or `.github-private` repo |
-| Enterprise | `agents/<name>.md` in the `.github-private` repo of an org designated in enterprise settings |
-| Claude compat | `.claude/agents/<name>.md` (VS Code, CLI), `~/.claude/agents/` (VS Code) |
-
-## Example Files
-
-- [workspace-agent-example.agent.md](references/workspace-agent-example.agent.md): VS Code workspace agent with a model fallback list, `argument-hint`, and handoffs
-- [user-profile-agent-example.agent.md](references/user-profile-agent-example.agent.md): minimal personal agent. Its `model` uses the VS Code display name; the CLI expects IDs such as `gpt-5.6-luna`
-- [cloud-agent-with-mcp-example.agent.md](references/cloud-agent-with-mcp-example.agent.md): GitHub.com cloud agent with inline MCP server config, a `COPILOT_MCP_` secret, and metadata
+`scripts/update-references.py` is the only script. It uses only the Python standard library and needs Python 3.10+. It stages the sources listed in `sources.json` and the release notes for a version window, reports which sources are new or changed, and records which have been reconciled with the reference files. To refresh the references, ask the agent to update the skill; the procedure is in [SKILL.md](SKILL.md).
 
 ## Official Documentation
 

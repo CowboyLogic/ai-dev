@@ -9,12 +9,14 @@ license: MIT
 Custom agents for GitHub Copilot are defined in `.agent.md` Markdown files called **agent profiles**. They encode a role, behavioral instructions, tool access, and optionally a model, without requiring extension development. The same profile can be used by Copilot cloud agent on GitHub.com, GitHub Copilot CLI, VS Code, JetBrains IDEs, Eclipse, and Xcode, but some properties only work on some surfaces.
 
 > [!IMPORTANT]
-> This skill was last reviewed in December 2026 against the GitHub custom-agents documentation and the GitHub Copilot CLI release notes through v1.0.125; the CLI binary was not run. Always verify against the official docs before relying on a property. The canonical references are:
+> Some properties work only on some surfaces. Always verify a property against the official docs before relying on it. The canonical references are:
 >
 > - [Custom agents configuration (GitHub)](https://docs.github.com/en/copilot/reference/custom-agents-configuration)
 > - [Custom agents in VS Code](https://code.visualstudio.com/docs/agent-customization/custom-agents)
 > - [Custom agent file reference (VS Code)](https://code.visualstudio.com/docs/agents/reference/custom-agent-file-reference)
 > - [Copilot CLI custom agents reference](https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-command-reference#custom-agents-reference)
+
+Basis: GitHub Copilot CLI 1.0.125, last verified 2026-12-13.
 
 ---
 
