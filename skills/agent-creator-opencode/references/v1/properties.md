@@ -3,7 +3,7 @@
 Configuration keys for **OpenCode V1** agents (Markdown frontmatter or the
 `agent` block in `opencode.json`).
 
-**Sources (checked 2026-09-24):** <https://opencode.ai/docs/agents/> ·
+**Sources:** <https://opencode.ai/docs/agents/> ·
 <https://opencode.ai/docs/permissions/> · <https://opencode.ai/docs/config/> ·
 <https://opencode.ai/config.json>
 
