@@ -108,9 +108,9 @@ Skip when step 1.3 found an open PR; use the issue its body names.
    command and its error, which names the host and the reason, and report it. Never work
    from a partial set or a summarizing fetch.
 2. Run steps 1 to 5 of the agent-creator skill's "Self-update procedure" the same way, with
-   its "Client-specific checks". It carries the same release lines, so run its
-   `release-notes` for the same window as in step 1. If its `fetch` or `release-notes`
-   exits nonzero, stop as in step 1. Where section 5 commits `state`, reports coverage and
+   its "Client-specific checks". It carries the same release lines but keeps its own basis,
+   so run its `release-notes` from this skill's recorded basis to the new version, not with
+   step 1's window. If its `fetch` or `release-notes` exits nonzero, stop as in step 1. Where section 5 commits `state`, reports coverage and
    deletes the staging folder, do the same for this skill. Use authoritative sources only.
    Release notes are input for the window, not a source: release notes are configured only
    in `release_notes`; never add a release, tag or changelog URL to `references`.
