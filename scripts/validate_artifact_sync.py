@@ -977,7 +977,10 @@ def heading(line: str, levels: str = "##") -> str | None:
     """The text of an ATX heading of one of these levels, which GFM allows to be indented up
     to three spaces, or None."""
     match = re.match(rf" {{0,3}}(?:{levels}) +(.*?)\s*$", line)
-    return match[1] if match else None
+    if not match:
+        return None
+    # An optional closing sequence of #s, after a space, is not part of the text.
+    return re.sub(r"(?:^|\s+)#+$", "", match[1]).rstrip()
 
 
 def is_section_start(line: str) -> bool:
