@@ -544,6 +544,19 @@ class ChangelogTest(Case):
     def read(self, version: str) -> str:
         return (self.staging / "release-notes" / "default" / f"{version}.md").read_text()
 
+    def test_a_heading_inside_a_fenced_example_is_not_a_release(self) -> None:
+        text = (
+            "# Changelog\n\n## 1.3.0\n\n- three\n\n```markdown\n## 1.2.5\n- example only\n```\n\n"
+            "- still three\n\n## 1.2.0\n\n- two\n\n## 1.1.0\n\n- one\n"
+        )
+        self.server.add("/raw.githubusercontent.com/o/r/main/CHANGELOG.md", text, "text/plain")
+        code, output = self.notes("1.1.0", "1.3.0")
+        self.assertEqual(code, 0, output)
+        folder = self.staging / "release-notes" / "default"
+        self.assertEqual(sorted(p.name for p in folder.iterdir()), ["1.2.0.md", "1.3.0.md", "index.md"])
+        self.assertIn("## 1.2.5\n- example only\n```\n\n- still three", self.read("1.3.0"))
+        self.assertNotIn("example only", self.read("1.2.0"))
+
     def test_extracts_the_sections_between_the_bounds(self) -> None:
         code, output = self.notes("v1.1.0", "v1.3.0")
         self.assertEqual(code, 0, output)
