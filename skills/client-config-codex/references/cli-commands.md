@@ -352,5 +352,5 @@ From the GitHub release notes alone (checked 2026-12-20; binary not run; not con
 
 - `/persistent` is added alongside `/goal` (0.178.0; `/goal` itself is in the published CLI page). `/status` shows monthly spend with warnings at 70% and 85% of limits (0.178.0).
 - `codex exec --json` reports more event types, and `codex exec resume` and `fork` keep the saved model settings (0.178.0). Subagent flags apply to new local `codex exec` threads (0.179.0).
-- `codex update` also updates the managed background server, `--log-dir` is accepted for direct app-server launches, and a warning appears once per launch for deprecated `-c` overrides (0.179.0).
+- `codex update` also updates the managed background server when automatic updates are enabled, and restarting that server may interrupt active or queued work (wording from the default-branch `--help` source, read 2026-12-20, not the 0.179.0 tag); `--log-dir` is accepted for direct app-server launches, and a warning appears once per launch for deprecated `-c` overrides (0.179.0).
 - TUI: Ctrl+X then `o` hides both sidebars, Vim-style motions copy transcript text, and `/mcp login` autocompletes server names (0.179.0).

@@ -201,7 +201,10 @@ Callback rules that matter when editing:
   support; Codex then uses `mcp_oauth_callback_url`, or `http://127.0.0.1/callback`, plus the ID. The
   stored value is not modified.
 - Portless `http://127.0.0.1` callbacks get the active listener port inserted at authorization time.
-  This does not apply to `localhost`, IPv6, HTTPS, or callbacks that already include a port.
+  This does not apply to `localhost`, HTTPS, or callbacks that already include a port. Source conflict:
+  the default-branch source (`perform_oauth_login.rs`, read 2026-12-20; not checked at the 0.179.0 tag)
+  inserts the port for any literal loopback IP over `http`, including IPv6 `http://[::1]/callback`, so
+  the earlier "not IPv6" guidance may be out of date. Not run; test before relying on either.
 - A port inside `callback_url` does not configure the listener. For a direct loopback callback, use a
   portless URL or set the same port in both places. A proxied callback may use a different external
   port. Local callback URLs bind locally; non-local ones bind to `0.0.0.0`.
