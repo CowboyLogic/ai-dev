@@ -15,7 +15,7 @@ below for everything client-specific; every other step is identical.
 
 | client | Skills in scope | Tool and version source | `sources.json` |
 |---|---|---|---|
-| `claudecode` | `skills/agent-creator-claudecode`, `skills/client-config-claudecode` | npm `@anthropic-ai/claude-code` `latest` dist-tag and `anthropics/claude-code` releases | `skills/client-config-claudecode/assets/sources.json` |
+| `claudecode` | `skills/agent-creator-claudecode`, `skills/client-config-claudecode` | npm `@anthropic-ai/claude-code` `latest` dist-tag and `anthropics/claude-code` releases | `skills/client-config-claudecode/sources.json` |
 | `codex` | `skills/agent-creator-codex`, `skills/client-config-codex` | `openai/codex` GitHub releases (tag `rust-v<version>`), stable only | `skills/client-config-codex/sources.json` |
 | `copilot` | `skills/agent-creator-copilot`, `skills/client-config-copilotcli` | `github/copilot-cli` GitHub releases, stable only | `skills/client-config-copilotcli/sources.json` |
 | `opencode` | `skills/agent-creator-opencode`, `skills/client-config-opencode` | `anomalyco/opencode`: V1 from GitHub releases, V2 from git tags (no releases); release notes are the repository `CHANGELOG.md` | `skills/client-config-opencode/sources.json` |
@@ -99,10 +99,18 @@ Skip when step 1.3 found an open PR; use the issue it closes.
 ## 4. Refresh the skills
 
 1. Read both skills in full (`SKILL.md`, everything under `references/`, `README.md`,
-   `CHANGELOG.md`) and the sources in the client's `sources.json`.
-2. Check the vendor's release notes for the window and the published documentation for each
-   source. Use authoritative sources only. Release notes are input for the window, not a
-   source: never add a release, release-tag or changelog URL to `sources.json`.
+   `CHANGELOG.md`). Then run steps 1 to 5 of the "Self-update procedure" in the client-config
+   skill's `SKILL.md`, with its "Client-specific checks": `fetch`, `release-notes` from the
+   previous basis to the new version for each release line with a newer release, read every
+   `new` or `changed` source, update, and `reconcile`. Steps 3 to 7 below govern those
+   updates, so reconcile a source only once they are met for it. If `fetch` or
+   `release-notes` exits nonzero, stop the run: comment on the issue with the command and
+   its error, which names the host and the reason, and report it. Never work from a partial
+   set or a summarizing fetch.
+2. Check the published documentation behind the agent-creator skill's inline source links,
+   and apply the staged release notes to that skill too. Use authoritative sources only.
+   Release notes are input for the window, not a source: release notes are configured only
+   in `release_notes`; never add a release, tag or changelog URL to `references`.
 3. Make targeted edits. Do not rewrite sections that are still accurate.
 4. Integrate each change into the section of the reference it affects, so each behavior has
    one current statement. Never add a section that collects a version window's changes,
@@ -147,16 +155,22 @@ Skip when step 1.3 found an open PR; use the issue it closes.
 Every run produces a PR, because the verification date and basis change every run.
 
 1. Commit in logical units, conventional style (`docs(skills): ...`), staging exact paths.
+   Commit the `state` changes that `fetch` and `reconcile` made to the client-config skill's
+   `sources.json`. Then run `python scripts/update-references.py report` in that skill's
+   folder, keep its counts and unreconciled sources for the PR body, and delete the staging
+   folder.
 2. Push `refresh/<client>` per step 1.3. Otherwise never force-push.
 3. Continuing an open PR: the push updates it. Comment on the PR with what this run added,
-   then go to section 6. Otherwise open the PR with GitHub MCP `create_pull_request`
+   including the coverage counts and unreconciled sources, then go to section 6. Otherwise
+   open the PR with GitHub MCP `create_pull_request`
    (head `refresh/<client>`, base `main`), body filled from
    `.github/PULL_REQUEST_TEMPLATE/weekly_maintenance.md`, with `Closes #<issue>`. Title:
    `docs(skills): weekly <Tool> skills refresh against <Tool> <version> (<YYYY-MM-DD>)`.
    The body is the maintainer's review surface, since the maintainer reads it before
    merging. It must summarize, in plain terms: what changed per skill and why (with the
-   source for each claim), what was verified with no change, what was deliberately left out
-   or could not be verified, which claims rest on release notes alone, and the outcome of
+   source for each claim), the coverage counts and unreconciled sources from step 1, what
+   was verified with no change, what was deliberately left out or could not be verified,
+   which claims rest on release notes alone, and the outcome of
    each release-notes-only label re-checked under step 4.7. A date-only
    refresh says so under "Changes made" and lists the sources checked. Begin the
    body with any attribution block the routine or session context requires.

@@ -2,6 +2,19 @@
 
 Changes to the `client-config-claudecode` skill, newest first.
 
+## 2026-12-20 — v2.13 (one manifest schema, fetch script and self-update procedure; basis unchanged)
+
+Basis unchanged: Claude Code 2.1.353. No reference file changed, and no claim was re-verified.
+
+- `assets/sources.json` moved to `sources.json`, schema version 1. Release notes are the repository
+  `CHANGELOG.md`; the `sections_to_extract` lists are folded into each reference's `covers` text.
+- `scripts/update-references.py` is now the script the four client-config skills share: `fetch`,
+  `release-notes`, `reconcile` and `report`. Fetching a source no longer counts as reviewing it,
+  and a run with a failed URL keeps and records nothing. Python 3.10 or later.
+- `SKILL.md`: the self-update procedure is the shared one, with the `validate-settings.py` sync
+  under "Client-specific checks".
+- No source has a reconciled baseline yet, so the first refresh reads every source.
+
 ## 2026-12-20 — v2.12 (verified against Claude Code 2.1.353)
 
 Basis: Claude Code 2.1.353 (published to npm 2026-12-18; `latest` and `next`, `stable` is 2.1.352),

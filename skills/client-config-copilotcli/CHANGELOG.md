@@ -2,6 +2,17 @@
 
 Changes to the `client-config-copilotcli` skill, newest first.
 
+## 2026-12-20 — v2.10 (one manifest schema, fetch script and self-update procedure; basis unchanged)
+
+Basis unchanged: GitHub Copilot CLI **v1.0.125**. No reference file changed, and no claim was re-verified.
+
+- `sources.json`: schema version 1. Release notes are the repository `changelog.md`.
+- `scripts/update-references.py` is now the script the four client-config skills share: `fetch`,
+  `release-notes`, `reconcile` and `report`. Fetching a source no longer counts as reviewing it,
+  and a run with a failed URL keeps and records nothing. Python 3.10 or later.
+- `SKILL.md`: the self-update procedure is the shared one.
+- No source has a reconciled baseline yet, so the first refresh reads every source.
+
 ## 2026-12-20 — v2.9 (release-note claims integrated and re-checked; basis unchanged)
 
 Basis unchanged: GitHub Copilot CLI **v1.0.125**. No new release was covered. Every release-notes-only
