@@ -5,7 +5,11 @@
     "v1": {
       "type": "github-releases",
       "repo": "anomalyco/opencode",
-      "tag_prefix": "v"
+      "tag_prefix": "v",
+      "inventory": {
+        "type": "npm",
+        "package": "opencode-ai"
+      }
     },
     "v2": {
       "type": "changelog",

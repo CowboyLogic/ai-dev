@@ -459,7 +459,9 @@ class MappingTest(Case):
 
 
 class GitHubReleasesTest(Case):
-    LINE = {"v1": {"type": "github-releases", "repo": "o/r", "tag_prefix": "rust-v"}}
+    LINE = {
+        "v1": {"type": "github-releases", "repo": "o/r", "tag_prefix": "rust-v", "inventory": NPM}
+    }
     PATH = "/api.github.com/repos/o/r/releases?per_page={}&page={}"
 
     def releases(self, *entries, page=1) -> None:
@@ -484,7 +486,19 @@ class GitHubReleasesTest(Case):
 
     def setUp(self) -> None:
         super().setUp()
+        self.npm("0.1.0", "0.2.0", "0.3.0")
         self.write_manifest(release_notes=self.LINE)
+
+    def github_requests(self) -> list[tuple[str, dict]]:
+        return [r for r in self.server.requests if r[0].startswith("/api.github.com/")]
+
+    def test_a_release_the_github_list_omits_fails_the_window(self) -> None:
+        # 0.2.0 was published, but the release list does not show it.
+        self.releases(("rust-v0.3.0",), ("rust-v0.1.0",))
+        code, output = self.notes("0.1.0", "0.3.0")
+        self.assertEqual(code, 1, output)
+        self.assertIn("no release notes for 0.2.0, listed at registry.npmjs.org", output)
+        self.assertEqual(self.versions(), [])
 
     def test_window_excludes_from_includes_to_and_skips_prereleases(self) -> None:
         self.releases(
@@ -515,7 +529,7 @@ class GitHubReleasesTest(Case):
             code, output = self.notes("0.1.1", "0.3.0")
         self.assertEqual(code, 0, output)
         self.assertEqual(self.versions(), ["0.2.0", "0.3.0"])
-        self.assertEqual(len(self.server.requests), 3)
+        self.assertEqual(len(self.github_requests()), 3)
 
     def test_a_page_of_old_patches_does_not_end_the_scan(self) -> None:
         with mock.patch.object(ur, "PER_PAGE", 2):
@@ -524,6 +538,7 @@ class GitHubReleasesTest(Case):
             self.releases(("rust-v1.21.0",), ("rust-v1.19.6",), page=1)
             self.releases(("rust-v1.22.0-rc.1", "prerelease"), ("rust-v1.18.9",), page=2)
             self.releases(("rust-v1.20.0",), page=3)
+            self.npm("1.19.6", "1.20.0", "1.21.0")
             code, output = self.notes("1.19.6", "1.21.0")
         self.assertEqual(code, 0, output)
         self.assertEqual(self.versions(), ["1.20.0", "1.21.0"])
@@ -581,7 +596,8 @@ class GitHubReleasesTest(Case):
         with mock.patch.dict(os.environ, {"GITHUB_TOKEN": "secret-token"}):
             code, output = self.notes("0.1.0", "0.2.0")
             self.assertEqual(code, 0, output)
-            self.assertEqual(self.server.requests[-1][1]["Authorization"], "Bearer secret-token")
+            self.assertEqual(self.github_requests()[-1][1]["Authorization"], "Bearer secret-token")
+            self.assertNotIn("Authorization", dict(self.server.requests)[NPM_PATH])
             self.server.add(self.PATH.format(ur.PER_PAGE, 1), "bad secret-token", "text/plain", 401)
             code, failure = self.notes("0.1.0", "0.2.0")
         self.assertEqual(code, 1)
@@ -600,7 +616,7 @@ class GitHubReleasesTest(Case):
     def test_no_token_means_no_authorization_header(self) -> None:
         self.releases(("rust-v0.2.0",), ("rust-v0.1.0",))
         self.notes("0.1.0", "0.2.0")
-        self.assertNotIn("Authorization", self.server.requests[-1][1])
+        self.assertNotIn("Authorization", self.github_requests()[-1][1])
 
     def test_bad_bounds_exit_2(self) -> None:
         for start, end in (("0.2.0", "0.1.0"), ("0.1.0-alpha.1", "0.2.0"), ("", "0.2.0")):
@@ -883,6 +899,14 @@ class InventoryTest(Case):
             self.TAGS.format(ur.TAGS_PER_PAGE, 1), "not enabled for this session", "text/plain", 403
         )
         self.assert_incomplete("inventory unverified, window incomplete", "HTTP 403", "api.github.com")
+
+    def test_a_github_releases_line_needs_an_inventory_too(self) -> None:
+        line = {"type": "github-releases", "repo": "o/r", "tag_prefix": "v"}
+        self.write_manifest(release_notes={"default": line})
+        code, output = self.notes()
+        self.assertEqual(code, 2, output)
+        self.assertIn("inventory", output)
+        self.assertEqual(self.server.requests, [])
 
     def test_a_missing_or_invalid_inventory_is_a_manifest_error(self) -> None:
         for inventory in (None, {"type": "rss"}, {"type": "npm"}, {"type": "github-tags", "repo": "o/r"}):

@@ -526,6 +526,14 @@ class ValidatorTest(unittest.TestCase):
                 self.edit_manifest(lambda d: change(d["release_notes"]["default"]))
                 self.assert_fails_with(message)
 
+    def test_github_releases_line_needs_an_inventory(self) -> None:
+        rel = "skills/client-config-opencode/sources.json"
+        data = json.loads(self.read(rel))
+        self.assertEqual(data["release_notes"]["v1"]["type"], "github-releases")
+        del data["release_notes"]["v1"]["inventory"]
+        self.write(rel, json.dumps(data, indent=2) + "\n")
+        self.assert_fails_with("release_notes.v1.inventory needs a type")
+
     def test_unparsable_manifest_is_reported_not_a_traceback(self) -> None:
         self.write(f"{CODEX}/sources.json", "{")
         self.assert_fails_with("cannot be read")
