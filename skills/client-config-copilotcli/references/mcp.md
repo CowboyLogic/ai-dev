@@ -7,11 +7,13 @@
 | Session-only | `--additional-mcp-config=JSON` or `=@file.json` | Highest |
 | Plugins | Plugin MCP configs | |
 | Workspace | `.mcp.json` (any dir from cwd up to the repo root) and `.github/mcp.json` | |
-| Workspace (trusted) | `.copilot/mcp-config.json` (release notes only, v1.0.129; priority not verified) | |
 | User | `~/.copilot/mcp-config.json` (or `$COPILOT_HOME/mcp-config.json`) | Lowest |
 | Built-in | `github-mcp-server`, `playwright`, `fetch`, `time` | Always available |
 
-Same-name servers: the higher-priority source wins. Within workspace files, files closer to cwd
+The v1.0.129 release notes also report that MCP servers load from `.copilot/mcp-config.json` in trusted
+workspaces (release notes only). Its precedence relative to the sources above is not verified.
+
+Same-name servers: the higher-priority source wins. Within `.mcp.json` and `.github/mcp.json` files, files closer to cwd
 win, and `.mcp.json` beats `.github/mcp.json` in the same directory. VS Code's
 `.vscode/mcp.json` is **not** read (see [Migrating](#migrating-from-vscodemcpjson)).
 

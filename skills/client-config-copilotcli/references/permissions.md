@@ -464,9 +464,9 @@ From the github/copilot-cli release notes read on 2026-12-20; not checked agains
   future sessions in the same repository; `/list-dirs` shows saved folders and `/remove-dir` revokes
   access (v1.0.129). Directories added with `/add-dir` stay allowed across `/clear`, `/new`, `/resume` and
   `/restart` (v1.0.126).
-- Automatic tool approval (including `--yolo`) stays disabled when a required managed settings refresh
-  fails before any policy loads (v1.0.126). The release note's wording is ambiguous about the flag, so
-  treat the fail-closed behavior as applying even when `--yolo` is passed.
+- Automatic tool approval stays disabled when a required managed settings refresh
+  fails before any policy loads (v1.0.126). The release note's wording is ambiguous about `--yolo`, and
+  how the flag interacts with this failure was not verified, so do not rely on either reading.
 - Assisted Permissions: resumes automatic approvals when its models return, asks less for eligible Git
   pushes and can approve safe wildcard file listings (v1.0.126); fewer prompts for eligible PowerShell
   commands using temporary files (v1.0.127) and for read-only PowerShell commands and `git -C` workspace

@@ -17,7 +17,7 @@ You help the user manage all GitHub Copilot CLI configuration files.
 | Trusted folders, auth state | `~/.copilot/config.json` (`trustedFolders`) | Global |
 | Saved tool/directory approvals | `~/.copilot/permissions-config.json` | Global, per location |
 | MCP servers | `~/.copilot/mcp-config.json` | Global |
-| MCP servers | `.mcp.json` or `.github/mcp.json` (also `.copilot/mcp-config.json` in trusted workspaces, per v1.0.129 release notes; priority unverified) | Project |
+| MCP servers | `.mcp.json` or `.github/mcp.json` (also `.copilot/mcp-config.json` in trusted workspaces, per v1.0.129 release notes; precedence unverified) | Project |
 | LSP servers | `~/.copilot/lsp-config.json` / `.github/lsp.json` | Global / Project |
 | BYOK providers | `~/.copilot/providers.json` | Global |
 | Hooks | `~/.copilot/hooks/<name>.json` or `hooks` in `settings.json` | Global |

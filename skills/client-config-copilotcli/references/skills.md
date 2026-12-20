@@ -13,13 +13,16 @@ skill's directory are available to the agent.
 | `.claude/skills/<name>/SKILL.md` | Project (Claude-compatible) |
 | Parent directories' `.github/skills/` | Inherited (monorepos) |
 | `~/.copilot/skills/<name>/SKILL.md` | Personal |
-| `.copilot/skills/<name>/SKILL.md` | Project, trusted workspaces (release notes only, v1.0.129; priority not verified) |
 | `~/.agents/skills/<name>/SKILL.md` | Personal |
 | Plugin `skills/` directories | Plugin |
 | `COPILOT_SKILLS_DIRS` (comma-separated) and the `skillDirectories` setting | Custom |
 | `.github/skills/` under `--add-dir` / `/add-dir` / SDK `additionalDirectories` | Added root (a trust decision: runs with project-skill trust) |
 | Bundled with the CLI | Built-in (lowest; overridable by any other source) |
 | Org/enterprise remote skills | Remote — listed last in the docs, but not given a rank: the docs say remote skills follow the same name-based priority as local skills, so whether one overrides a built-in with the same name isn't stated. Projected via the AHP relay and fetched on invocation |
+
+The v1.0.129 release notes also report that project skills load from `.copilot/skills/` in trusted
+workspaces (release notes only). Its rank relative to the locations above is not verified, so do not infer a
+winner for duplicate skill names from it.
 
 The `ignoredSkillsLocations` setting (`string[]`, `~` paths allowed) excludes directories and their
 descendants from discovery regardless of which location would surface them.
