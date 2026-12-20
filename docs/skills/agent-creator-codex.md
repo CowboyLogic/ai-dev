@@ -5,6 +5,7 @@ in `.codex/agents/` or `~/.codex/agents/`.
 
 - **Skill name:** `agent-creator-codex`
 - **Source:** [skills/agent-creator-codex](https://github.com/CowboyLogic/ai-dev/tree/main/skills/agent-creator-codex)
+- **History:** [CHANGELOG](https://github.com/CowboyLogic/ai-dev/blob/main/skills/agent-creator-codex/CHANGELOG.md)
 - **Codex version:** verified against [Codex CLI 0.177.4](https://github.com/openai/codex/releases/tag/rust-v0.177.4) (released 2026-12-12; last verified 2026-12-13)
 
 ---

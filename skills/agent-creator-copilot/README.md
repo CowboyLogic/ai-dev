@@ -1,6 +1,6 @@
 # Copilot Agent Creator
 
-A skill for creating custom agents for GitHub Copilot: Copilot cloud agent on GitHub.com, GitHub Copilot CLI, VS Code, and other supported IDEs.
+A skill for creating custom agents for GitHub Copilot: Copilot cloud agent on GitHub.com, GitHub Copilot CLI, VS Code, and other supported IDEs. Its history is in [CHANGELOG.md](CHANGELOG.md).
 
 ## Associated Copilot CLI version
 

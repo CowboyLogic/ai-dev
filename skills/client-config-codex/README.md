@@ -1,6 +1,7 @@
 # Codex Configuration Manager
 
-A skill for viewing, editing, and explaining OpenAI Codex CLI configuration.
+A skill for viewing, editing, and explaining OpenAI Codex CLI configuration. Its history is in
+[CHANGELOG.md](CHANGELOG.md).
 
 > [!NOTE]
 > **Codex version:** verified against [Codex CLI 0.177.4](https://github.com/openai/codex/releases/tag/rust-v0.177.4)

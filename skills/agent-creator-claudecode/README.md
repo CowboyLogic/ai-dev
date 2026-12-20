@@ -1,6 +1,7 @@
 # Claude Code Agent Creator
 
-A skill for creating and troubleshooting custom subagents for Claude Code.
+A skill for creating and troubleshooting custom subagents for Claude Code. Its history is in
+[CHANGELOG.md](CHANGELOG.md).
 
 > [!NOTE]
 > **Claude Code version:** verified against [Claude Code 2.1.353](https://github.com/anthropics/claude-code/releases/tag/v2.1.353)
