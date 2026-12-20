@@ -67,6 +67,9 @@ fallback.
 > unaffected. Treat the cap as applying to project files, and raise it or split guidance into nested
 > directories when instructions are cut off. Do not rely on the global file being counted.
 
+Codex warns when project instructions exceed the byte budget (release notes only: 0.168.0; not in
+the docs as of 2026-12-20).
+
 ## Size and content rules
 
 - Keep each file short and specific: working agreements, commands to run, and conventions. Files
@@ -133,7 +136,3 @@ Creating or editing custom agents is out of scope here. Use the `agent-creator-c
 
 Instruction files never grant permissions. Sandbox and approval behavior comes from `config.toml`
 and Rules (see `permissions.md`), and `AGENTS.md` text cannot loosen it.
-
-## Release-note additions (0.167.0-0.177.4)
-
-From the GitHub release notes alone (checked 2026-12-13; binary not run): Codex warns when project instructions exceed the configured byte budget (0.168.0).

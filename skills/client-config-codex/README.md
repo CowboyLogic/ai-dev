@@ -4,7 +4,7 @@ A skill for viewing, editing, and explaining OpenAI Codex CLI configuration.
 
 > [!NOTE]
 > **Codex version:** verified against [Codex CLI 0.177.4](https://github.com/openai/codex/releases/tag/rust-v0.177.4)
-> (released 2026-12-12; last verified 2026-12-13). Docs pages were re-fetched; 0.167.0-0.177.4 changes beyond them rest on release notes alone, and the binary was not run. The reference files distill the official Codex documentation and
+> (released 2026-12-12; last verified 2026-12-13). Docs pages were re-fetched; 0.167.0-0.177.4 changes beyond them rest on release notes alone, and the binary was not run. On 2026-12-20 every release-notes-only claim was re-checked against the published docs and the `rust-v0.177.4` source, and each remaining one is labeled inline with that date. The reference files distill the official Codex documentation and
 > record where the installed CLI differs from it. Codex changes quickly, so re-verify when it
 > ships a new release (see [Refreshing the references](#refreshing-the-references)).
 

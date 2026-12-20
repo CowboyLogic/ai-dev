@@ -88,7 +88,7 @@ Authorization = "EXAMPLE_AUTH_HEADER"
 | `required` | `true` fails startup if this enabled server cannot initialize |
 | `startup_timeout_sec` | Seconds to wait for startup (default `10`) |
 | `startup_timeout_ms` | Integer milliseconds form of the same setting, present in the 0.163.0 config schema; when both are set, `startup_timeout_sec` wins and `startup_timeout_ms` is ignored (0.163.0 loader), so editing only the millisecond value has no effect while the seconds key remains; set only one |
-| `startup_readiness` | `connection` (use the live connection to decide readiness) or `catalog` (allow a valid cached tool catalog while the live connection starts; tool execution still needs the live connection). With `required = true`, a valid cached catalog satisfies startup even if the live connection fails; the failure then surfaces when a tool is invoked, so `catalog` removes the live-connectivity guarantee of `required`. From the 0.163.0 config schema, not in the official docs page |
+| `startup_readiness` | `connection` (use the live connection to decide readiness) or `catalog` (allow a valid cached tool catalog while the live connection starts; tool execution still needs the live connection). With `required = true`, a valid cached catalog satisfies startup even if the live connection fails; the failure then surfaces when a tool is invoked, so `catalog` removes the live-connectivity guarantee of `required`. Default `connection`, per the MCP docs page; the required-server consequence is from the 0.163.0 config schema |
 | `tool_input_schema_max_bytes` | UTF-8 byte threshold for compacting each ordinary tool input schema; default 5,000. Larger limits keep more parameter descriptions |
 | `tool_timeout_sec` | Seconds to wait for a tool run (default `60`) |
 | `enabled_tools` | Tool allow list |
@@ -97,8 +97,17 @@ Authorization = "EXAMPLE_AUTH_HEADER"
 | `tools.<tool>.approval_mode` | Per-tool override of the approval mode |
 | `tools.<tool>.output_token_limit` | Positive token budget for that tool's output, before the standard 20% serialization allowance |
 
+An MCP tool approval can be scoped to the current conversation (release notes only: 0.175.0; not in
+the docs as of 2026-12-20).
+
 Top-level `mcp_optional_startup_grace_ms` (default `1000`) is how long Codex waits for optional
 servers when building the initial tool catalog; `0` waits for each `startup_timeout_sec`.
+
+Since 0.172.0, an optional stdio server with a usable cached tool list starts on its first tool
+call instead of with the thread; without a cached list it still starts with the thread. A required
+stdio server can start on first use only with `startup_readiness = "catalog"`. Set
+`features.mcp_lazy_stdio_startup = false` to start these servers with the thread. Codex also shares
+MCP connections by default (release notes only: 0.173.0; not in the docs as of 2026-12-20).
 
 ```toml
 [mcp_servers.chrome_devtools]
@@ -127,6 +136,12 @@ output_token_limit = 30000
 | `codex mcp login NAME` | Start OAuth for a streamable HTTP server |
 | `codex mcp logout NAME` | Drop stored OAuth credentials |
 
+There is no `codex mcp doctor` subcommand (0.177.4 source: `list`, `get`, `add`, `remove`, `login`,
+`logout`). MCP server checks run inside `codex doctor`, which since 0.168.0 tells invalid server
+configuration and unreachable HTTP servers apart from missing environment variables and suggests a
+matching fix (release notes only: 0.168.0, whose PR openai/codex#59057 changes only
+`codex-rs/cli/src/doctor.rs`; not in the docs as of 2026-12-20).
+
 There is no `enable` or `disable` subcommand; set `enabled = false` in the TOML instead. OAuth actions
 work only with streamable HTTP servers that support OAuth.
 
@@ -153,8 +168,8 @@ codex mcp add example --url https://mcp.example.com --oauth-client-id my-client
 | `--oauth-client-registration auto\|cimd\|dcr` | Registration strategy for this login only |
 
 In the TUI, `/mcp` lists active servers and tools; `/mcp verbose` adds server diagnostics, and
-`/mcp login NAME` starts the OAuth login for a server without leaving the session (added in 0.161.0
-per the release notes; the upstream docs still say any other argument prints usage).
+`/mcp login NAME` signs in to a configured server without leaving the session (added in 0.161.0;
+documented in the CLI slash-command page).
 
 Codex reads the `instructions` field a server returns at initialization and uses it as the
 model-visible description of the server's tool namespace (connector servers use the connector
@@ -248,7 +263,3 @@ neither set Codex picks an ephemeral port. Callback selection follows the same r
 - Narrow blast radius with `enabled_tools`, `disabled_tools`, and `default_tools_approval_mode = "prompt"`.
 - `codex mcp add` and `remove` edit `config.toml`. Run them only when the user asked for the change,
   and confirm the target before removing.
-
-## Release-note additions (0.167.0-0.177.4)
-
-From the GitHub release notes alone (checked 2026-12-13; binary not run): optional stdio servers with cached tool lists start on first tool call by default (0.172.0), MCP connection sharing is on by default (0.173.0), and `codex mcp doctor` tailors its remediation to detected problems (0.168.0).

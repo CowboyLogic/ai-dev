@@ -30,7 +30,8 @@ Verified against **Codex CLI 0.177.4** (released 2026-12-12, the latest stable r
 this skill was last reviewed on 2026-12-13). Role-file behavior was last re-checked in the source at
 `rust-v0.166.0` against `rust-v0.163.0`; the CLI behavior checks with `codex doctor` were run on 0.163.0.
 The 0.167.0-0.177.4 release notes list no role-file changes (they add multi-agent V3 `stop_agent`/`send_message` and deprecate
-`features.multi_agent` in favor of `agents.enabled`), and those binaries were not run.
+`features.multi_agent` in favor of `agents.enabled`, though the published docs still list it as Stable
+as of 2026-12-20), and those binaries were not run.
 
 Official docs: <https://developers.openai.com/codex/subagents> (redirects to
 `learn.chatgpt.com/docs/agent-configuration/subagents`). Config keys:

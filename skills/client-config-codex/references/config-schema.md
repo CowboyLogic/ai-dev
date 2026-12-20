@@ -2,7 +2,7 @@
 
 Covers the Codex configuration directory, `config.toml` layers, profile files, project trust,
 model providers, feature flags, telemetry and notifications, managed configuration, environment
-variables, and authentication. Verified against `codex-cli 0.163.0`; 0.164.0-0.166.0 additions are marked inline. 0.167.0-0.177.4 additions marked "release notes" come from the GitHub release notes alone (checked 2026-12-13); the binary was not run.
+variables, and authentication. Verified against `codex-cli 0.163.0`; 0.164.0-0.166.0 additions are marked inline. Claims marked "release notes only" are not in the published docs as of 2026-12-20; the binary was not run after 0.163.0.
 
 Permissions and sandboxing (`[permissions.<name>]`, network proxy rules) are in `permissions.md`.
 CLI commands and flags are in `cli-commands.md`. Hooks, MCP, skills, agents, and plugins have their
@@ -134,7 +134,7 @@ Semantics and permission profiles live in `permissions.md`. Keys to recognize:
 | Key | Values |
 |-----|--------|
 | `approval_policy` | `on-request` \| `never` \| `{ granular = { sandbox_approval, rules, mcp_elicitations, request_permissions, skill_approval } }` |
-| `approvals_reviewer` | `user` \| `auto_review`. At 0.177.4 the default is `user` (manual review) when no CLI or config override is set and managed requirements permit it: the 0.176.0 release notes say approval requests go to the user by default, and a review of the tagged config loader confirmed it. This supersedes the 0.175.0 note that eligible OpenAI sessions defaulted to automatic review, which is a version change, not a conflict at the target. Managed requirements can still restrict the value |
+| `approvals_reviewer` | `user` \| `auto_review`. The CLI default is `user` (manual review) unless configuration or managed policy overrides it; the desktop app defaults to `auto_review` unless you chose a setting or a workspace approval policy applies (config reference, checked 2026-12-20; the 0.176.0 release notes and the 0.177.4 config loader agree for the CLI). This supersedes the 0.175.0 note that eligible OpenAI sessions defaulted to automatic review, which is a version change, not a conflict at the target. Managed requirements can still restrict the value |
 | `sandbox_mode` | `read-only` \| `workspace-write` \| `danger-full-access` |
 | `sandbox_workspace_write.*` | `writable_roots`, `network_access`, `exclude_tmpdir_env_var`, `exclude_slash_tmp` |
 | `default_permissions` | `:read-only`, `:workspace`, `:danger-full-access`, or a custom name; never combine with `sandbox_mode` |
@@ -189,7 +189,7 @@ set = { MY_FLAG = "1" }
 ### TUI
 
 - `tui.notifications`: boolean, or event list such as `["agent-turn-complete", "approval-requested"]`.
-- `tui.notification_method` (`auto` \| `osc9` \| `bel`; `osc777` added in 0.168.0, release notes) and `tui.notification_condition`
+- `tui.notification_method` (`auto` \| `osc9` \| `bel`; `osc777` added in 0.168.0, release notes only, not in the docs as of 2026-12-20) and `tui.notification_condition`
   (`unfocused` default \| `always`).
 - `tui.animations`, `tui.show_tooltips`, `tui.alternate_screen` (`auto` \| `always` \| `never`),
   `tui.status_line` / `tui.terminal_title` (`string[]` or `null`), `tui.theme`, `tui.vim_mode_default`,
@@ -216,7 +216,6 @@ set = { MY_FLAG = "1" }
   overrides the legacy top-level `disable_paste_burst`.
 - `tui.status_line_use_colors`: color status-line items from the active syntax theme; default `true`.
 - `tui.max_conversation_width`: caps conversation and prompt width on wide terminals (0.175.0; in the published config reference).
-- `tui.notification_method = "osc777"`: OSC 777 terminal notifications (0.168.0 release notes).
 - `tui.session_picker_view`: `comfortable` \| `dense` layout for the resume/fork picker.
 - `tui.question_esc_back`: Escape returns from an async question to the composer and keeps the
   answer draft.
@@ -231,7 +230,7 @@ set = { MY_FLAG = "1" }
   `tui.keymap.chat.open_presets`.
 - `tui.keymap.<context>.<action>`: string or `string[]`; `[]` unbinds.
 - `tui.keymap.global.leader`: one prefix key for persistent, context-aware shortcut menus (new in
-  0.163.0; also set from `/keymap`). The 0.163.0 release notes give the default as `Ctrl+X`. The
+  0.163.0; also set from `/keymap`). The default is `Ctrl+X` (release notes only: 0.163.0; not in the docs as of 2026-12-20). The
   loader requires a single key that is `ctrl-`/`alt-` modified or a non-character key, and
   rejects `ctrl-z` (reserved for suspend) and keys the TUI reserves. A binding elsewhere can be
   written `leader <key>` (for example `leader c`): the key after `leader` is the second stroke.
@@ -404,7 +403,7 @@ Commonly relevant flags (docs defaults; confirm with `codex features list`):
 | `hooks` | true | Lifecycle hooks (`codex_hooks` is a deprecated alias) |
 | `fast_mode` | true | Fast-tier selection |
 | `memories` | false | Memories; tune under `[memories]` |
-| `multi_agent` | true | Subagent collaboration tools. The 0.168.0 release notes deprecate it (Codex warns when it is set explicitly) in favor of `agents.enabled`; the published feature table still lists it as Stable (source conflict, recorded not resolved) |
+| `multi_agent` | true | Subagent collaboration tools. The 0.168.0 release notes deprecate it (Codex warns when it is set explicitly) in favor of `agents.enabled`; the published feature table still lists it as Stable and on by default (source conflict as of 2026-12-20, recorded not resolved) |
 | `shell_snapshot`, `shell_tool` | true | Shell snapshot; default `shell` tool |
 | `unified_exec` | true (not Windows) | Unified PTY-backed exec tool |
 | `network_proxy` | false | Experimental; required to enforce permission-profile domain rules (may be a table) |
@@ -413,9 +412,10 @@ Commonly relevant flags (docs defaults; confirm with `codex features list`):
 `web_search_cached` and `web_search_request` are deprecated; use top-level `web_search`. The docs also
 list a deprecated `features.web_search`, which `codex features list` does not show. As of 0.163.0,
 many historical flags (for example `undo`, `steer`, `js_repl`, `tool_search`, `collaboration_modes`,
-`shell_zsh_fork`, `unified_exec_zsh_fork`) report `removed`; do not add them to new configs. The
-0.163.0 release notes say Codex no longer bundles a patched `zsh`, uses its standard shell executor,
-and shows a migration notice to configurations that still set the retired shell flags.
+`shell_zsh_fork`, `unified_exec_zsh_fork`) report `removed`; do not add them to new configs. Codex
+no longer bundles a patched `zsh`, uses its standard shell executor, and shows a migration notice to
+configurations that still set the retired shell flags (release notes only: 0.163.0; not in the docs
+as of 2026-12-20).
 `code_mode`, `rollout_budget`, and `context_management` are under development. Admins can pin
 feature values in `requirements.toml`; conflicting writes are rejected.
 
@@ -602,7 +602,7 @@ These tables constrain the desktop app's agent-driven browser and native-app con
 - The 0.163.0 model catalog (`codex debug models`) no longer lists `gpt-5.5`, which the earlier
   guidance said was retiring on 2026-10-14. A managed default that still pins it must move to a
   model the catalog lists (`gpt-6.1-sol`, `gpt-6.1-terra` (added to the bundled catalog in 0.165.0), `gpt-6-sol`, `gpt-6-astra`, `gpt-6-luna`, or a
-  `gpt-5.6-*` model there). Use whichever the admin has enabled. Release notes only: 0.171.0 adds GPT-6.2 Sol and Astra with Sol as the default, and 0.177.3 makes GPT-6.3 Astra the bundled-catalog default; exact model ids were not verified, so check `codex debug models`.
+  `gpt-5.6-*` model there). Use whichever the admin has enabled. The model-selection page now lists GPT-6.3 Astra and GPT-6.2 Sol and recommends starting with GPT-6.2 Sol (id `gpt-6.2-sol` in the CLI and config examples); it gives no default and no Astra id. Which model is the default is release notes only: 0.171.0 made Sol the default and 0.177.3 made GPT-6.3 Astra the bundled-catalog default (not in the docs as of 2026-12-20), so check `codex debug models`.
 
 > [!NOTE]
 > The docs present the legacy managed-defaults order separately from the main precedence list and
