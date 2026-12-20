@@ -81,7 +81,6 @@
         "https://opencode.ai/v2/docs/instructions/",
         "https://opencode.ai/v2/docs/network/",
         "https://opencode.ai/v2/docs/troubleshooting/",
-        "https://opencode.ai/v2/docs/sharing/",
         "https://raw.githubusercontent.com/anomalyco/opencode/v2.6.6/packages/schema/src/config.ts",
         "https://raw.githubusercontent.com/anomalyco/opencode/v2.6.6/packages/schema/src/config/experimental.ts",
         "https://raw.githubusercontent.com/anomalyco/opencode/v2.6.6/packages/schema/src/config/flag.ts",
