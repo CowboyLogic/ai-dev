@@ -30,8 +30,12 @@ All sources are combined; when the same event appears in several, every entry ru
   `/root`) and `HOME` is `/root`. `GITHUB_COPILOT_API_TOKEN`, `GITHUB_COPILOT_GIT_TOKEN`, and
   `COPILOT_AGENT_PROMPT` (the prompt the job was invoked with) are set; `GITHUB_TOKEN` is not.
 - Windows: the docs' example hooks need PowerShell 7+ (`pwsh`) — `winget install Microsoft.PowerShell`.
-- **v1.0.97 release notes only:** after `--resume`, hooks from repository-local marketplace
-  plugins keep running, and hooks from plugins your configuration disabled no longer come back.
+- After `--resume`, hooks from repository-local marketplace plugins keep running, and hooks from
+  plugins your configuration disabled no longer come back (release notes only: v1.0.97; not in the
+  docs as of 2026-12-20).
+- Hooks from installed plugins and `--plugin-dir` plugins run in untrusted folders; repository hooks
+  stay gated by folder trust (release notes only: v1.0.119; the docs state the trust gate only for
+  repository and agent-scoped hooks as of 2026-12-20).
 
 ### Agent-scoped hooks (CLI only)
 
@@ -117,6 +121,10 @@ Progress lines are allowed before it: a single-line `{"type": "progress", "messa
 "temporary": true}` is shown in the timeline and stripped from the output. Output over 10 MiB is
 truncated; unparseable output is treated as no output.
 
+Hook files with a UTF-8 BOM load, hook processes get `COPILOT_HOOK_DEPTH`, and `COPILOT_HOOK_DIR`
+lets a command hook find scripts next to its hook file, even when the `env` setting defines it
+(release notes only: v1.0.106, v1.0.118; not in the docs as of 2026-12-20).
+
 ### `http`
 
 Posts the input payload as JSON.
@@ -179,6 +187,13 @@ PascalCase VS Code-compatible names (`SessionStart`, `SessionEnd`, `UserPromptSu
 
 The built-in `general-purpose` agent does not emit `subagentStart`/`subagentStop`.
 
+The v1.0.111 release notes say context from multiple `userPromptSubmitted` hooks reaches the model,
+but the hooks reference says config-file `userPromptSubmitted` output is dropped (source conflict
+as of 2026-12-20, recorded not resolved). Release notes only, not in the docs as of 2026-12-20: a
+`postToolUse` hook that rewrites shell output also changes the displayed result (v1.0.110), and a
+`permission_prompt` notification hook does not run for requests Assisted Permissions approves
+(v1.0.111).
+
 ### Input payloads (camelCase)
 
 Every payload includes `sessionId`, `timestamp` (epoch ms), and `cwd`. Additional fields:
@@ -219,6 +234,10 @@ Hooks that fire inside a subagent also receive `agentId`, `agentType` (when know
 | `modifiedArgs` | Replacement tool arguments |
 
 If any `preToolUse` hook denies, the tool is blocked.
+
+Release notes only, none in the docs as of 2026-12-20: `"modifiedArgs": null` and
+`"additionalContext": null` are harmless (v1.0.106, v1.0.109); each parallel tool call gets its own
+confirmation (v1.0.108); and in ACP mode a result of `ask` asks the client (v1.0.109).
 
 ### `permissionRequest`
 
@@ -268,6 +287,9 @@ other regex is case-sensitive and anchored (`^(?:PATTERN)$`) against the Claude 
 runtime name when a tool has no Claude equivalent. Tools with no Claude equivalent keep their
 runtime names.
 
+For camelCase events, a hook with an empty `matcher` runs for every matching event (release notes
+only: v1.0.115; the docs state this only for Claude-style matchers as of 2026-12-20).
+
 ---
 
 ## Exit codes and failure behavior
@@ -280,6 +302,8 @@ runtime names.
 | Timeout | Always fail-open, even for `preToolUse` and policy hooks |
 
 HTTP `preToolUse` hooks are fail-open on network errors, timeouts, and non-2xx responses.
+PowerShell hooks on Windows keep their native exit code, so exit `2` denies (release notes only:
+v1.0.117; not in the docs as of 2026-12-20).
 
 ---
 
@@ -369,19 +393,3 @@ echo $?                                   # exit code
 Checklist when hooks don't run: file in the right directory, valid JSON (`jq . file.json`),
 `"version": 1` present, script executable (`chmod +x`) with a shebang, output is one JSON object,
 CLI restarted. Add `set -x` and write debug output to stderr.
-
-## Changes in v1.0.106–v1.0.125 (release notes only)
-
-From the github/copilot-cli release notes read on 2026-12-13; not checked against docs.github.com.
-
-- Hook files with a UTF-8 BOM load; `COPILOT_HOOK_DEPTH` is set; `"modifiedArgs": null` and
-  `"additionalContext": null` are harmless (v1.0.106, v1.0.109). Hooks with empty matchers run for every
-  matching event (v1.0.115). A `preToolUse` hook gives each parallel call its own confirmation
-  (v1.0.108); in ACP mode a `preToolUse` result of `ask` asks the client (v1.0.109).
-- Context from multiple `userPromptSubmitted` hooks reaches the model (v1.0.111). A `postToolUse` hook
-  that rewrites shell output changes the displayed result again (v1.0.110). A `permission_prompt`
-  notification hook does not run for requests Assisted Permissions approves (v1.0.111).
-- `disableAllHooks` does not disable managed policy hooks (v1.0.115). Hooks from installed plugins and
-  `--plugin-dir` plugins run in untrusted folders; repository hooks stay gated by folder trust
-  (v1.0.119). PowerShell hooks on Windows preserve native exit codes, so exit code 2 denies (v1.0.117).
-  `COPILOT_HOOK_DIR` lets command hooks find scripts next to the hook file (v1.0.118).

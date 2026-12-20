@@ -21,8 +21,9 @@ session for the full slash-command list.
 | `copilot lsp list [--json]` | List configured language servers |
 | `copilot completion bash\|zsh\|fish` | Shell completion script |
 | `copilot help [TOPIC]` | Help |
-| `copilot update` / `copilot version` | Update / version |
+| `copilot update` / `copilot version` | Update / version. `copilot update` also saves the chosen `stable` or `prerelease` channel (release notes only: v1.0.106; not in the docs as of 2026-12-20) |
 | `copilot app` | Open the GitHub Copilot app in the current directory |
+| `copilot sessions list [--json]` | List sessions (release notes only: v1.0.125; not in the docs as of 2026-12-20) |
 
 Custom agents and session-scoped hooks have no terminal subcommand — they need a live session.
 
@@ -81,8 +82,8 @@ the authority.
 | `-p PROMPT`, `--prompt=PROMPT` | Run programmatically and exit |
 | `-i PROMPT`, `--interactive=PROMPT` | Start interactive and run this prompt |
 | `-n NAME`, `--name=NAME` | Name the new session |
-| `-r`, `--resume[=VALUE]` | Resume by ID, ID prefix, or name (exact, case-insensitive); bare opens picker (needs TTY) |
-| `--continue` | Resume most recent session in cwd (else globally) |
+| `-r`, `--resume[=VALUE]` | Resume by ID, ID prefix, or name (exact, case-insensitive); bare opens picker (needs TTY). The picker appears only when several sessions exist, and `--yolo`/`--allow-all` apply on resume (release notes only: v1.0.106, v1.0.115; not in the docs as of 2026-12-20) |
+| `--continue` | Resume most recent session in cwd (else globally); skips sessions open elsewhere (release notes only: v1.0.106; not in the docs as of 2026-12-20). Headless runs report an error when resuming a session another Copilot process is using (release notes only: v1.0.108) |
 | `--session-id ID` | Exact session/task ID; creates a new session only for a valid UUID |
 | `--connect[=SESSION-ID]` | Connect to a remote session |
 | `--sync-session[=on\|off]` | Turn read-only session-history syncing on or off for this run. Without a value it turns syncing on. It does not enable remote control; use `/remote on` for that |
@@ -97,7 +98,7 @@ the authority.
 | `--model=MODEL` | Model (`auto` allowed) |
 | `--effort=LEVEL`, `--reasoning-effort=LEVEL` | `low`, `medium`, `high`, `xhigh`, `max` |
 | `--context default\|long_context` | Context tier |
-| `--max-ai-credits=CREDITS` | Soft per-response AI credit cap |
+| `--max-ai-credits=CREDITS` | Soft per-response AI credit cap; also applies with `--resume`/`--continue` and in ACP mode (release notes only: v1.0.115, v1.0.119; not in the docs as of 2026-12-20) |
 | `--acp` | Run as Agent Client Protocol server. Sessions honor saved sandbox settings and `--sandbox`/`--no-sandbox`, including on resume; a managed policy that enforces sandboxing overrides `--no-sandbox` |
 
 ### Permissions and tools
@@ -113,10 +114,10 @@ the authority.
 |--------|---------|
 | `--additional-mcp-config=JSON\|@FILE` | Add MCP servers for this session (highest priority) |
 | `--disable-builtin-mcps` | Disable built-in MCP servers |
-| `--disable-mcp-server=NAME` / `--enable-mcp-server=NAME` | Per-session toggle |
+| `--disable-mcp-server=NAME` / `--enable-mcp-server=NAME` | Per-session toggle. `--disable-mcp-server` matches names case-insensitively (release notes only: v1.0.117; not in the docs as of 2026-12-20) |
 | `--add-github-mcp-tool=TOOL` / `--add-github-mcp-toolset=TOOLSET` / `--enable-all-github-mcp-tools` | Widen GitHub MCP tool set |
 | `--allow-all-mcp-server-instructions` | Put all MCP server instructions in the system prompt |
-| `--mcp-github-auth` | Scope GitHub account auth to approved MCP server origins (v1.0.90 release notes; not in the docs reference — run `copilot --help` for exact semantics) |
+| `--mcp-github-auth` | Scope GitHub account auth to approved MCP server origins (release notes only: v1.0.90; not in the docs as of 2026-12-20) — run `copilot --help` for exact semantics |
 | `--plugin-dir=DIRECTORY` | Load a plugin from a local directory |
 | `--extension-sdk-path=DIRECTORY` | Override the bundled `@github/copilot-sdk` injected into extension subprocesses (invalid paths fall back to the bundled SDK) |
 | `--no-custom-instructions` | Skip `AGENTS.md` and related instruction files |
@@ -125,11 +126,26 @@ the authority.
 
 ### Output and UI
 
-`--output-format=text|json` (JSONL; v1.0.97 release notes: secrets are redacted in JSON output
-while valid variable references are preserved), `-s`/`--silent`, `--stream=on|off`, `--share=PATH`,
+`--output-format=text|json` (JSONL; secrets are redacted in JSON output while valid variable
+references are preserved, release notes only: v1.0.97; not in the docs as of 2026-12-20), `-s`/`--silent` (suppresses progress
+output; the final result is still emitted), `--stream=on|off`, `--share=PATH`,
 `--share-gist`, `--attachment PATH`, `--log-dir`, `--log-level`, `--banner`/`--no-banner`,
 `--no-color`, `--plain-diff`, `--screen-reader`, `--mouse[=on|off]`/`--no-mouse`,
 `--experimental`/`--no-experimental`, `--no-auto-update`, `--bash-env`/`--no-bash-env`.
+
+Undocumented flags from the release notes (none in the docs as of 2026-12-20):
+`--extension-preload` (repeatable; loads trusted Node.js modules before extensions, v1.0.120);
+`--blind` with `--model` (hides the model, v1.0.120); `--host-allow-session-creation` (v1.0.111;
+since v1.0.125 authenticated remote clients can create sessions on hosts by default, with existing
+opt-outs kept); `--fusion-tier` and `--auto-tier` in ACP mode (v1.0.124); and
+`--usage-output-file`, which groups subagent usage by name (v1.0.115). `--no-ask-user` and the
+`askUser` setting remove only the `ask_user` form (v1.0.106).
+
+Release notes only, none in the docs as of 2026-12-20: in `copilot -p`, `--output-format json`
+emits a final result record with the exit status, even on early failure, plus session start,
+resume and model-change events (v1.0.108, v1.0.109); `-p --agent` can select agents provided by
+CLI extensions (v1.0.119); and untrusted-folder warnings name the workspace MCP config they skipped
+(v1.0.112).
 
 ### Removed and renamed remote options
 
@@ -144,11 +160,12 @@ nothing past authentication was exercised):
   are signed in and your account allows it, and administrators can restrict remote control with the
   managed `remoteControl.mode` setting.
 - `copilot --help` lists `--sync-session` and `--connect` but none of `--remote`, `--no-remote`,
-  `--remote-export` or `--no-remote-export`. The parser still accepts all four (none was rejected as an
-  unknown option), and `copilot --remote -p hi` prints "--remote requires an interactive session for
-  remote control. Use --sync-session on for read-only history sync." The v1.0.120 release notes call
-  these flags "restored". What each flag does at startup was not verified, so use `/remote on` and
-  `--sync-session` as the documented path.
+  `--remote-export` or `--no-remote-export`. The parser still accepts all four, and
+  `copilot --remote -p hi` prints "--remote requires an interactive session for remote control. Use
+  --sync-session on for read-only history sync." The command reference (checked 2026-12-20) says
+  `--remote` is not supported for interactive startup or with `-p` and remains only for legacy SDK
+  server startup with `--server` or `--headless`; `--remote-export` and `--no-remote-export` are
+  renamed to `--sync-session=on` and `--sync-session=off`. Use `/remote on` and `--sync-session`.
 
 ### Deprecated options
 
@@ -169,13 +186,13 @@ copilot --continue                  # most recent session in this directory
 
 | Slash command | Purpose |
 |---------------|---------|
-| `/session [info\|checkpoints [n]\|files\|plan\|rename [NAME]\|cleanup\|prune\|delete [ID]\|delete-all]` | Session info and management (`/sessions` alias) |
+| `/session [info\|checkpoints [n]\|files\|plan\|rename [NAME]\|cleanup\|prune\|delete [ID]\|delete-all]` | Session info and management (`/sessions` alias). `delete --local-only` (release notes only: v1.0.106; not in the docs as of 2026-12-20) |
 | `/rename [NAME]` | Rename current session |
 | `/resume [ID]`, `/continue [ID]` | Switch session |
 | `/fork [NAME]`, `/branch [NAME]` | Fork current session |
 | `/clear`, `/new`, `/reset` | Start a new conversation |
-| `/undo`, `/rewind` | Roll back to an earlier turn (optionally restore files) |
-| `/restart` | Restart the CLI, restoring live sessions |
+| `/undo`, `/rewind` | Roll back to an earlier turn. **Conversation + files** also restores files Copilot changed, tracked across editing tools, shell commands and subagents, skipping files you edited since; a rewind cannot be undone. Usage totals are kept (release notes only: v1.0.115; not in the docs as of 2026-12-20) |
+| `/restart` | Restart the CLI, restoring all live sessions; worktree sessions resume in their worktree and the `/model` selection is kept (docs). Plan/Autopilot mode, `/model` reasoning and context settings, and the `/agent` selection are also kept (release notes only: v1.0.115, v1.0.116; not in the docs as of 2026-12-20) |
 | `/share [link\|off\|file\|html\|gist\|research]`, `/export` | Share/export the session. With no subcommand it opens a sharing menu and shares nothing; `link` shares and prints a GitHub link, `off` (or `link off`) stops link sharing |
 
 `/session cleanup` shows a storage summary of your other local sessions grouped by age and suggests
@@ -191,14 +208,14 @@ Session history lives in `~/.copilot/session-state/`.
 
 | Command | Purpose |
 |---------|---------|
-| `/settings [--repo\|--local] [show KEY\|KEY\|KEY VALUE]`, `/config` | Settings editor or inline set |
+| `/settings [--repo\|--local] [show KEY\|KEY\|KEY VALUE\|unset KEY]`, `/config [NAME]` | With no arguments, a configuration dashboard grouped by area with global search (a standalone editor in remote sessions); `/config` opens the same dashboard, and `/config NAME` opens an area. Also inline set, show and unset |
 | `/model [--session\|--global\|--repo\|--local] [MODEL\|auto TIER]`, `/models` | Choose model, effort, context, or an Auto tier. Model IDs are case-insensitive; the canonical ID is saved |
-| `/theme [default\|github\|dim\|high-contrast\|colorblind]` | Color theme |
+| `/theme [default\|github\|dim\|high-contrast\|colorblind]` | Color theme. The v1.0.121 release notes deprecate `/theme <mode>` in favor of `/settings`; the command reference lists it without a deprecation (source conflict as of 2026-12-20, recorded not resolved) |
 | `/statusline`, `/footer` | Status-line items |
-| `/experimental [on\|off\|show]` | Experimental features |
+| `/experimental [on\|off\|show]` | Experimental features. The v1.0.106 and v1.0.108 release notes deprecate `on\|off` in favor of `/settings`; the command reference lists them without a deprecation (source conflict as of 2026-12-20, recorded not resolved) |
 | `/terminal-setup` | Multiline input keys |
 | `/vim` | Toggle Vim mode |
-| `/keep-alive [on\|off\|busy\|DURATION]`, `/caffeinate` | Prevent sleep |
+| `/keep-alive [on\|off\|busy\|DURATION]`, `/caffeinate` | Prevent sleep; durations such as `30`, `30m`, `2h` or `1d` (bare numbers are minutes) |
 | `/limits`, `/limits set max-ai-credits VALUE`, `/limits unset` | Per-response credit limits |
 
 ### Customization
@@ -233,19 +250,21 @@ and `/instructions`.
 | `/plan [PROMPT]` | Plan before coding (project files write-protected) |
 | `/autopilot [OBJECTIVE]`, `/goal` | Autopilot, optional `--max-ai-credits N` |
 | `/fleet [PROMPT]` | Parallel subagents |
-| `/delegate [PROMPT]` | Hand off to Copilot cloud agent (opens a PR) |
+| `/delegate [PROMPT]` | Hand off to Copilot cloud agent (opens a PR). It and the remote-session screens use the account from `--auth-token-env` (release notes only: v1.0.125; not in the docs as of 2026-12-20) |
 | `/review [PROMPT]` / `/security-review [PROMPT]` | Code / security review agents |
 | `/rubber-duck [PROMPT]` | Second-opinion agent |
 | `/research TOPIC` | Deep research |
 | `/pr [view\|create\|fix\|auto\|automerge]` | Pull requests for the current branch |
 | `/diff` | Review changes |
+| `/code` | Open the session in VS Code (release notes only: v1.0.106; not in the docs as of 2026-12-20) |
+| `/index` | Manage code indexing; v1.0.108 also turned on managed shared `tgrep` indexing by default for eligible repositories (release notes only: v1.0.108; not in the docs as of 2026-12-20) |
 | `/worktree [branch\|task]`, `/worktree new`, `/move` | Git worktrees |
 | `/every`, `/after` | Scheduled prompts (experimental) |
 | `/tasks` | Background subagents and shells |
 | `/ask [QUESTION]`, `/btw [QUESTION]` | Side question outside history; the answer renders as Markdown. In the answer dialog, `Ctrl+E` expands it and `Ctrl+Y` copies the full answer. With no question, reopens the last side-question answer in the session |
 | `/compact [FOCUS]` / `/context` | Compress / inspect context |
 | `/chronicle <standup\|tips\|improve\|reindex\|skills ...>` | Session-history insights |
-| `/usage` | Usage and AI credits (v1.0.97 release notes: shows billed AI Credits for token-billed sessions, including after resume) |
+| `/usage` | Usage metrics, including per-model token totals; for token-billed accounts each model's row also shows its AI credit use (docs). Credits are still shown after resume (release notes only: v1.0.97; not in the docs as of 2026-12-20) |
 | `/diagnose [PROMPT]` | Analyze the session log |
 | `/collect-debug-logs [file\|gist\|share] [PATH]` | Collect debug logs into a local archive (`file`, at `PATH` when given), a secret GitHub gist (`gist`), or a local archive that is then uploaded to GitHub (`share`) |
 | `/refine TEXT` | Rewrite a rough prompt into a clear one for review (no argument: clean up the input box) |
@@ -254,9 +273,9 @@ and `/instructions`.
 ### Account and app
 
 `/login`, `/logout`, `/user [show|list|switch]` (`/user list` shows the authentication source of
-each signed-in account, per the v1.0.96 release notes), `/remote [on|off]`, `/ide`, `/app`,
+each signed-in account; release notes only: v1.0.96; not in the docs as of 2026-12-20), `/remote [on|off]`, `/ide`, `/app`,
 `/feedback` (`/bug`), `/changelog [summarize] [VERSION|last N|since VERSION]` (`/release-notes`),
-`/update` (`/upgrade`), `/version`, `/voice`, `/copy`, `/search` (`/find`),
+`/update` (`/upgrade`; `/update stable` or `/update prerelease` saves the channel), `/version`, `/voice`, `/copy`, `/search` (`/find`),
 `/downgrade VERSION` (team accounts), `/collect-debug-logs` (see Debug logs below),
 `/clikit [COMPONENT]` (preview CLI business components), `/tuikit [colors|icons|select|tabbar]` (preview TUIkit design-system components),
 `/exit` (`/quit`).
@@ -270,22 +289,3 @@ internal users; everyone else uses the `file` and `gist` routes and the existing
 route.
 
 OpenTelemetry export is documented in `config-schema.md` §OpenTelemetry monitoring.
-
-## Changes in v1.0.106–v1.0.125 (release notes only)
-
-From the github/copilot-cli release notes read on 2026-12-13; not checked against docs.github.com.
-
-- New commands: `/code` (open the session in VS Code, v1.0.106), `/index` (v1.0.108), `/security-review`
-  help, `/share html|file|gist|research` and `/export html` fixes, `/session delete --local-only`
-  (v1.0.106), `/limits unset` (v1.0.108), `copilot sessions list [--json]` (v1.0.125). `/settings` is a
-  unified dashboard shared with `/config`; `/experimental on|off` and `/theme <mode>` are deprecated in
-  favor of it (v1.0.106, v1.0.108, v1.0.121).
-- `/restart` keeps Plan/Autopilot mode, `/model` reasoning and context settings, and the agent chosen
-  with `/agent` (v1.0.115, v1.0.116). `/rewind` restores shell-changed files and keeps usage totals
-  (v1.0.115). `/keep-alive` accepts long timers such as `/keep-alive 30d` (v1.0.115).
-- `copilot -p`: `--silent` prints only the agent's response (v1.0.120); `--output-format json` emits a
-  final result record with exit status, including on early failure, and session start, resume and
-  model-change events (v1.0.108, v1.0.109); `-p --agent` can select agents provided by CLI extensions
-  (v1.0.119); untrusted-folder warnings name skipped workspace MCP config (v1.0.112).
-- `copilot update` and `/update` save the chosen `stable` or `prerelease` channel (v1.0.106, v1.0.108).
-- `/delegate` and remote-session screens use the account from `--auth-token-env` (v1.0.125).

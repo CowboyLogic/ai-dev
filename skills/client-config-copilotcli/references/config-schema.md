@@ -103,7 +103,7 @@ the shared cross-tool subset (such as `companyAnnouncements`, `disableAllHooks`,
 |-----|---------------|---------|---------|
 | `allowedUrls` | `string[]` | `[]` | URLs/domains allowed without prompting; supports `*.github.com` |
 | `askUser` | boolean | `true` | Allow clarifying questions (`--no-ask-user` disables) |
-| `assistedApprovalInstructions` | not documented | not documented | **v1.0.101 release notes only:** guides Assisted Permissions confirmation decisions. The settings reference doesn't list it, so its value type is unverified |
+| `assistedApprovalInstructions` | not documented | not documented | Guides Assisted Permissions confirmation decisions (release notes only: v1.0.101; not in the docs as of 2026-12-20), so its value type is unverified |
 | `autoTier` | `"efficiency"` \| `"balance"` \| `"intelligence"` | unset | Default Auto routing tier when `model` is `auto` (see `/model auto TIER`); `"fast"` is no longer selectable and falls back to `"balance"` |
 | `autoUpdate` | boolean | `true` | Auto-download CLI updates and update first-party plugins |
 | `autoUpdatesChannel` | `"stable"` \| `"prerelease"` | `"stable"` | Update channel |
@@ -117,7 +117,7 @@ the shared cross-tool subset (such as `companyAnnouncements`, `disableAllHooks`,
 | `connectors` | boolean | `true` | Enable Copilot Connectors when available |
 | `continueOnAutoMode` | boolean | `false` | Switch to auto mode on eligible rate limits (not global limits or BYOK) |
 | `copyOnSelect` | boolean | `true` macOS, else `false` | Copy mouse selection to clipboard |
-| `customAgents.defaultLocalOnly` | boolean | `false` | Only local custom agents (no org/enterprise agents) |
+| `customAgents.defaultLocalOnly` | boolean | `false` | Only local custom agents (no org/enterprise agents). New ACP sessions honor it too (release notes only: v1.0.118; not in the docs as of 2026-12-20) |
 | `defaultPermissionMode` | `"manual"` \| `"assisted"` \| `"allow-all"` | varies | Permission mode for new **interactive** sessions; a managed `permissions.defaultMode` wins; deny rules and enterprise restrictions still apply; resumed sessions keep their own mode; not applied to non-interactive runs or remote sessions; an unavailable or blocked mode falls back to manual approval |
 | `deniedUrls` | `string[]` | `[]` | Always-denied URLs; deny beats allow |
 | `disableAllHooks` | boolean | `false` | Disable repository and user hooks |
@@ -135,7 +135,7 @@ the shared cross-tool subset (such as `companyAnnouncements`, `disableAllHooks`,
 | `ide.autoConnect` / `ide.openDiffOnEdit` | boolean | `true` | IDE auto-connect / show edit diffs in IDE |
 | `ignoredSkillsLocations` | `string[]` | `[]` | Skill directories (and descendants) excluded from discovery; `~`-relative paths supported |
 | `includeCoAuthoredBy` | boolean | `true` | `Co-authored-by` trailer on agent commits |
-| `inlineImages` | boolean | `true` | Render images inline with the Kitty graphics protocol (Ghostty, kitty, or WezTerm); otherwise image attachments show a text placeholder. v1.0.97 release notes: renders by default on supported terminals without experimental mode; turn off with `/settings inlineImages false` |
+| `inlineImages` | boolean | `true` | Render images inline with the Kitty graphics protocol (Ghostty, kitty, or WezTerm); otherwise image attachments show a text placeholder. On by default on supported terminals, without experimental mode (since v1.0.97); turn off with `/settings inlineImages false` |
 | `keepAlive` | `"on"` \| `"off"` \| `"busy"` | `"off"` | Prevent system sleep |
 | `logLevel` | `"none"` \| `"error"` \| `"warning"` \| `"info"` \| `"debug"` \| `"all"` \| `"default"` | `"default"` | Log verbosity |
 | `mergeStrategy` | `"rebase"` \| `"merge"` | — | Strategy for `/pr fix conflicts` |
@@ -147,6 +147,7 @@ the shared cross-tool subset (such as `companyAnnouncements`, `disableAllHooks`,
 | `proxyUrl` / `proxyKerberosServicePrincipal` | string | unset | HTTP(S) proxy; `HTTP_PROXY`/`HTTPS_PROXY` override |
 | `remoteSessions` | boolean | `false` | Enable remote control by default for interactive sessions when it is available; `/remote on`/`/remote off` change it per session. Separate from `remoteExport`. The settings reference no longer lists the old `remote` (`"on"`/`"off"`) key |
 | `remoteExport` | boolean | `true` | Sync session history to your account when sync is available. `remoteSessions: true` also enables export. Syncing alone does not enable remote control; `--sync-session=on\|off` overrides it for one run |
+| `programmaticToolCalling` | boolean | `false` | Let Copilot call tools from a short program it writes (`run_program` tool); takes effect after a restart; not settable in repository settings |
 | `renderHexColors` / `renderMarkdown` | boolean | `true` | Terminal rendering |
 | `respectGitignore` | boolean | `true` | Hide gitignored files from `@` picker |
 | `sandbox.*` | object | — | Local sandbox: `enabled`, `allowBypass`, `auth.git`, `auth.gh`, `credentials.envVars`, `userPolicy.*` (see `permissions.md`) |
@@ -178,6 +179,42 @@ the shared cross-tool subset (such as `companyAnnouncements`, `disableAllHooks`,
 | `worktreePathTemplate` | string | unset | Where worktrees are created, e.g. `~/src/worktrees/{repo}/{branch}`; placeholders `{repoPath}`, `{repo}`, `{branch}`, `{branchSlug}`. Default layout is `<repo>.worktrees/` |
 
 `trustedFolders` is **not** a `settings.json` key — it lives in `config.json`.
+
+Release notes only, none in the docs as of 2026-12-20:
+
+- `env` (v1.0.116): environment variables for every process Copilot starts (shell commands, local
+  LSP and MCP servers, hooks, extensions), with or without the sandbox.
+- `showTimelineTimestamps` (v1.0.115), `timelineExpansion` (v1.0.118), `transparentBackground`
+  (v1.0.121) and `voice.language` (v1.0.124) are display and dictation preferences. The settings
+  reference lists `showTimestamps`, not `showTimelineTimestamps`, so check the name with
+  `copilot help config`.
+- Nested keys are honored in snake_case or UPPER_CASE spellings, for example `footer.show_branch`
+  (v1.0.119), and `settings.json` edits preserve unrelated keys (v1.0.120).
+- `copilot config <key>` and `/settings show <key>` can read JSON-valued settings such as hooks
+  (v1.0.110). `copilot config` validates `commandHistoryMaxSize` (1–1000, as documented),
+  `proxyUrl`, `allowedUrls` and `deniedUrls` (v1.0.107), and `copilot config model` rejects unknown
+  model names with suggestions (v1.0.115).
+- `CONCISE_TRANSCRIPT=false` no longer has an effect: the classic transcript option was removed
+  (v1.0.120). Use `transcriptView`.
+
+### Sidebar settings
+
+Checked on Copilot CLI v1.0.125 in a throwaway `HOME` on 2026-12-13. `sidebar` is an object, not a
+boolean, so the older boolean form does not coexist with the nested keys: `copilot config sidebar true`
+is rejected. `copilot help config` lists `sidebar.enabled`, `sidebar.showResumableSessions`,
+`sidebar.showHeaderButtons`, `sidebar.showCloseButton`, `sidebar.hoverFocus`, `sidebar.coloredHints`,
+`sidebar.accentActiveSession`, `sidebar.exitClosesSession` and `sidebar.ctrlCClosesSession`. Running
+`copilot config sidebar.enabled false` and `copilot config sidebar.hoverFocus false` produced this
+`settings.json`:
+
+```json
+{
+  "sidebar": {
+    "enabled": false,
+    "hoverFocus": false
+  }
+}
+```
 
 ---
 
@@ -233,9 +270,10 @@ claude-sonnet-*
 
 **Location**: `~/.copilot/config.json` (or `$COPILOT_HOME/config.json`). Automatically managed
 application state (auth data, installed plugin metadata, `loggedInUsers`, `installedPlugins`,
-`firstLaunchAt`, `staff`). Put user preferences in `settings.json`, not here. (v1.0.97 release
-notes: one invalid entry in `config.json` no longer resets the saved settings, such as dismissed
-prompts, trusted folders, and sign-ins, on every launch.)
+`firstLaunchAt`, `staff`). Put user preferences in `settings.json`, not here. One invalid entry in
+`config.json` no longer resets the saved settings, such as dismissed prompts, trusted folders, and
+sign-ins, on every launch, and if the file cannot be read or parsed Copilot starts without plugins
+and leaves it unchanged (release notes only: v1.0.97, v1.0.117; not in the docs as of 2026-12-20).
 
 ### trustedFolders (array)
 
@@ -286,8 +324,9 @@ allow/deny list.
   `"unmanaged"` (most to least restrictive). A bare string other than `"unmanaged"` locks the level;
   `{"overridable": "standard"}` sets a default that teams may override. It does not select the model.
   Requires Copilot CLI 1.0.104-3 or later (VS Code 1.144.0, GitHub Copilot app 1.1.33-4).
-  The v1.0.104 release notes add that a managed `fusion` model starts sessions on Auto and applies
-  `fusionTier` (release notes only).
+  A managed `fusion` model starts sessions on Auto and applies `fusionTier`, the administrator's
+  pinned tier is used when a saved model switches to Fusion, and organization-pinned tiers survive
+  attaching from the Sessions tab (release notes only: v1.0.104, v1.0.119, v1.0.122; not in the docs as of 2026-12-20).
 - `permissions.disableAssistedPermissionsMode: true` stops users enabling assisted permissions and does
   not disable bypass mode. `permissions.defaultMode` (`"manual"`, `"assisted"`, `"allow-all"`) is a
   managed default, not a lock; an explicit permitted choice for a session wins, and it takes precedence
@@ -296,6 +335,13 @@ allow/deny list.
   default users and repositories may still override.
 - `policyHelper` registrations are validated, but the docs say the runtime doesn't yet invoke the
   helper.
+- `features.browserUse: false` prevents users from enabling browser use, and a local setting cannot
+  override it (enterprise managed settings reference); it also applies to running sessions
+  (release notes only: v1.0.113).
+- Release notes only, none in the docs as of 2026-12-20: enterprise-managed Shell, Bash and
+  PowerShell permission rules accept regular expressions (v1.0.111); allow-all mode can be allowed
+  only together with mandatory sandbox enforcement, and policy-restricted actions stay blocked when a
+  required managed-settings refresh fails (v1.0.122).
 - `sandbox` sets a policy floor users can't relax. Supported fields: `enabled`,
   `failIfUnavailable`, `allowBypass`, `addCurrentWorkingDirectory`, `sandboxMcpServers`,
   `sandboxLspServers`, `auth.git`, `auth.gh`, `allowDevToolAccess`, `learningMode`, and the
@@ -363,16 +409,16 @@ allow/deny list.
 | `COPILOT_LARGE_OUTPUT_THRESHOLD_BYTES` | Max tool output returned directly to the model (default `20480`) |
 | `COPILOT_PLAN_THEN_AUTOPILOT` | Truthy = `--plan --mode autopilot` |
 | `COPILOT_SUBAGENT_MAX_CONCURRENT` / `COPILOT_SUBAGENT_MAX_DEPTH` | Subagent limits (defaults `32` / `4` per this table; see note) |
-| `COPILOT_TASK_WAIT_TIMEOUT_SECONDS` | Max seconds `-p` and `-p --autopilot` wait for pending background agents or shell commands before exiting (default `600`; `0` exits immediately). **v1.0.104 release notes only:** interactive and SDK Autopilot sessions keep waiting for attached background tasks instead of stopping at this timeout |
+| `COPILOT_TASK_WAIT_TIMEOUT_SECONDS` | Max seconds `-p` and `-p --autopilot` wait for pending background agents or shell commands before exiting (default `600`; `0` exits immediately). Interactive and SDK Autopilot sessions keep waiting for attached background tasks instead of stopping at this timeout (release notes only: v1.0.104; not in the docs as of 2026-12-20) |
 | `COPILOT_ASSISTED_APPROVAL` | `true` turns on assisted permissions for a non-interactive run (same as `--assisted-approval`) |
 | `COPILOT_ENABLE_HTTP2` | `1`/`true` opts into HTTP/2 |
 | `COPILOT_ENABLE_INTERRUPTED_SESSION_RESTORE` | `1` enables restoring crashed sessions |
 | `COPILOT_PROMPT_FRAME` | `1`/`0` toggles the prompt frame |
 | `COPILOT_STRIP_REASONING_ON_RESUME` | `0`/`false` keeps BYOK reasoning tokens on resume |
-| `COPILOT_CHILD_OOM_SCORE_ADJ` | Linux OOM bias for child processes (default `300`; `off` disables) |
+| `COPILOT_CHILD_OOM_SCORE_ADJ` | Linux OOM bias for shell command process trees (default `300`, range `-1000`–`1000`; `off` disables). Sandboxed shell commands honor it (release notes only: v1.0.121) |
 | `COPILOT_WEB_FETCH_ALLOW_LOCALHOST` | `1` lets `web_fetch` reach `localhost` |
 | `COPILOT_HOOK_ALLOW_LOCALHOST` | `1` allows `http://localhost` HTTP hooks |
-| `COPILOT_OFFLINE` | `true` = no GitHub contact, no telemetry (BYOK only) |
+| `COPILOT_OFFLINE` | `true` = no GitHub contact, no telemetry (BYOK only). Cached plugin marketplace catalogs can still be browsed (release notes only: v1.0.118; not in the docs as of 2026-12-20) |
 | `COPILOT_PROVIDER_*` / `COPILOT_PROVIDERS_CONFIG` | BYOK (see below) |
 | `GITHUB_COPILOT_PROMPT_MODE_WORKSPACE_MCP` | `true` loads workspace MCP servers in `-p` in untrusted dirs |
 | `GITHUB_COPILOT_PROMPT_MODE_REPO_HOOKS` | `true` loads repository hooks in `-p` |
@@ -382,6 +428,24 @@ allow/deny list.
 | `USE_BUILTIN_RIPGREP` | `false` uses system ripgrep |
 | `USE_TGREP` | `true`/`false` forces tgrep / ripgrep |
 | `TGREP_FILE_COUNT_THRESHOLD` | Minimum file count for automatic tgrep search (default `10000` on Windows, `50000` elsewhere) |
+
+Release notes only, none in the docs as of 2026-12-20:
+
+| Variable | Purpose |
+|----------|---------|
+| `COPILOT_SESSION_CWD` | Directory used when launching and expanding LSP and local MCP configs (v1.0.106) |
+| `COPILOT_HOOK_DEPTH` | Set for hook processes (v1.0.106) |
+| `COPILOT_HOOK_DIR` | Lets command hooks find scripts next to their hook file, even when the `env` setting defines it (v1.0.118) |
+| `COPILOT_ALLOW_PROCESS_SPAWN=0` | Blocks the runtime from launching child processes, including shell and Git (v1.0.118) |
+| `COPILOT_OTEL_FILE_EXPORTER_MAX_BYTES` | Opts in to size-based rollover of local OpenTelemetry exports; archives are never deleted automatically (v1.0.122) |
+| `SKILL_CHAR_BUDGET` | Prompt budget for skill information (v1.0.123; see `skills.md`) |
+| `COPILOT_BLIND_MODEL_LABEL` | Label shown instead of "Model hidden" with `--blind` (v1.0.124) |
+| `COPILOT_NOTIFICATION_BATCH_MAX_WAIT_SECONDS` | Background task notification batching limit (default 1 second) (v1.0.125) |
+| `COPILOT_PROVIDER_VISION` | Overrides image support for a custom provider (v1.0.115) |
+
+`--disable-client-telemetry` supersedes `COPILOT_INSTALLATION_TELEMETRY` for opting out, and
+telemetry for GitHub App installation tokens is on by default (v1.0.125). `COPILOT_AUTO_TIER=fast`
+is ignored with a notice (v1.0.106).
 
 > [!NOTE]
 > The upstream docs disagree on subagent defaults: the environment-variable table lists
@@ -529,13 +593,14 @@ Models must support **tool calling** and **streaming**; 128k+ context recommende
 | `COPILOT_MODEL` | Yes | Model identifier (or `--model`) |
 | `COPILOT_PROVIDER_TYPE` | No | `openai` (default) \| `azure` \| `anthropic` |
 | `COPILOT_PROVIDER_API_KEY` | No | API key (not needed for local Ollama) |
-| `COPILOT_PROVIDER_API_KEY_COMMAND` | No | Command printing a fresh key before each request; beats `COPILOT_PROVIDER_API_KEY`. v1.0.109 release notes: it does not run when `COPILOT_PROVIDER_BEARER_TOKEN` is set |
-| `COPILOT_PROVIDER_BEARER_TOKEN` | No | Bearer token. v1.0.109 release notes: precedence over the API key applies to `openai` and `azure` only; `anthropic` sends both when both are set |
+| `COPILOT_PROVIDER_API_KEY_COMMAND` | No | Command printing a fresh key before each request; beats `COPILOT_PROVIDER_API_KEY`. It does not run when `COPILOT_PROVIDER_BEARER_TOKEN` is set (release notes only: v1.0.109; not in the docs as of 2026-12-20) |
+| `COPILOT_PROVIDER_BEARER_TOKEN` | No | Bearer token. Its precedence over the API key applies to `openai` and `azure` only; `anthropic` sends both when both are set (release notes only: v1.0.109; not in the docs as of 2026-12-20) |
 | `COPILOT_PROVIDER_HEADERS` | No | Custom headers (referenced by the docs; format not documented) |
 | `COPILOT_PROVIDER_WIRE_API` | No | API protocol used with the provider |
 | `COPILOT_PROVIDER_AZURE_API_VERSION` | Azure | Azure OpenAI API version |
 | `COPILOT_PROVIDER_MODEL_ID` | No | Well-known model name (capabilities, token limits) |
-| `COPILOT_PROVIDER_WIRE_MODEL` | No | Model name sent to the API (Azure: deployment name) |
+| `COPILOT_PROVIDER_WIRE_MODEL` | No | Model name sent to the API (Azure: deployment name). This and `COPILOT_PROVIDER_MODEL_ID` default to `--model` before `COPILOT_MODEL` (release notes only: v1.0.109; not in the docs as of 2026-12-20) |
+| `COPILOT_PROVIDER_TRANSPORT` | No | `websockets` works only with provider type `openai` and the `responses` wire API (release notes only: v1.0.109; not in the docs as of 2026-12-20) |
 | `COPILOT_PROVIDER_MAX_PROMPT_TOKENS` | No | Max prompt tokens per request |
 | `COPILOT_PROVIDER_MAX_OUTPUT_TOKENS` | No | Max output tokens |
 | `COPILOT_OFFLINE` | No | `true` = no GitHub contact or telemetry; only air-gapped if the provider is local |
@@ -543,9 +608,21 @@ Models must support **tool calling** and **streaming**; 128k+ context recommende
 ### providers.json
 
 `~/.copilot/providers.json` (override with `COPILOT_PROVIDERS_CONFIG`) is a JSON object with
-`providers` and `models` keys. When it declares any provider or model it takes precedence over the
-`COPILOT_PROVIDER_*` variables. The upstream docs don't publish the entry schema — run
-`copilot help providers` before writing one.
+`providers` and `models` arrays. Precedence against the `COPILOT_PROVIDER_*` variables depends on
+how the file was chosen: a file that `COPILOT_PROVIDERS_CONFIG` selects and that declares any
+provider or model takes precedence over the environment settings; otherwise an active
+environment-configured provider takes precedence over the default `providers.json` (BYOK page,
+troubleshooting; the v1.0.109 release notes agree). Automatic Ollama discovery checks only your own
+machine (`OLLAMA_HOST` for another local address); for a server on another machine, use a provider
+file.
+
+Each provider has a unique `name`, a `type` (`openai`, the default, `azure`, or `anthropic`), a
+`baseUrl`, and optionally `apiKey` or `bearerToken`, `wireApi` (`completions` default or
+`responses`) and, for Azure, `azure.apiVersion`. Each model has an `id`, the `provider` name, and
+optionally `wireModel`, `modelId`, `maxPromptTokens` and `maxOutputTokens`. Credentials in the file
+are stored as plain text, and values such as `$MY_API_KEY` are literal text, not environment
+references. The configuration directory reference has the full schema; `copilot help providers`
+has more examples.
 
 ### Provider examples
 
@@ -599,10 +676,10 @@ export COPILOT_MODEL=YOUR-MODEL-NAME
 - Context tier: `--context default|long_context`. Latest models offer a 1M-token extended context
   and configurable reasoning; both consume more AI credits, so default to regular settings.
 - Copilot Fusion: selecting `fusion` (or **Copilot Fusion** in `/model`) picks a model or execution
-  pattern automatically; its effort level is Standard, High, or Max. v1.0.105 release notes: choosing
-  Fusion High or Max now works from long-context sessions (release notes only). When a saved Auto
-  preference is no longer available, Auto falls back to its default instead of failing each turn
-  (v1.0.104 release notes only).
+  pattern automatically; its effort level is Standard, High, or Max. Choosing Fusion High or Max
+  works from long-context sessions, and when a saved Auto preference is no longer available, Auto
+  falls back to its default instead of failing each turn (release notes only: v1.0.105, v1.0.104;
+  not in the docs as of 2026-12-20).
 - Local models (public preview, needs `--experimental` or `/experimental on`): on a Windows PC with an
   NVIDIA GPU (not AMD), `/model` lists MAI Code 1.1 Flash (96 GB combined RAM, 60 GB storage) and Flint
   NVFP4 (48 GB, 23 GB) under "Local and self-hosted" as "Download required". They need llama.cpp
@@ -614,123 +691,13 @@ export COPILOT_MODEL=YOUR-MODEL-NAME
   `intelligence`).
 - The supported-model roster changes often and retired models stop resolving; check the
   [supported models](https://docs.github.com/en/copilot/reference/ai-models/supported-models)
-  page (including its retirement table) before pinning a model ID.
-
-## Changes in v1.0.106–v1.0.125 (release notes only)
-
-Everything in this section comes from the github/copilot-cli release notes for v1.0.106 through
-v1.0.125 (read 2026-12-13) and has not been checked against docs.github.com, with one exception: the
-"Sidebar settings" subsection and the remote-flag behavior noted in `cli-commands.md` were checked on the
-installed v1.0.125 binary. The v1.0.114 notes list
-no items. Verify exact key names and value types with `copilot help config` or `/settings` before
-relying on them.
-
-### Settings keys (`settings.json`)
-
-- `env` (v1.0.116): environment variables for every process Copilot starts (shell commands, local LSP
-  and MCP servers, hooks, extensions), with or without the sandbox.
-- `customAgents.defaultLocalOnly` (v1.0.118): new ACP sessions honor it and do not offer remote
-  organization or enterprise agents when enabled.
-- `showTimelineTimestamps` (v1.0.115), `timelineExpansion` (v1.0.118), `transparentBackground`
-  (v1.0.121), `voice.language` (v1.0.124): display and dictation preferences.
-- `sidebar.*` nested keys: see "Sidebar settings" below (checked on v1.0.125).
-- `sandbox.userPolicy.filesystem.enumeratePaths` (v1.0.108), `sandbox.userPolicy.network.extraCaCertificates`
-  (v1.0.117, user or managed), `sandbox.userPolicy.capabilities` (`[]` opts out of Windows package
-  queries, v1.0.115), `sandbox.userPolicy.seatbelt.extraMachLookups` (v1.0.115), and
-  `sandbox.userPolicy.filesystem.platforms` (per-OS filesystem rules, v1.0.124).
-- Nested keys are honored in snake_case or UPPER_CASE spellings (for example `footer.show_branch`)
-  (v1.0.119). `settings.json` edits preserve unrelated keys (v1.0.120).
-- `copilot config <key>` and `/settings show <key>` can read JSON-valued settings such as hooks
-  (v1.0.110). `copilot config` validates `commandHistoryMaxSize` (1–1000), `proxyUrl`, `allowedUrls` and
-  `deniedUrls` (v1.0.107).
-- A programmatic tool calling option is available in `/settings` (opt-in, off by default, takes effect
-  after restart) (v1.0.123); its key name is not given in the notes.
-- `CONCISE_TRANSCRIPT=false` no longer has an effect: the classic transcript option was removed
-  (v1.0.120).
-- `trustedFolders` lives in `config.json` (v1.0.106). If `config.json` cannot be read or parsed,
-  Copilot starts without plugins and leaves the file unchanged (v1.0.117).
-- `copilot config model` rejects unknown model names with suggestions (v1.0.115).
-- Managed: `features.browserUse` lets administrators disable built-in Browser Use, including in running
-  sessions (v1.0.113); enterprise-managed Shell, Bash and PowerShell permission rules accept regular
-  expressions (v1.0.111); allow-all mode can be allowed only with mandatory sandbox enforcement
-  (v1.0.122); policy-restricted actions stay blocked when a required managed-settings refresh fails
-  (v1.0.122).
-
-### New environment variables
-
-| Variable | Purpose (release notes only) |
-|----------|------------------------------|
-| `COPILOT_SESSION_CWD` | Directory used when expanding LSP and local MCP configs (v1.0.106/107) |
-| `COPILOT_HOOK_DEPTH` | Set for hook processes (v1.0.106) |
-| `COPILOT_HOOK_DIR` | Command hooks find scripts next to their hook file, even when the `env` setting defines it (v1.0.118) |
-| `COPILOT_ALLOW_PROCESS_SPAWN=0` | Blocks the runtime from launching child processes, including shell and Git (v1.0.118) |
-| `COPILOT_OFFLINE=true` | Browse cached plugin marketplace catalogs without contacting the remote (v1.0.118) |
-| `COPILOT_MCP_TOOL_CACHE=false` | Keeps the MCP tool snapshot cache disabled across reloads (v1.0.117) |
-| `COPILOT_CHILD_OOM_SCORE_ADJ` | Linux sandboxed shell commands honor it and its default (v1.0.121) |
-| `COPILOT_OTEL_FILE_EXPORTER_MAX_BYTES` | Opts in to size-based rollover of local OpenTelemetry exports; archives are never deleted automatically (v1.0.122) |
-| `SKILL_CHAR_BUDGET` | Prompt budget for skill info; the CLI warns when skill text is shortened or omitted (v1.0.123) |
-| `COPILOT_BLIND_MODEL_LABEL` | Label shown instead of "Model hidden" with `--blind` (v1.0.124) |
-| `COPILOT_NOTIFICATION_BATCH_MAX_WAIT_SECONDS` | Background task notification batching limit (default 1 second) (v1.0.125) |
-| `COPILOT_PROVIDER_VISION` | Overrides image support for a custom provider (v1.0.115) |
-
-`COPILOT_INSTALLATION_TELEMETRY` is superseded for opt-out by `--disable-client-telemetry`; telemetry
-for GitHub App installation tokens is on by default (v1.0.125). `COPILOT_AUTO_TIER=fast` is ignored with
-a notice (v1.0.106). Provider environment precedence clarifications (v1.0.109): `COPILOT_PROVIDER_BEARER_TOKEN`
-versus `COPILOT_PROVIDER_API_KEY` precedence applies to openai and azure only (anthropic sends both),
-`COPILOT_PROVIDER_MODEL_ID` and `COPILOT_PROVIDER_WIRE_MODEL` default to `--model` before
-`COPILOT_MODEL`, `COPILOT_PROVIDER_TRANSPORT=websockets` works only with provider type openai and the
-responses wire API, `COPILOT_PROVIDER_API_KEY_COMMAND` does not run when `COPILOT_PROVIDER_BEARER_TOKEN`
-is set, `COPILOT_PROVIDER_*` variables override a saved `providers.json` unless `COPILOT_PROVIDERS_CONFIG`
-names the file, and a remote `OLLAMA_HOST` is ignored.
-
-### Sidebar settings
-
-Checked on Copilot CLI v1.0.125 in a throwaway `HOME` on 2026-12-13. `sidebar` is an object, not a
-boolean, so the older boolean form does not coexist with the nested keys: `copilot config sidebar true`
-is rejected. `copilot help config` lists `sidebar.enabled`, `sidebar.showResumableSessions`,
-`sidebar.showHeaderButtons`, `sidebar.showCloseButton`, `sidebar.hoverFocus`, `sidebar.coloredHints`,
-`sidebar.accentActiveSession`, `sidebar.exitClosesSession` and `sidebar.ctrlCClosesSession`. Running
-`copilot config sidebar.enabled false` and `copilot config sidebar.hoverFocus false` produced this
-`settings.json`:
-
-```json
-{
-  "sidebar": {
-    "enabled": false,
-    "hoverFocus": false
-  }
-}
-```
-
-### CLI flags
-
-- `--extension-preload` (repeatable; load trusted Node.js modules before extensions, v1.0.120),
-  `--blind` with `--model` (hide the model, v1.0.120), `--remote`/`--no-remote`/`--remote-export`/
-  `--no-remote-export` (accepted by the v1.0.125 parser but hidden from `--help`; see "Removed and renamed
-  remote options" in `cli-commands.md` for what was verified), `--host-allow-session-creation` (v1.0.111; as of v1.0.125
-  authenticated remote clients can create sessions on hosts by default, with existing opt-outs kept),
-  `--fusion-tier` and `--auto-tier` in ACP mode (v1.0.124), `--disable-client-telemetry` (v1.0.125),
-  `--usage-output-file` groups subagent usage by name (v1.0.115), `--available-tools=` (empty) gives the
-  model no tools (v1.0.115), `--excluded-tools` works with `--available-tools` (v1.0.106),
-  `--max-ai-credits` applies with `--resume`/`--continue` and in ACP mode (v1.0.115, v1.0.119),
-  `--no-ask-user` and `askUser` only remove the `ask_user` form (v1.0.106),
-  `--disable-mcp-server` matches names case-insensitively (v1.0.117), `--auth-token-env` selects the
-  account for `/delegate` and remote session screens (v1.0.125), `copilot sessions list [--json]` (v1.0.125).
-- `--continue` skips sessions open elsewhere; `--resume` shows the picker only when several sessions
-  exist; `--yolo`/`--allow-all` apply on resume (v1.0.106, v1.0.115). Headless runs report an error when
-  resuming a session another Copilot process is using (v1.0.108).
-
-### Model usage additions
-
-- Models named in the notes: GPT-6.1 Terra (v1.0.106), Claude Fable 5.2 (v1.0.109), Gemini 4 Hydrogen,
-  GPT-6.2 Astra and MAI-Code-2-Flash (v1.0.115). Check the supported-models page before pinning.
-- `/model` can add custom provider models (Ctrl+X then A) (v1.0.115); an unavailable selected or saved
-  model shows an error instead of silently switching (v1.0.109); sessions resume even if their model is
-  unavailable (v1.0.117). Each model's recommended context window is the default; explicit context
-  choices are preserved (v1.0.113).
-- Fusion tier: the administrator's pinned tier is used when a saved model switches to Fusion (v1.0.119);
-  organization-pinned tiers survive attaching from the Sessions tab (v1.0.122).
-- Plan model: `planModel` and `--plan` handling; a plan model that cannot be used produces a warning
-  and the session model is kept (v1.0.122).
-- Custom status line commands receive `context_window.current_usage` for `providers.json` models
-  (v1.0.118). `.github/allowed_models.txt` is read correctly with a UTF-8 BOM (v1.0.118).
+  page (including its retirement table) before pinning a model ID. It lists GPT-6.1 Terra, Claude
+  Fable 5.2, Gemini 4 Hydrogen, GPT-6.2 Astra and MAI Code 2 Flash (checked 2026-12-20).
+- Release notes only, none in the docs as of 2026-12-20: `/model` can add custom provider models
+  (Ctrl+X then A) (v1.0.115); an unavailable selected or saved model shows an error instead of
+  silently switching (v1.0.109), though sessions resume even if their model is unavailable
+  (v1.0.117); each model's recommended context window is the default and explicit context choices
+  are kept (v1.0.113); a plan model (`planModel`, `--plan`) that cannot be used produces a warning
+  and the session model is kept (v1.0.122); custom status line commands receive
+  `context_window.current_usage` for `providers.json` models, and `.github/allowed_models.txt` is
+  read correctly with a UTF-8 BOM (v1.0.118).

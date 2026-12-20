@@ -2,6 +2,31 @@
 
 Changes to the `client-config-copilotcli` skill, newest first.
 
+## 2026-12-20 — v2.9 (release-note claims integrated and re-checked; basis unchanged)
+
+Basis unchanged: GitHub Copilot CLI **v1.0.125**. No new release was covered. Every release-notes-only
+claim was re-checked against the current docs.github.com pages, fetched as Markdown through the docs
+article API on 2026-12-20, and folded into the section it affects. The CLI binary was not run.
+
+- Removed the eight "Changes in v1.0.106–v1.0.125" sections. Each claim now sits in its topic section,
+  either promoted (the docs confirm it) or labeled `release notes only: <version>; not in the docs as
+  of 2026-12-20`.
+- `references/config-schema.md`: corrected `providers.json` precedence. A file selected with
+  `COPILOT_PROVIDERS_CONFIG` that declares providers or models beats the `COPILOT_PROVIDER_*`
+  variables; otherwise an active environment provider beats the default `providers.json`. The
+  section previously said any populated file won. Added the documented `providers.json` entry
+  schema and `programmaticToolCalling`; moved "Sidebar settings" under the settings keys.
+- Source conflicts recorded, not resolved: Assisted Permissions billing and enterprise `ask` rules
+  (`permissions.md`), the local-network default, `oauthScopes` without `oauthClientId` (`mcp.md`),
+  `/experimental` and `/theme` deprecation (`cli-commands.md`), and context from
+  `userPromptSubmitted` hooks (`hooks.md`).
+- Fixed statements the docs contradict: `--excluded-tools` is applied together with
+  `--available-tools`, not ignored; sandbox host rules accept CIDR blocks; the removed remote flags
+  are now documented; `.claude/rules/**/*.md` added to instruction locations; `excludeAgent:
+  "cloud-agent"` also hides a file from the CLI.
+- `sources.json`: removed 229 release-tag URLs and the "release notes" `covers` text; added the
+  assisted-permissions concept page and the supported-models page, which the references now cite.
+
 ## 2026-12-13 — v2.8 (refresh to Copilot CLI v1.0.125)
 
 Basis: GitHub Copilot CLI **v1.0.125** (released 2026-12-11), the latest stable release on

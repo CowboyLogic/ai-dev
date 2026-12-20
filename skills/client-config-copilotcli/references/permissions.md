@@ -49,8 +49,8 @@ path, or URL permission grant; managed policy still applies. It can't be combine
 | `--allow-all-tools` | Skip approval for every tool (required for `-p` automation; env `COPILOT_ALLOW_ALL`) |
 | `--allow-tool=PATTERN` | Pre-approve matching tools (quoted, comma-separated list for many) |
 | `--deny-tool=PATTERN` | Block matching tools; beats every allow |
-| `--available-tools=LIST` | Only these tools exist for the model (allowlist) |
-| `--excluded-tools=LIST` | Remove these tools from the model (denylist); ignored if `--available-tools` is set |
+| `--available-tools=LIST` | Only these tools exist for the model (allowlist). An empty value (`--available-tools=`) gives the model no tools (release notes only: v1.0.115; not in the docs as of 2026-12-20) |
+| `--excluded-tools=LIST` | Remove these tools from the model (denylist). With `--available-tools`, both lists apply: a tool in `--excluded-tools` stays disabled even if it is also available |
 
 `--available-tools`/`--excluded-tools` control what the model can *see*; `--allow-tool`/`--deny-tool`
 control whether it is *prompted*. A tool outside the available set can't be used even if allowed.
@@ -111,6 +111,11 @@ Format `Kind(argument)`; the argument is optional (omitting it matches every too
 - `--deny-tool='write(secret.txt)'` denies that path only (exact or trailing-segment match; no
   globs yet; symlinks and `.`/`..` resolved; case-insensitive on macOS/Windows).
 - Use the raw MCP server name (see `/mcp`).
+- MCP deny rules match a server-advertised tool name, not only the sanitized name, even with
+  `--allow-all-tools`, and MCP allow rules match advertised names such as `server(weather.lookup)`.
+  Approving an MCP server's tools does not also approve built-in requests when the server name
+  matches a built-in permission type, and saved MCP tool approvals do not count as sampling
+  approvals (release notes only: v1.0.108, v1.0.109, v1.0.117, v1.0.121; not in the docs as of 2026-12-20).
 
 ```bash
 # All git except push
@@ -154,8 +159,11 @@ Full dialog options:
 Approving a tool "for the rest of the session" allows it in any form (approving `rm ./file` allows
 `rm -rf ./*`).
 
-Per the v1.0.90 release notes, path access prompts can also grant a session-scoped read-only
-directory approval (not covered in the docs reference).
+Path access prompts can also grant a session-scoped read-only directory approval (release notes
+only: v1.0.90; the docs say only that directory approvals are not restored on resume, as of
+2026-12-20). URL prompts can approve every subdomain for the session; extension approval can be
+granted once for all folders or for folders under the current location's parent; and Autopilot
+asks before launching each extension (release notes only: v1.0.109, v1.0.120, v1.0.117; not in the docs as of 2026-12-20).
 
 ### Permission modes and resets
 
@@ -166,6 +174,30 @@ directory approval (not covered in the docs reference).
 | `/allow-all [off\|auto\|show]`, `/yolo` | Aliases for `/permissions allow-all` |
 | `/permissions reset` | Clear in-memory approvals for this session |
 | `/reset-allowed-tools` | Revert to startup flags **and** clear saved approvals for this location in `permissions-config.json` |
+
+**Assisted permissions** (allowing-safe-commands page). Existing rules and human approvals are
+evaluated first; for eligible requests a model decides whether to approve or to ask you. It does
+not review other tool calls that enterprise rules require you to approve, or requests to bypass
+the sandbox. In Autopilot and non-interactive runs, requests that still need approval are denied
+and the explanation goes back to Copilot.
+
+- Billing: the docs say each safety review is a separate model request that uses AI credits
+  (unless you use your own provider); the v1.0.104 release notes say review calls count as agent
+  requests, not separate premium requests (source conflict as of 2026-12-20, recorded not
+  resolved).
+- Enterprise `ask` rules: the docs say enterprise `ask` rules for shell commands, file reads and
+  writes, and URLs can be satisfied by model approval; the v1.0.119 release notes say actions
+  matching an explicit enterprise `permissions.ask` rule are not auto-approved (source conflict as
+  of 2026-12-20, recorded not resolved). Treat enterprise `ask` rules as possibly auto-approved.
+- Release notes only, none in the docs as of 2026-12-20: it can retry with another review model and
+  reuse one-time approvals, and asks before SSH key installs, deploy keys and sudoers changes
+  (v1.0.115); it can skip confirmation for deleting unchanged tracked files and for non-force pushes
+  to eligible non-default branches (v1.0.118), and for eligible local commits containing only
+  changes made by Copilot's file tools (v1.0.119); in plan mode a request to make changes is not
+  treated as approval, and Git branch or tag changes follow normal shell approval (v1.0.117,
+  v1.0.121); remote hosts you have not named need approval even for read-only commands (v1.0.123);
+  and the `AUTO_APPROVAL` flag was removed, so only managed policy can disable the feature
+  (v1.0.115; the managed `permissions.disableAssistedPermissionsMode` is documented).
 
 ---
 
@@ -244,17 +276,20 @@ These apply independently of the permission flags above.
   own plan workspace. The docs call it a safety net, not a guarantee: shell commands whose effect
   can't be determined in advance and calls to connected external/MCP tools are intentionally let
   through.
-- **v1.0.96 release notes only** (not yet in the documentation): the timeline shows whether you,
-  Assisted Permissions, policy, or the unattended fallback made each permission decision, and
-  `/allow-all` stays available during startup while enterprise policy is still resolving.
+- The timeline shows whether you, Assisted Permissions, policy, or the unattended fallback made
+  each permission decision, and `/allow-all` stays available during startup while enterprise policy
+  is still resolving (release notes only: v1.0.96; not in the docs as of 2026-12-20).
+- On macOS, scratch files under `/tmp` no longer trigger path prompts unless `--disallow-temp-dir`
+  is set, and read-only shell auto-approval is stricter for heredocs, `case` statements and other
+  constructs (release notes only: v1.0.111, v1.0.125; not in the docs as of 2026-12-20).
 
 ---
 
 ## Sandboxing
 
 Restricts filesystem, network, and credential access for shell commands (and, by default, MCP and
-LSP servers) even under `--allow-all`. The v1.0.93 release notes state that command sandboxing is
-available to all users via `/sandbox` and `--sandbox`.
+LSP servers) even under `--allow-all`. Command sandboxing is available to all users via `/sandbox`
+and `--sandbox` (release notes only: v1.0.93; not in the docs as of 2026-12-20).
 
 | Mechanism | How |
 |-----------|-----|
@@ -277,6 +312,10 @@ sandboxing for the current session and for setting the default for new sessions;
 leaves the other unchanged. `/sandbox enable session` and `/sandbox disable session` change
 sandboxing for the current session without changing the saved default. Outside a session: `copilot sandbox ca
 status|create|trust|rotate|remove`. Run `copilot help sandbox` for the full reference.
+Release notes only, none in the docs as of 2026-12-20: `/sandbox policy` also shows the GitHub
+account `gh` uses and extra CA certificate paths (v1.0.115, v1.0.118); `/sandbox` edits
+per-platform filesystem rules (v1.0.124) and macOS Mach service lookup and registration rules by
+name or prefix (v1.0.115, v1.0.125); and a `Sandbox extensions` setting exists (v1.0.106).
 
 ### Defaults and bypass
 
@@ -296,8 +335,12 @@ status|create|trust|rotate|remove`. Run `copilot help sandbox` for the full refe
   rest of the session. A bypass removes only Copilot's sandbox limits, not your OS permissions.
   Detached (backgrounded) commands can't be sandboxed and prompt before they start.
 - Sandbox settings are user-level or enterprise-managed. Repository settings files can't set them.
-- Per the v1.0.92 release notes, sandboxed shells withhold an ambient `GITHUB_TOKEN` unless it is
-  explicitly configured.
+- Sandboxed shells withhold an ambient `GITHUB_TOKEN` unless it is explicitly configured (release
+  notes only: v1.0.92; not in the docs as of 2026-12-20).
+- `readwritePaths` keeps Git configuration and hooks read-only, and existing repository settings
+  files stay read-only to sandboxed commands in writable worktrees; `allowDevToolAccess` covers more
+  developer caches (Azure CLI config, Hugo and Go caches, `npm_config_cache`, Swift, Bun, Windows
+  `pip.ini`) (release notes only: v1.0.106-v1.0.120; not in the docs as of 2026-12-20).
 
 ### User sandbox settings (`settings.json`)
 
@@ -305,24 +348,35 @@ status|create|trust|rotate|remove`. Run `copilot help sandbox` for the full refe
 |-----|---------|---------|
 | `sandbox.enabled` | `false` | Sandbox shell, MCP/LSP servers, and built-in file and web tools |
 | `sandbox.allowBypass` | `true` | Allow prompting to re-run a blocked command outside the sandbox |
-| `sandbox.auth.git` / `sandbox.auth.gh` | `true` | Provide Git / `gh` credentials inside the sandbox (renamed from `sandbox.gitAuth` / `sandbox.ghAuth`; old keys are ignored) |
+| `sandbox.auth.git` / `sandbox.auth.gh` | `true` | Provide Git / `gh` credentials inside the sandbox as placeholders; the local proxy supplies the real credentials only in HTTPS requests to approved destinations (renamed from `sandbox.gitAuth` / `sandbox.ghAuth`; old keys are ignored) |
 | `sandbox.credentials.envVars` | unset | Mask environment variables: `{ "NAME": { "injectHosts": ["api.example.com"] } }`. Processes get placeholders; the local proxy supplies the real value only in HTTPS headers to those hosts. Needs sandboxing on; the variable must be non-empty in the launching environment and must not be listed in `--secret-env-vars` |
-| `sandbox.userPolicy.network.allowLocalNetwork` | `false` | Local network access; effect varies by OS. Windows proxying and host rules require `true` |
-| `sandbox.userPolicy.network.allowedHosts` | `[]` | Hostnames, IPs, `*.example.com` (subdomains only), or `*`; no CIDR, URLs, or ports. A non-empty list blocks unmatched hosts (localhost and loopback are added automatically when outbound and local network are both on) |
-| `sandbox.userPolicy.network.blockedHosts` | `[]` | Always beats `allowedHosts`; denying a domain denies its subdomains |
+| `sandbox.userPolicy.network.allowLocalNetwork` | `false` (see below) | Host-local access, such as local development servers; private IP ranges follow outbound and host rules instead. Effect varies by OS. Windows proxying and host rules require `true` |
+| `sandbox.userPolicy.network.allowedHosts` | `[]` | Hostnames, IPs, IPv4 or IPv6 CIDR blocks (`10.0.0.0/8`, `fd00::/8`), `*.example.com` (subdomains only), or `*`; no URLs or ports; not in server-managed settings files. A non-empty list blocks unmatched hosts (localhost and loopback are added automatically when outbound and local network are both on) |
+| `sandbox.userPolicy.network.blockedHosts` | `[]` | Same entry forms, CIDR included. Always beats `allowedHosts`, including CIDR denials against allowed hostnames' resolved addresses; denying a domain denies its subdomains |
 | `sandbox.userPolicy.network.proxy` | unset | `url` (no embedded credentials), optional `username`/`password`. Literal passwords use the OS credential store when available (local file fallback); a whole-field `${VAR}`/`$VAR` env reference is allowed. Host rules and the proxy are inactive when outbound access is off |
+| `sandbox.userPolicy.network.extraCaCertificates` | unset | Absolute paths to public CA PEM files the local proxy and supported sandboxed processes trust in addition to system roots. Managed paths add to the user's list and cannot be removed by the user |
 | `sandbox.userPolicy.filesystem.deniedPaths` | `[]` | Denied paths. If the host can't enforce them (older Windows), the command fails rather than running with weaker protection |
 | `sandbox.userPolicy.seatbelt.keychainAccess` | `false` | macOS only; `settings.json` only (not in `/sandbox` or `/settings`) |
+
+Release notes only, none in the docs as of 2026-12-20: `sandbox.userPolicy.filesystem.enumeratePaths`
+(v1.0.108), `sandbox.userPolicy.capabilities` (`[]` opts out of Windows package queries, v1.0.115),
+`sandbox.userPolicy.seatbelt.extraMachLookups` (v1.0.115), and `sandbox.userPolicy.filesystem.platforms`
+(per-OS filesystem rules, v1.0.124).
 
 With no proxy set in sandbox settings, the local proxy takes its upstream proxy from the first
 non-empty of `HTTPS_PROXY`, `HTTP_PROXY`, `ALL_PROXY` on the host (only `http://` and `https://`
 proxies, not `socks5`). A host `NO_PROXY` match bypasses only that inherited upstream proxy; the
 local proxy still applies your host rules. A proxy set in sandbox settings ignores `NO_PROXY`.
 
-**Unresolved: local-network default.** The v1.0.99 release notes say the sandbox now allows local
-network access by default. The settings reference still lists `allowLocalNetwork` as `false`
-(table above), and no document says which is current. Run `/sandbox policy` to read the effective
-policy instead of assuming either.
+**Unresolved: local-network default.** The v1.0.99 release notes, and the CLI section of the
+"Configuring local sandbox settings" page, say **Allow local network** is on by default. The
+settings reference still lists `allowLocalNetwork` as `false` (source conflict as of 2026-12-20,
+recorded not resolved). Run `/sandbox policy` to read the effective policy instead of assuming
+either.
+
+On macOS and Linux the sandbox blocks direct connections so programs cannot avoid the local proxy;
+on Windows it relies on programs honoring the proxy settings. On macOS, localhost is reachable
+through the local proxy (release notes only: v1.0.112; not in the docs as of 2026-12-20).
 
 The `/sandbox` settings dialog suggests environment variables that may hold secrets and lets you
 add masking hosts before saving. Masking applies to commands, local MCP servers, and language
@@ -359,11 +413,12 @@ disable` turns sandboxing off for the current session only.
 - `"allow-auto-only"` — blocks full allow-all but permits assisted approval.
 - Unrecognized values fail closed to `"disable"`.
 - Managed `permissions.disableAssistedPermissionsMode: true` prevents users enabling assisted
-  permissions without disabling bypass mode (enterprise managed settings reference). The v1.0.104
-  release notes say Assisted Permissions no longer need experimental mode (release notes only). The
-  v1.0.94 release notes add that managed policy can keep
-  sessions in Manual Approval mode, and that a policy warning is shown when startup bypass flags
-  are suppressed by managed settings.
+  permissions without disabling bypass mode (enterprise managed settings reference). The docs
+  describe assisted permissions as a standard mode, not an experimental one (it left experimental
+  mode in v1.0.104). Managed policy can keep sessions in Manual Approval mode, a policy warning is
+  shown when startup bypass flags are suppressed by managed settings (release notes only: v1.0.94;
+  not in the docs as of 2026-12-20), `--yolo`/`--allow-all` warn when bypass mode is disabled, and ACP clients respect
+  `disableBypassPermissionsMode` (release notes only: v1.0.110, v1.0.115; not in the docs as of 2026-12-20).
 
 ## Managed permission rules (administrators)
 
@@ -404,45 +459,3 @@ agent network requests:
   refine requests already inside the boundary.
 - An empty list denies every domain request; an invalid list or entry is enforced as empty. Across
   managed sources it is an intersection.
-
-## Changes in v1.0.106–v1.0.125 (release notes only)
-
-From the github/copilot-cli release notes read on 2026-12-13; not checked against docs.github.com.
-
-- Assisted Permissions: judge calls count as agent requests, not separate premium requests (since
-  v1.0.104); Autopilot with Assisted Permissions no longer stops for prompts and reports actions it could
-  not take (v1.0.106, v1.0.108); can retry with another review model and reuse one-time approvals;
-  asks before SSH key installs, deploy keys and sudoers changes (v1.0.115); is not auto-approved for
-  actions matching an explicit enterprise `permissions.ask` rule (v1.0.119); can skip confirmation for
-  eligible local commits containing only changes made by Copilot's file tools (v1.0.119), deleting
-  unchanged tracked files and non-force pushes to eligible non-default branches (v1.0.118); in plan
-  mode a request to make changes is not treated as approval and Git branch or tag changes follow normal
-  shell approval (v1.0.117, v1.0.121); remote hosts you have not named require approval even for
-  read-only commands (v1.0.123); the `AUTO_APPROVAL` flag was removed and only managed policy can disable
-  the feature (v1.0.115).
-- `permissions.disableBypassPermissionsMode` is respected by ACP clients (v1.0.115); `--yolo`/`--allow-all`
-  show a warning when ignored because bypass mode is disabled (v1.0.110).
-- MCP deny rules match a server-advertised tool name, not only the sanitized name, even with
-  `--allow-all-tools`; MCP allow rules match advertised names such as `server(weather.lookup)`
-  (v1.0.108, v1.0.109). Approving an MCP server's tools does not also approve built-in requests when the
-  server name matches a built-in permission type (v1.0.117). Saved MCP tool approvals do not count as
-  sampling approvals (v1.0.121).
-- Permission prompts: URL prompts can approve every subdomain for the session (v1.0.109); extension
-  approval can be granted once for all folders or for folders under the current location's parent
-  (v1.0.120); Autopilot asks before launching each extension (v1.0.117); `copilot help permissions` uses
-  `shell(gh pr)` as its example and says only the first subcommand is part of the name (v1.0.110).
-- Scratch files under `/tmp` on macOS no longer trigger path prompts unless `--disallow-temp-dir` is set
-  (v1.0.111). Read-only shell auto-approval is tightened for heredocs, `case` statements and other
-  constructs (v1.0.125).
-- Sandbox: host allow/deny rules accept IPv4/IPv6 CIDR ranges (v1.0.109); `Sandbox extensions` setting
-  (v1.0.106); `sandbox.auth.git` masks the Git credential for the sandboxed HTTPS origin only, and
-  sandboxed traffic always goes through the built-in local proxy (v1.0.109); `readwritePaths` keeps Git
-  configuration and hooks read-only (v1.0.118); `allowDevToolAccess` covers more developer caches
-  (Azure CLI config, Hugo/Go caches, `npm_config_cache`, Swift, Bun, Windows pip.ini) (v1.0.106, v1.0.116,
-  v1.0.120); `allowLocalNetwork` applies to loopback only (v1.0.106); on macOS, sandbox rules block direct
-  TCP to local ports and localhost is reachable through the local proxy (v1.0.112); macOS Mach service
-  lookup and registration rules by name or prefix (v1.0.115, v1.0.125); blocked commands can offer
-  disabling the sandbox for the session when policy allows (v1.0.116); existing repository settings
-  files stay read-only to sandboxed commands in writable worktrees (v1.0.117); `/sandbox policy` shows
-  the GitHub account used by `gh` and extra CA certificate paths (v1.0.115, v1.0.118); per-platform
-  filesystem rules in `/sandbox` (v1.0.124).

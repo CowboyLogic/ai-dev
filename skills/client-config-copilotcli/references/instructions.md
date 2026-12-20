@@ -17,11 +17,15 @@ directories nested in the path of a file being worked on.
 | `AGENTS.md` | Repository-wide | Standard locations |
 | `CLAUDE.md` | Repository-wide | Standard locations; `.claude/CLAUDE.md` also read |
 | `GEMINI.md` | Repository-wide | Standard locations |
+| `.claude/rules/**/*.md` | Path-specific | Git root and cwd. Read like `.github/instructions` files; scope with `paths` (or `applyTo`) frontmatter |
 | Dirs in `COPILOT_CUSTOM_INSTRUCTIONS_DIRS` | Additional | Comma-separated; scanned for `AGENTS.md` and `*.instructions.md` |
 
 - `/instructions` shows discovered files and toggles individual ones; `copilot instruction list
-  [--json]` lists them from the terminal.
-- `--no-custom-instructions` disables loading `AGENTS.md` and related files.
+  [--json]` lists them from the terminal. The list also shows plugin rules that are off by default,
+  and external files whose `excludeAgent` value contains commas or whitespace (release notes only:
+  v1.0.110, v1.0.120; not in the docs as of 2026-12-20).
+- `--no-custom-instructions` disables loading `AGENTS.md` and related files; `/env` then reports
+  none loaded (release notes only: v1.0.120; not in the docs as of 2026-12-20).
 - `copilot init` or `/init` generates or improves `.github/copilot-instructions.md`
   (`/init suppress` hides the "No copilot instructions found" hint for the repo).
 
@@ -32,6 +36,8 @@ Identical copies are deduplicated; conflicting instructions resolve non-determin
 them. Path-specific files are included only when `applyTo` matches a file in context; files
 disabled via `/instructions` are excluded. Path-specific rules at the repository root and in the
 working directory are delivered automatically when the agent reads or edits a matching file.
+Malformed frontmatter no longer breaks instruction scoping (release notes only: v1.0.109; not in
+the docs as of 2026-12-20).
 
 ### Subagents
 
@@ -85,7 +91,7 @@ excludeAgent: "code-review"
 | Field | Description |
 |-------|-------------|
 | `applyTo` | Glob(s), comma-separated, e.g. `"**/*.ts,**/*.tsx"` |
-| `excludeAgent` | `"code-review"` or `"cloud-agent"` — excludes that GitHub.com agent; omitted = used by both |
+| `excludeAgent` | `"code-review"` or `"cloud-agent"` — excludes that GitHub.com agent; omitted = used by both. Copilot CLI also ignores a path-specific file with `excludeAgent: "cloud-agent"` |
 
 Glob quick reference: `*` (files in current dir), `**` or `**/*` (everything), `*.py` (current dir
 only), `**/*.py` (recursive), `src/*.py` (non-recursive in `src/`), `src/**/*.py` (recursive under
@@ -99,13 +105,3 @@ only), `**/*.py` (recursive), `src/*.py` (non-recursive in `src/`), `src/**/*.py
   security rules — short guidance relevant to nearly every task.
 - Skills: detailed task-specific procedures (see `skills.md`).
 - Avoid duplicating or contradicting content across instruction files.
-
-## Changes in v1.0.106–v1.0.125 (release notes only)
-
-From the github/copilot-cli release notes read on 2026-12-13; not checked against docs.github.com.
-
-- Project instructions can be read from `.claude/CLAUDE.md` (v1.0.115); `copilot help config` names the
-  `.claude/rules` instruction files (v1.0.108). Malformed frontmatter no longer breaks instruction
-  scoping (v1.0.109). `copilot instruction list` shows plugin rules that are off by default and external
-  files whose `excludeAgent` value contains commas or whitespace (v1.0.110, v1.0.120).
-  `--no-custom-instructions` makes `/env` report none loaded (v1.0.120).

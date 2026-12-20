@@ -59,9 +59,9 @@ directory, passing the input SVG path as the first argument.
 | `user-invocable` | boolean | No | Allow `/SKILL-NAME` (default `true`) |
 | `disable-model-invocation` | boolean | No | Prevent automatic invocation (default `false`) |
 
-**v1.0.99 release notes only:** a rule in `allowed-tools` keeps commas that appear inside its
-arguments instead of splitting there, and where a list's structure is ambiguous its unscoped rules
-now prompt instead of being granted. Prefer a YAML array over a comma list for rules with arguments.
+A rule in `allowed-tools` keeps commas that appear inside its arguments instead of splitting
+there, and where a list's structure is ambiguous its unscoped rules prompt instead of being granted
+(release notes only: v1.0.99; not in the docs as of 2026-12-20). Prefer a YAML array over a comma list for rules with arguments.
 
 > [!WARNING]
 > Only pre-approve `shell` or `bash` in `allowed-tools` for skills (and scripts) you have reviewed
@@ -75,6 +75,16 @@ now prompt instead of being granted. Prefer a YAML array over a comma list for r
 - Explicit: `Use the /frontend-design skill to ...` or just `/frontend-design`.
 - Disable without deleting: `disabledSkills` setting (user or repo), `/skills` toggle, or
   `copilot skill disable NAME`.
+  `disabledSkills`, `skills.disable` and `skills.enable` match names in any letter case, and
+  `disabledSkills` entries are left out of the budget warning and the reported skill list in
+  `copilot -p` and `--resume` (release notes only: v1.0.108, v1.0.123; not in the docs as of
+  2026-12-20).
+- `SKILL_CHAR_BUDGET` sets the prompt budget for skill information; the CLI warns once per session
+  when skill text is shortened or omitted (release notes only: v1.0.123, v1.0.124; not in the docs as
+  of 2026-12-20).
+- A path or URL in a prompt no longer loads a skill named after its first segment, and a warning
+  appears when a selected custom agent's configured skills are missing or fail to load (release
+  notes only: v1.0.108; not in the docs as of 2026-12-20).
 - `dynamicRetrieval: { "skills": false }` turns off embeddings-based retrieval for skills.
 
 ## Management
@@ -104,9 +114,9 @@ copilot skill remove my-skill
 - Adding a **directory** registers it as a custom skill source (no copy). Adding a **file or URL**
   copies it into the personal or project skills directory.
 - Only personal/project skills can be removed; plugin and built-in skills can only be disabled.
-  v1.0.121 release notes only: `copilot skill remove <name>` deletes project skills found in
-  `.agents/skills`, `.claude/skills` and the current directory's `.github/skills`, which can include
-  checked-in files you did not add. Run `copilot skill list` and check the path before removing, and
+  `copilot skill remove <name>` deletes project skills found in `.agents/skills`, `.claude/skills`
+  and the current directory's `.github/skills`, which can include checked-in files you did not add
+  (release notes only: v1.0.121; not in the docs as of 2026-12-20). Run `copilot skill list` and check the path before removing, and
   review `git status` afterwards.
 - `gh skill` (GitHub CLI) can also search, install, update, and publish skills.
 - The retired `copilot plugins install --skill` / `--skill` flags are replaced by `copilot skill`.
@@ -120,16 +130,3 @@ copilot skill remove my-skill
 | Best for | Detailed, task-specific guidance | Rules relevant to almost every task |
 | Loaded | When relevant, or `/skill-name` | Always |
 | Can bundle scripts | Yes | No |
-
-## Changes in v1.0.106–v1.0.125 (release notes only)
-
-From the github/copilot-cli release notes read on 2026-12-13; not checked against docs.github.com.
-
-- `disabledSkills`, `skills.disable` and `skills.enable` match names in any letter case (v1.0.108);
-  a path or URL in a prompt no longer loads a skill named after its first segment (v1.0.108);
-  `disabledSkills` entries are excluded from the budget warning and reported skill list in `copilot -p`
-  and `--resume` (v1.0.123).
-- `SKILL_CHAR_BUDGET` sets the prompt budget for skill info and the CLI warns when skill text is
-  shortened or omitted; budget warnings are not repeated within a session (v1.0.123, v1.0.124).
-- A warning appears when a selected custom agent's configured skills are missing or fail to load
-  (v1.0.108).
