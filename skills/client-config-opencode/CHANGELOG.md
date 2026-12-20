@@ -23,6 +23,7 @@ Basis unchanged: V2 2.6.6 and V1 1.19.6. No reference file changed, and no claim
 - Reconciliation is recorded per reference mapping, so a new mapping or a changed `covers` is unreconciled;
   a release window is also checked against the published releases, so a gap in the notes fails.
 - The `v1` release line is checked against npm's `opencode-ai` versions, as GitHub's release list can omit one.
+- The `v2` release line is checked against `opencode.ai/changelog.json`, which the cloud routine can reach.
 
 ## 2026-12-20 — v2.12 (release-notes-only labels re-checked; basis unchanged)
 

@@ -518,6 +518,18 @@ class ValidatorTest(unittest.TestCase):
             "inventory needs exactly repo, tag_prefix, type": lambda line: line.update(
                 inventory={"type": "github-tags", "repo": "o/r", "tag_prefix": ""}
             ),
+            "inventory needs exactly field, list, tag_prefix, type, url": lambda line: line.update(
+                inventory={"type": "json-list", "url": "https://opencode.ai/changelog.json"}
+            ),
+            "inventory.url must be an https URL": lambda line: line.update(
+                inventory={
+                    "type": "json-list",
+                    "url": "http://opencode.ai/changelog.json",
+                    "list": "releases",
+                    "field": "tag",
+                    "tag_prefix": "v",
+                }
+            ),
         }
         original = self.read(f"{CODEX}/sources.json")
         for message, change in changes.items():
