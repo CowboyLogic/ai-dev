@@ -1,8 +1,9 @@
 # Skills Reference
 
-A skill is a directory with a `SKILL.md` plus optional scripts and references. Codex starts with
-each skill's name, description, and file path, then loads the full `SKILL.md` only when it decides
-to use the skill (progressive disclosure). Skills follow the open agent skills standard
+A skill is a directory with a `SKILL.md` plus optional scripts and references. Codex starts with a
+list of skills and loads the full `SKILL.md` only when it decides to use one (progressive
+disclosure). Since 0.176.0 the CLI's initial list holds only each skill's name and path;
+descriptions are included only if you turn them back on (see [SKILL.md](#skillmd)). Skills follow the open agent skills standard
 (<https://agentskills.io>). Standalone skills work in Codex CLI and the IDE extension; skills
 bundled in plugins reach more surfaces.
 
