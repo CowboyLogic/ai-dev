@@ -6,11 +6,12 @@
 
 <!--
 One short paragraph: which skills or agents were refreshed and against what. Link the
-tracking issue. Write `Closes #N` only when coverage is complete: every source of every
-skill with a `sources.json` was fetched and is reconciled for each reference file it feeds
-and for the index (the last line under "Sources checked" says so). Otherwise keep `Refs #N`,
-so the issue stays open. Use no other closing keyword before the issue number, here or in a
-commit message.
+tracking issue. Write `Closes #N` only when coverage is complete for every skill in scope:
+each has a `sources.json`, and its table under "Sources checked" ends `Coverage complete`,
+which takes a full, successful `fetch` and every source reconciled for each reference file it
+feeds and for the index. A skill without a `sources.json` is never complete. Otherwise, and
+whenever a source is missing or unreachable, keep `Refs #N`, so the issue stays open. Use no
+other closing keyword before the issue number, here or in a commit message.
 -->
 
 Refs #
@@ -25,11 +26,11 @@ Refs #
 ## Sources checked
 
 <!--
-For each skill with a `sources.json`: replace the table and the coverage line below with
+For each skill with a `sources.json`, one table and coverage line: replace those below with
 the output of `python scripts/update-references.py report --format pr-table`, run before
 the staging folder is deleted. Replace each `TODO` with the reference files this refresh
 changed for that source, or `no`. Change no other cell. Every added claim must trace to a
-source listed in this section.
+source listed in this section. Never use content staged by a failed `fetch`.
 -->
 
 | Source URL | Fetched | Hash changed | Read in full | Reference file updated |
@@ -38,8 +39,8 @@ source listed in this section.
 
 Coverage <!-- "complete" or "INCOMPLETE", as the script printed it -->
 
-Sources outside the table (skills without a `sources.json`, inline links), with the date
-you checked each:
+Sources outside the tables (inline links, and everything checked for a skill without a
+`sources.json`, which is uncovered), with the date you checked each:
 
 -
 
@@ -60,8 +61,8 @@ docs. Record conflicts between sources instead of resolving them silently.
 For each skill with a `sources.json`: the `fetch` and `release-notes` commands you ran (with
 the window for each release line), then the counts and the unreconciled sources from
 `python scripts/update-references.py report`. List every source that was not fetched or not
-reconciled, and write "None" only if there is none. N/A if no skill in scope has a
-`sources.json`.
+reconciled, and name each skill in scope without a `sources.json` as uncovered. Write "None"
+only if there is neither.
 -->
 
 -
@@ -110,7 +111,7 @@ benchmark you did not re-run). Write "None" only if it is true.
   - harness: the matching `docs/harness/` pages
 - [ ] `fetch` and `release-notes` exited 0, and the `state` changes in `sources.json` are committed (N/A without a `sources.json`)
 - [ ] Source URLs were checked and resolve
-- [ ] `Closes #N` is used only with complete coverage; otherwise `Refs #N`, with the missing sources listed
+- [ ] `Closes #N` is used only with complete coverage for every skill in scope; otherwise `Refs #N`, with the missing and uncovered sources listed
 - [ ] No hardcoded secrets or tokens
 - [ ] Only the files this refresh changed are staged
 

@@ -158,16 +158,20 @@ Every run produces a PR, because the verification date and basis change every ru
 
 ### Coverage decides `Closes` or `Refs`
 
-Coverage is **complete** only when, for every skill in scope that has a `sources.json`
-(today the client-config skill), the last `fetch` was a full one (no `--ref`), every source
-was fetched (0 `failed`) and every mapping of every source is reconciled, to each reference
-file it feeds and to the index (0 `new`, 0 `changed`). The last line of
-`report --format pr-table` says whether it is.
+Coverage is **complete** only when it is complete for every skill in scope. A skill's is
+complete when it has a `sources.json`, its last `fetch` succeeded and was a full one (no
+`--ref`), so every source was fetched (0 `failed`), and every mapping of every source is
+reconciled, to each reference file it feeds and to the index (0 `new`, 0 `changed`). The
+last line of that skill's `report --format pr-table` says so. A skill without a
+`sources.json` is never complete, however its sources were checked. Never use content staged
+by a failed `fetch`.
 
 - Complete: the PR body says `Closes #<issue>`.
-- Otherwise: it says `Refs #<issue>`, the issue stays open, and the PR body and the final
-  report list every source that was not fetched or not reconciled, with the mappings still
-  pending. A partial refresh is still worth a PR; it does not finish the issue.
+- Otherwise: it says `Refs #<issue>` and the issue stays open, also when a source is missing
+  or unreachable. The PR body and the final report list every source that was not fetched or
+  not reconciled, with the mappings still pending, and, as uncovered, the sources checked by
+  hand for a skill without a `sources.json`. A partial refresh is still worth a PR; it does
+  not finish the issue.
 
 Put no other closing keyword (`close`, `fix`, `resolve` or a variant) before the issue
 number in the PR body or a commit message: GitHub acts on it even in "does not close #12".
@@ -225,9 +229,9 @@ run:
   report it as a deferral in the final report instead of posting it, and leave its thread
   unresolved, saying so. The PR is then unfinished, not ready.
 - **Draft state.** The PR must not be a draft unless the routine said draft.
-- **Coverage.** Merge readiness also requires complete coverage (section 5). A PR with any
-  source not fetched or not reconciled is never reported ready, whatever its checks and
-  threads say: report it as unfinished and list those sources. If a review cycle runs
+- **Coverage.** Merge readiness also requires complete coverage (section 5). A PR without it
+  is never reported ready, whatever its checks and threads say: report it as unfinished and
+  list the missing and uncovered sources. If a review cycle runs
   `reconcile`, regenerate the table and update the body's table and `Closes` or `Refs` line.
 - **Conflicts.** Check `git merge-tree --write-tree origin/main HEAD` exits 0 after
   `git fetch origin +refs/heads/main:refs/remotes/origin/main`. If it conflicts, merge
@@ -240,6 +244,6 @@ Also post this as a final comment on the PR (the maintainer reads the PR, not th
 and update the PR body if the review cycles changed its content. Then delete the staging
 folder.
 State: client and version, issue and PR links, whether the PR is draft or ready, whether it says
-`Closes` or `Refs`, every source not fetched or not reconciled (or "none"), review cycles
+`Closes` or `Refs`, every source not fetched, not reconciled or uncovered (or "none"), review cycles
 used, fixes (with commits), refutations, deferrals, and the merge-readiness result with
 anything unverified.
