@@ -11,6 +11,8 @@ Basis unchanged: Codex CLI 0.177.4. No reference file changed, and no claim was 
 - `scripts/update-references.py` is now the script the four client-config skills share: `fetch`,
   `release-notes`, `reconcile` and `report`. Fetching a source no longer counts as reviewing it,
   and a run with a failed URL keeps and records nothing. Python 3.10 or later.
+- `scripts/update-references.py report --format pr-table` prints the "Sources checked" table of a
+  weekly refresh PR.
 - `SKILL.md`: the self-update procedure is the shared one, with the installed-CLI check under
   "Client-specific checks".
 - No source has a reconciled baseline yet, so the first refresh reads every source.

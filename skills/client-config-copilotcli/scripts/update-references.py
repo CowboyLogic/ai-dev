@@ -10,13 +10,16 @@ Commands (the manifest is ``sources.json`` in the skill folder):
     update-references.py fetch [--ref references/<file>.md]
     update-references.py release-notes --line <name> --from <version> --to <version>
     update-references.py reconcile (--url <url>... | --ref references/<file>.md...)
-    update-references.py report
+    update-references.py report [--format pr-table]
 
 ``fetch`` stages every source and writes a coverage report. It records only what was
 fetched. Reconciliation is recorded for each mapping of a source, to a reference file or to
 the index: a mapping stays unreconciled until ``reconcile`` says it has been checked against
 the fetched body and the reference's current ``covers`` text. A fetch with any failed URL
 keeps nothing and records nothing.
+
+``report --format pr-table`` prints one row per source for a refresh PR: what the last
+fetch got and which of it is reconciled, then whether coverage is complete.
 
 ``release-notes`` stages the raw notes of every stable version after ``--from`` up to and
 including ``--to``. Every line is checked against its ``inventory`` of published releases
@@ -307,10 +310,11 @@ def review_status(
     return ("changed" if any(key in reconciled for key in mappings) else "new"), pending
 
 
-def render_coverage(skill: str, heading: str, rows: list[dict]) -> str:
-    def cell(value: object) -> str:
-        return str(value).replace("|", r"\|") if value not in (None, "", []) else "-"
+def cell(value: object) -> str:
+    return str(value).replace("|", r"\|") if value not in (None, "", []) else "-"
 
+
+def render_coverage(skill: str, heading: str, rows: list[dict]) -> str:
     lines = [
         f"# Coverage: {skill}",
         "",
@@ -503,14 +507,58 @@ def reconcile(manifest_path: Path, urls: list[str] | None, refs: list[str] | Non
     return 0
 
 
-def report(manifest_path: Path, staging: Path) -> int:
+def render_pr_table(manifest: dict, last: dict[str, dict], heading: str) -> str:
+    """A PR's "Sources checked" table: only what the last fetch got counts as covered."""
+    state = manifest.get("state", {})
+    sources = references_by_url(manifest)
+    lines = [
+        heading,
+        "",
+        "| Source URL | Fetched | Hash changed | Read in full | Reference file updated |",
+        "|---|---|---|---|---|",
+    ]
+    not_fetched = not_reconciled = 0
+    for url, feeds in sources.items():
+        row = last.get(url, {})
+        sha = row.get("sha256")
+        fetched = "yes" if sha else "FAILED" if row.get("error") else "no"
+        changed = {"new": "new", "changed": "yes", "unchanged": "no"}.get(row.get("status"))
+        accepted = state.get(url, {}).get("reconciled", {})
+        read = bool(sha) and accepted.get("sha256") == sha
+        not_fetched += not sha
+        not_reconciled += bool(sha) and not read
+        when = f"yes ({accepted.get('on')})" if read else "no"
+        update = f"TODO ({', '.join(feeds)})" if feeds else "-"
+        lines.append(
+            f"| {cell(url)} | {fetched} | {cell(changed)} | {cell(when)} | {cell(update)} |"
+        )
+    if not_fetched or not_reconciled:
+        verdict = (
+            f"INCOMPLETE: of {len(sources)} source(s), {not_fetched} not fetched and "
+            f"{not_reconciled} fetched but not reconciled."
+        )
+    else:
+        verdict = f"complete: all {len(sources)} source(s) fetched and reconciled."
+    lines += ["", f"Coverage {verdict}"]
+    return "\n".join(lines) + "\n"
+
+
+def report(manifest_path: Path, staging: Path, form: str = "coverage") -> int:
     manifest = load_manifest(manifest_path)
     try:
         run = json.loads((staging / "coverage.json").read_text(encoding="utf-8"))
         last = {row["url"]: row for row in run["sources"]}
         heading = f"Last staged run: {run['date']}, {'succeeded' if run['ok'] else 'FAILED'}."
+        scope = run.get("ref")
     except (OSError, ValueError, KeyError, TypeError):
-        last, heading = {}, "No staged run; statuses come from the manifest."
+        last, heading, scope = {}, "No staged run; statuses come from the manifest.", None
+    if form == "pr-table":
+        if not last:
+            heading = "No staged run, so no source counts as fetched."
+        elif scope:
+            heading += f" Limited to {scope}."
+        print(render_pr_table(manifest, last, heading), end="")
+        return 0
     state = manifest.get("state", {})
     rows = []
     for url, feeds in references_by_url(manifest).items():
@@ -934,7 +982,13 @@ def main(argv: list[str] | None = None) -> int:
     target = accept.add_mutually_exclusive_group(required=True)
     target.add_argument("--url", nargs="+", action="extend")
     target.add_argument("--ref", nargs="+", action="extend")
-    commands.add_parser("report", parents=[common], help="print the coverage report")
+    summary = commands.add_parser("report", parents=[common], help="print the coverage report")
+    summary.add_argument(
+        "--format",
+        choices=("coverage", "pr-table"),
+        default="coverage",
+        help="pr-table: the 'Sources checked' table for a refresh PR",
+    )
     args = parser.parse_args(argv)
 
     manifest = args.manifest or Path(__file__).resolve().parents[1] / MANIFEST_NAME
@@ -946,7 +1000,7 @@ def main(argv: list[str] | None = None) -> int:
             return release_notes(manifest, staging, args.line, args.start, args.end)
         if args.command == "reconcile":
             return reconcile(manifest, args.url, args.ref)
-        return report(manifest, staging)
+        return report(manifest, staging, args.format)
     except ManifestError as error:
         print(f"ERROR: {error}", file=sys.stderr)
         return 2
