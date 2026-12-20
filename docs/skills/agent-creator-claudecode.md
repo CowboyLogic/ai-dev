@@ -17,7 +17,8 @@ Claude Code ignores frontmatter fields it does not recognize and skips some malf
 without telling the session, so a misspelled field looks exactly like a working agent. The
 skill gives an agent a workflow for planning, writing, validating, and testing a subagent,
 and loads detailed reference material only when the task needs it. It bundles a validator
-script for agent files.
+script for agent files, and a script that stages the upstream Claude Code documentation for a
+refresh and tracks which sources have been reconciled with the reference files.
 
 **Topics covered:**
 

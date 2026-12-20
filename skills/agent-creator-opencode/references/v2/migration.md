@@ -3,8 +3,8 @@
 Field-by-field mapping for converting V1 agent definitions to the native V2
 format.
 
-**Sources (checked 2026-12-20, V2 2.6.6):** <https://opencode.ai/v2/docs/migrate-v1/> ·
-<https://opencode.ai/v2/docs/agents/> · <https://opencode.ai/v2/docs/permissions/>
+**Sources (checked 2026-12-20, V2 2.6.6):** <https://opencode.ai/docs/migrate-v1/> ·
+<https://opencode.ai/docs/agents/> · <https://opencode.ai/docs/permissions/>
 
 Load this file when converting an existing V1 agent, or when a user on V1 asks
 what changes in V2.

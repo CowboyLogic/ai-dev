@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "index": "https://learn.chatgpt.com/docs/llms.txt",
+  "release_notes": {},
+  "references": {
+    "references/config-reference.md": {
+      "covers": "Agent TOML fields, what Codex applies from a role file and what it ignores, the [agents] table, [agents.<name>] role tables, built-in agents, model and effort resolution, sandbox and approval inheritance, invocation",
+      "urls": [
+        "https://learn.chatgpt.com/docs/agent-configuration/subagents.md",
+        "https://learn.chatgpt.com/docs/config-file/config-reference.md",
+        "https://raw.githubusercontent.com/openai/codex/rust-v0.166.0/codex-rs/core/src/agent/role.rs",
+        "https://raw.githubusercontent.com/openai/codex/rust-v0.166.0/codex-rs/core/src/agent/role_tests.rs",
+        "https://raw.githubusercontent.com/openai/codex/rust-v0.166.0/codex-rs/core/src/agent/child_config.rs",
+        "https://raw.githubusercontent.com/openai/codex/rust-v0.166.0/codex-rs/config/src/config_toml.rs"
+      ]
+    }
+  },
+  "authored": {
+    "references/agent-examples.md": "Example agent files written for this skill.",
+    "references/troubleshooting.md": "Symptom-to-cause tables written for this skill from codex doctor observations; it cites no upstream page."
+  }
+}

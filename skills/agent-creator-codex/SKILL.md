@@ -33,9 +33,8 @@ The 0.167.0-0.177.4 release notes list no role-file changes (they add multi-agen
 `features.multi_agent` in favor of `agents.enabled`, though the published docs still list it as Stable
 as of 2026-12-20), and those binaries were not run.
 
-Official docs: <https://developers.openai.com/codex/subagents> (redirects to
-`learn.chatgpt.com/docs/agent-configuration/subagents`). Config keys:
-<https://developers.openai.com/codex/config-reference>.
+Official docs: <https://learn.chatgpt.com/docs/agent-configuration/subagents>. Config keys:
+<https://learn.chatgpt.com/docs/config-file/config-reference>.
 
 ---
 
@@ -352,6 +351,58 @@ Load `references/troubleshooting.md` for the full symptom-to-cause table. Most c
 
 | Resource | URL |
 |---|---|
-| Subagents | <https://developers.openai.com/codex/subagents> |
-| Config reference | <https://developers.openai.com/codex/config-reference> |
-| AGENTS.md | <https://developers.openai.com/codex/guides/agents-md> |
+| Subagents | <https://learn.chatgpt.com/docs/agent-configuration/subagents> |
+| Config reference | <https://learn.chatgpt.com/docs/config-file/config-reference> |
+| AGENTS.md | <https://learn.chatgpt.com/docs/agent-configuration/agents-md> |
+
+---
+
+## Self-update procedure
+
+<!-- self-update:start -->
+
+When the user asks you to **update**, **refresh** or **sync** this skill, work from the
+skill folder. `sources.json` lists the sources each reference file is built from and the
+release lines to read. The script needs Python 3.10 or later and network access.
+
+1. **Fetch.** Run `python scripts/update-references.py fetch`. It must exit 0. A run with
+   any failed URL keeps nothing and records nothing, so never work from a partial set. The
+   script prints the path of the coverage report, `coverage.md`.
+2. **Release notes.** For each line under `release_notes` in `sources.json` that has a
+   stable release newer than this skill's recorded basis, run
+   `python scripts/update-references.py release-notes --line <name> --from <basis> --to <version>`.
+   It must exit 0. If it fails, stop and report why. Never substitute a summarizing web fetch.
+3. **Read.** Open `coverage.md`. Read the staged body of each `new` or `changed` source in
+   full, alongside every reference file it feeds, and read the staged release notes. The
+   index feeds no reference file; use it to find pages `sources.json` doesn't cover yet.
+4. **Update.** Update each affected reference file, or decide that no change is needed. Keep
+   the existing structure and style, and change only what the sources change.
+5. **Reconcile.** Only after step 4 is done for a source, the index included, run
+   `python scripts/update-references.py reconcile --url <url>...`. A source that feeds
+   several reference files is done only when each of them has been checked.
+   `reconcile --ref references/<file>.md` reconciles every URL of that file, shared ones
+   included, so use it only when those are done too.
+6. **Label.** Label a claim that rests on release notes alone inline, in the format the
+   reference files already use, with the version that introduced it.
+7. **Record.** Update the version basis and verification date in `README.md`, and in
+   `SKILL.md` where it states them, and add a `CHANGELOG.md` entry.
+8. **Report.** Run `python scripts/update-references.py report`, delete the staging folder
+   that holds `coverage.md`, and tell the user what changed and which sources are still
+   unreconciled.
+
+<!-- self-update:end -->
+
+### Client-specific checks
+
+- `release_notes` is empty here. Codex's release line is in the `client-config-codex`
+  skill's `sources.json`; apply the notes it stages to this skill too. Notes that list no
+  role-file change don't show that there is none: check the sources.
+- Add a documentation page to `sources.json` by its Markdown twin, the `learn.chatgpt.com`
+  page URL with `.md`.
+- Role-file behavior comes from Codex source files pinned to a tag in their
+  `raw.githubusercontent.com` URL. A pinned file never changes, so to check a newer release
+  change the tag in those URLs, delete the old URLs' `state` entries, and run `fetch` again.
+- Sync the known keys and enum values in `scripts/validate-agent.py` with the updated
+  references.
+- Files listed under `authored` in `sources.json` have no upstream page, so no fetch flags
+  them. Check them against every change you make to a mapped reference.

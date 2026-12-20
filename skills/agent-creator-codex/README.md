@@ -84,5 +84,5 @@ It cannot know which models your account can use; run `codex debug models`.
 
 | Resource | URL |
 |---|---|
-| Subagents | <https://developers.openai.com/codex/subagents> |
-| Config reference | <https://developers.openai.com/codex/config-reference> |
+| Subagents | <https://learn.chatgpt.com/docs/agent-configuration/subagents> |
+| Config reference | <https://learn.chatgpt.com/docs/config-file/config-reference> |

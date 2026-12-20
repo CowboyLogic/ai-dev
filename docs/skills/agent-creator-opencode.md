@@ -17,7 +17,9 @@ permission model, V1 → V2 migration, model and variant selection, and subagent
 OpenCode V1 and V2 use different field names and different permission models for the same
 concepts, and a single agent must be entirely one format. The skill picks the format version
 first, then guides the agent through writing and testing the definition, and loads reference
-material by version and task rather than all at once.
+material by version and task rather than all at once. It also bundles a script that stages the
+upstream OpenCode, GitHub and models.dev sources for a refresh and tracks which of them have been
+reconciled with the reference files.
 
 **Topics covered:**
 

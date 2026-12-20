@@ -16,7 +16,9 @@ subagents, hooks, and MCP servers.
 
 A single agent profile can run on several Copilot surfaces, but many properties only work on
 some of them. The skill gives an agent a step-by-step workflow for planning, writing, and
-testing a profile, and loads detailed reference material only when the task needs it.
+testing a profile, and loads detailed reference material only when the task needs it. It also
+bundles a script that stages the upstream GitHub and VS Code documentation for a refresh and
+tracks which sources have been reconciled with the reference files.
 
 **Topics covered:**
 

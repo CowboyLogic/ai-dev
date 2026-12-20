@@ -2,6 +2,19 @@
 
 Changes to the `agent-creator-codex` skill, newest first.
 
+## 2026-12-20 — v1.1 (source manifest, fetch script and self-update procedure; basis unchanged)
+
+Basis unchanged: Codex CLI 0.177.4. No claim was re-verified.
+
+- `sources.json` maps the config reference to the subagents and config reference pages and to
+  four Codex source files at `rust-v0.166.0`, and lists the examples and troubleshooting as
+  written here.
+- Documentation links point to `learn.chatgpt.com`, where `developers.openai.com/codex`
+  redirects.
+- `scripts/update-references.py` and the self-update procedure in `SKILL.md` are the ones the
+  client-config skills share. Python 3.10 or later.
+- No source has a reconciled baseline yet, so the first refresh reads every source.
+
 ## 2026-12-20 — v1.0 (changelog started at the current basis)
 
 Basis: Codex CLI 0.177.4 (released 2026-12-12; last verified 2026-12-13). Role-file behavior comes

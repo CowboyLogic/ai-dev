@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "index": "https://docs.github.com/en/copilot/how-tos/copilot-cli",
+  "release_notes": {},
+  "references": {
+    "references/frontmatter-reference.md": {
+      "covers": "Agent profile frontmatter properties, per-surface compatibility, models and reasoning effort, subagents, handoffs, hooks, MCP servers, the Claude agent format, naming conflicts and processing rules, moving a Local agent to the Copilot harness",
+      "urls": [
+        "https://docs.github.com/en/copilot/reference/custom-agents-configuration",
+        "https://docs.github.com/en/copilot/concepts/customizations/custom-agents",
+        "https://docs.github.com/en/copilot/how-tos/copilot-on-github/customize-copilot/customize-cloud-agent/create-custom-agents",
+        "https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-command-reference",
+        "https://docs.github.com/en/copilot/reference/hooks-reference",
+        "https://docs.github.com/en/copilot/reference/ai-models/supported-models",
+        "https://raw.githubusercontent.com/microsoft/vscode-docs/main/docs/agent-customization/custom-agents.md",
+        "https://raw.githubusercontent.com/microsoft/vscode-docs/main/docs/agents/reference/custom-agent-file-reference.md",
+        "https://raw.githubusercontent.com/microsoft/vscode-docs/main/docs/agents/run/subagents.md",
+        "https://raw.githubusercontent.com/microsoft/vscode-docs/main/docs/agent-customization/migrate-customizations.md",
+        "https://raw.githubusercontent.com/microsoft/vscode-docs/main/docs/agent-customization/hooks.md",
+        "https://raw.githubusercontent.com/microsoft/vscode-docs/main/docs/agents/reference/hooks-reference.md",
+        "https://raw.githubusercontent.com/microsoft/vscode-docs/main/docs/agent-customization/language-models.md"
+      ]
+    },
+    "references/tools-reference.md": {
+      "covers": "tools syntax, cross-platform aliases, VS Code tool names and deprecated tool sets, MCP namespacing, out-of-the-box MCP servers, tool references in the agent body",
+      "urls": [
+        "https://docs.github.com/en/copilot/reference/custom-agents-configuration",
+        "https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-command-reference",
+        "https://raw.githubusercontent.com/microsoft/vscode-docs/main/docs/agents/reference/tools-reference.md",
+        "https://raw.githubusercontent.com/microsoft/vscode-docs/main/docs/agent-customization/migrate-customizations.md"
+      ]
+    }
+  },
+  "authored": {
+    "references/prompt-writing-guide.md": "Prompt writing guidance written for this skill.",
+    "references/cloud-agent-with-mcp-example.agent.md": "Example agent profile written for this skill.",
+    "references/user-profile-agent-example.agent.md": "Example agent profile written for this skill.",
+    "references/workspace-agent-example.agent.md": "Example agent profile written for this skill."
+  }
+}

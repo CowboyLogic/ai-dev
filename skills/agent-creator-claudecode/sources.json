@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "index": "https://code.claude.com/docs/llms.txt",
+  "release_notes": {},
+  "references": {
+    "references/frontmatter-reference.md": {
+      "covers": "Subagent frontmatter fields and allowed values, per-scope field support, the --agents JSON flag, running an agent file as the session",
+      "urls": [
+        "https://code.claude.com/docs/en/sub-agents.md"
+      ]
+    },
+    "references/tools-reference.md": {
+      "covers": "Built-in tool names, tools removed from subagents and background subagents, forks, allowlist and denylist, MCP patterns, spawn restrictions and nesting limits, permission modes, built-in agents",
+      "urls": [
+        "https://code.claude.com/docs/en/sub-agents.md",
+        "https://code.claude.com/docs/en/tools-reference.md"
+      ]
+    },
+    "references/troubleshooting.md": {
+      "covers": "Symptom-to-cause tables for loading, YAML, ignored fields, tools, permission modes, models, delegation, hooks and MCP, memory, skills, isolation and --agents errors",
+      "urls": [
+        "https://code.claude.com/docs/en/sub-agents.md",
+        "https://code.claude.com/docs/en/errors.md"
+      ]
+    }
+  },
+  "authored": {
+    "references/prompt-writing-guide.md": "Prompt and description writing guidance written for this skill.",
+    "references/read-only-agent-example.md": "Example agent written for this skill.",
+    "references/worktree-implementer-example.md": "Example agent and hook script written for this skill."
+  }
+}

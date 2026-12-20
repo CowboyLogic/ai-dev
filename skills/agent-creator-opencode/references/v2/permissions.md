@@ -3,9 +3,9 @@
 The native V2 `permissions` array: rule shape, matching, actions, defaults, and
 policies.
 
-**Sources (checked 2026-12-20, V2 2.6.6):** <https://opencode.ai/v2/docs/permissions/> ·
-<https://opencode.ai/v2/docs/tools/> · <https://opencode.ai/v2/docs/policies/> ·
-<https://opencode.ai/v2/docs/skills/>
+**Sources (checked 2026-12-20, V2 2.6.6):** <https://opencode.ai/docs/permissions/> ·
+<https://opencode.ai/docs/tools/> · <https://opencode.ai/docs/policies/> ·
+<https://opencode.ai/docs/skills/>
 
 Load this file when writing V2 permission rules. For V1 `permission` maps, load
 `../v1/permissions.md`. For converting V1 maps to V2 rules, load `migration.md`.

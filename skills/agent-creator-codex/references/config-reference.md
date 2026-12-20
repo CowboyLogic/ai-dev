@@ -1,7 +1,7 @@
 # Codex Agent Configuration Reference
 
-Sources: <https://developers.openai.com/codex/subagents> and
-<https://developers.openai.com/codex/config-reference>, the Codex source at tag
+Sources: <https://learn.chatgpt.com/docs/agent-configuration/subagents> and
+<https://learn.chatgpt.com/docs/config-file/config-reference>, the Codex source at tag
 `rust-v0.163.0`, plus load behavior observed with `codex doctor` against test agent files on
 codex-cli 0.163.0. Re-verify when the CLI version moves on.
 

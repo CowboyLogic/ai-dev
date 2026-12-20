@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "index": "https://opencode.ai/docs/llms.txt",
+  "release_notes": {},
+  "references": {
+    "references/models.md": {
+      "covers": "Model ID format, variants, GitHub Copilot model IDs, retired and extreme-cost models, recommended picks, other providers, inheritance defaults",
+      "urls": [
+        "https://docs.github.com/en/copilot/reference/ai-models/supported-models",
+        "https://docs.github.com/en/copilot/reference/ai-models/model-comparison",
+        "https://models.dev/api.json",
+        "https://opencode.ai/v1/docs/models/",
+        "https://opencode.ai/docs/models/"
+      ]
+    },
+    "references/v1/properties.md": {
+      "covers": "V1 agent properties, Markdown and JSON formats",
+      "urls": [
+        "https://opencode.ai/v1/docs/agents/",
+        "https://opencode.ai/v1/docs/permissions/",
+        "https://opencode.ai/v1/docs/config/",
+        "https://opencode.ai/config.json"
+      ]
+    },
+    "references/v1/permissions.md": {
+      "covers": "V1 permission map: syntax, pattern matching, keys, defaults, external directories, task permissions, merging",
+      "urls": [
+        "https://opencode.ai/v1/docs/permissions/",
+        "https://opencode.ai/v1/docs/agents/",
+        "https://opencode.ai/v1/docs/tools/",
+        "https://opencode.ai/config.json"
+      ]
+    },
+    "references/v2/agents.md": {
+      "covers": "V2 agent file locations, formats, fields, built-in and default agents, merging",
+      "urls": [
+        "https://opencode.ai/docs/agents/",
+        "https://opencode.ai/docs/config/",
+        "https://opencode.ai/docs/models/",
+        "https://opencode.ai/docs/tools/",
+        "https://opencode.ai/docs/migrate-v1/"
+      ]
+    },
+    "references/v2/permissions.md": {
+      "covers": "V2 permissions array: rule shape, evaluation, matching, actions, defaults, external directories, approvals, policies",
+      "urls": [
+        "https://opencode.ai/docs/permissions/",
+        "https://opencode.ai/docs/tools/",
+        "https://opencode.ai/docs/policies/",
+        "https://opencode.ai/docs/skills/"
+      ]
+    },
+    "references/v2/migration.md": {
+      "covers": "Converting V1 agents and permissions to V2",
+      "urls": [
+        "https://opencode.ai/docs/migrate-v1/",
+        "https://opencode.ai/docs/agents/",
+        "https://opencode.ai/docs/permissions/"
+      ]
+    }
+  },
+  "authored": {
+    "references/v1/examples.md": "Example V1 agents written for this skill.",
+    "references/v2/examples.md": "Example V2 agents written for this skill."
+  }
+}

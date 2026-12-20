@@ -15,7 +15,9 @@ in `.codex/agents/` or `~/.codex/agents/`.
 A Codex agent has no Markdown body: its instructions are a field in the TOML file. Codex also
 delegates only when asked, and it applies only a bounded set of keys from an agent file. The
 skill gives an agent a workflow for planning, writing, validating, and testing a Codex agent,
-and loads detailed reference material only when the task needs it.
+and loads detailed reference material only when the task needs it. It also bundles a script that
+stages the upstream Codex documentation and source files for a refresh and tracks which sources
+have been reconciled with the reference files.
 
 **Topics covered:**
 
