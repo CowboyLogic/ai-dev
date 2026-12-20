@@ -556,13 +556,16 @@ def render_pr_table(manifest: dict, run: dict, heading: str) -> str:
             f"{cell(update)} |"
         )
     failed = run.get("ok") is False
-    if failed or not_fetched or not_reconciled:
+    scope = run.get("ref")
+    if failed or scope or not_fetched or not_reconciled:
         verdict = (
             f"INCOMPLETE: of {len(sources)} source(s), {not_fetched} not fetched and "
             f"{not_reconciled} fetched but not reconciled."
         )
         if failed:
             verdict += " The last fetch failed."
+        if scope:
+            verdict += f" The last fetch was limited to {scope}; run a full one."
     else:
         verdict = f"complete: all {len(sources)} source(s) fetched and reconciled."
     lines += ["", f"Coverage {verdict}"]
