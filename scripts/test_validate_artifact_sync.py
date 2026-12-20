@@ -31,6 +31,7 @@ LANE_MIRROR = "agents/lane-topology/copilot/conductor.agent.md"
 LANE_HARNESS = "harness/opencode-lane/opencode.jsonc"
 UPDATER = "scripts/update-references.py"
 CODEX = "skills/client-config-codex"
+OPENCODE_CREATOR = "skills/agent-creator-opencode"
 
 
 def build_template(dest: Path) -> None:
@@ -565,6 +566,52 @@ class ValidatorTest(unittest.TestCase):
         text = self.read(f"{CODEX}/SKILL.md")
         self.write(f"{CODEX}/SKILL.md", text.replace("### Client-specific checks", "### Other"))
         self.assert_fails_with("no 'Client-specific checks' section")
+
+    # -- 8. the same checks for every skill that has a manifest ---------------
+
+    def test_agent_creator_skills_are_copied_with_their_manifests(self) -> None:
+        for client in ("claudecode", "codex", "copilot", "opencode"):
+            self.assertTrue((self.root / f"skills/agent-creator-{client}/sources.json").is_file(), client)
+
+    def test_agent_creator_unmapped_nested_reference_fails(self) -> None:
+        self.write(f"{OPENCODE_CREATOR}/references/v2/extra.md", "# Extra\n")
+        self.assert_fails_with("unmapped reference files: references/v2/extra.md")
+
+    def test_agent_creator_mismatched_script_copy_fails(self) -> None:
+        path = self.root / OPENCODE_CREATOR / UPDATER
+        path.write_bytes(path.read_bytes() + b"\n# local edit\n")
+        self.assert_fails_with(f"{OPENCODE_CREATOR}/{UPDATER} differs from scripts/update_references.py")
+
+    def test_agent_creator_self_update_block_drift_fails(self) -> None:
+        text = self.read(f"{OPENCODE_CREATOR}/SKILL.md")
+        self.assertIn("It must exit 0.", text)
+        self.write(f"{OPENCODE_CREATOR}/SKILL.md", text.replace("It must exit 0.", "It may exit 0.", 1))
+        self.assert_fails_with(f"{OPENCODE_CREATOR}/SKILL.md self-update block differs")
+
+    def test_agent_creator_without_self_update_block_fails(self) -> None:
+        text = self.read(f"{OPENCODE_CREATOR}/SKILL.md")
+        self.write(f"{OPENCODE_CREATOR}/SKILL.md", text.split("## Self-update procedure")[0])
+        self.assert_fails_with(f"{OPENCODE_CREATOR}/SKILL.md needs one self-update start marker")
+
+    def test_agent_creator_without_client_specific_checks_fails(self) -> None:
+        text = self.read(f"{OPENCODE_CREATOR}/SKILL.md")
+        self.write(f"{OPENCODE_CREATOR}/SKILL.md", text.replace("### Client-specific checks", "### Other"))
+        self.assert_fails_with(f"{OPENCODE_CREATOR}/SKILL.md has no 'Client-specific checks' section")
+
+    def test_any_skill_with_a_manifest_gets_every_check(self) -> None:
+        skill = "skills/git-commit-messages"
+        manifest = {
+            "schema_version": 1,
+            "index": "https://example.test/llms.txt",
+            "release_notes": {},
+            "references": {},
+            "authored": {},
+        }
+        self.write(f"{skill}/sources.json", json.dumps(manifest) + "\n")
+        result = self.run_validator()
+        self.assert_fails_cleanly(result)
+        self.assertIn(f"{skill}/{UPDATER} differs from scripts/update_references.py", result.stdout)
+        self.assertIn(f"{skill}/SKILL.md needs one self-update start marker", result.stdout)
 
 
 if __name__ == "__main__":
