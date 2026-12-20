@@ -934,5 +934,14 @@ class StandardTest(unittest.TestCase):
         self.assertIn(f"CLOSED GAP, delete its exception: {DEMO} file:sources.json (#183)", self.assert_passes())
 
 
+class RepositoryStandardTest(unittest.TestCase):
+    def test_a_pass_with_gaps_prints_them(self) -> None:
+        result = subprocess.run(
+            [sys.executable, str(REPO / "scripts" / SCRIPT_NAME)], capture_output=True, text=True
+        )
+        self.assertEqual(result.returncode, 0, result.stdout)
+        self.assertRegex(result.stdout, r"KNOWN GAP client-config-codex script:validator \(#\d+\)")
+
+
 if __name__ == "__main__":
     unittest.main()

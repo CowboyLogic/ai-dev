@@ -2,7 +2,12 @@
 
 Covers the Codex configuration directory, `config.toml` layers, profile files, project trust,
 model providers, feature flags, telemetry and notifications, managed configuration, environment
-variables, and authentication. Verified against `codex-cli 0.163.0`; 0.164.0-0.166.0 additions are marked inline. Claims marked "release notes only" are not in the published docs as of 2026-12-20; the binary was not run after 0.163.0.
+variables, and authentication.
+
+> Basis: Codex CLI 0.163.0, last verified 2026-12-20.
+
+0.164.0-0.166.0 additions are marked inline. Claims marked "release notes only" are not in the
+published docs as of 2026-12-20.
 
 Permissions and sandboxing (`[permissions.<name>]`, network proxy rules) are in `permissions.md`.
 CLI commands and flags are in `cli-commands.md`. Hooks, MCP, skills, agents, and plugins have their

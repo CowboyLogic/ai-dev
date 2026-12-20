@@ -1,19 +1,42 @@
 # OpenCode Configuration Manager
 
-Evaluation results for the `client-config-opencode` skill. The skill itself is
-[SKILL.md](SKILL.md), and its history is in [CHANGELOG.md](CHANGELOG.md).
+A skill for viewing, editing, and migrating OpenCode configuration. Its history is in
+[CHANGELOG.md](CHANGELOG.md).
 
 > [!NOTE]
-> **OpenCode version:** references verified against OpenCode V2
-> [2.6.6](https://github.com/anomalyco/opencode/tree/v2.6.6) (tagged 2026-12-20) and V1
-> [1.19.6](https://github.com/anomalyco/opencode/tree/v1.19.6) (tagged 2026-11-17),
-> checked 2026-12-20. Neither binary was run for this check: claims that depend on a binary
-> (`--help` output, `{file:...}` substitution) keep their 2.0.27 basis, and everything else comes
-> from the tagged docs and source and the published `cli.json` schema. V1 changes since 1.19.0 rest on the tag
-> diff and commit log because the V1 release notes were not reachable. V2 ships as git tags and
-> binaries rather than GitHub Releases, so its version is the tag; its release notes are the repository's
+> **OpenCode version:** verified against [OpenCode 2.6.6](https://github.com/anomalyco/opencode/tree/v2.6.6) (released 2026-12-20; last verified 2026-12-20)
+> and verified against [OpenCode 1.19.6](https://github.com/anomalyco/opencode/tree/v1.19.6) (released 2026-11-17; last verified 2026-12-20)
+> The first entry is V2 and the second is V1; their release dates are tag dates.
+> Neither binary was run for this check: claims that depend on a binary (`--help` output,
+> `{file:...}` substitution) keep their 2.0.27 basis, and everything else comes from the tagged docs
+> and source and the published `cli.json` schema. V1 changes since 1.19.0 rest on the tag diff and
+> commit log because the V1 release notes were not reachable. V2 ships as git tags and binaries
+> rather than GitHub Releases, so its version is the tag; its release notes are the repository's
 > [CHANGELOG.md](https://github.com/anomalyco/opencode/blob/dev/CHANGELOG.md). Re-verify when either
-> line ships a new release; what changed in this skill is in [CHANGELOG.md](CHANGELOG.md).
+> line ships a new release.
+
+## Overview
+
+OpenCode has two configuration formats, the native V2 one and the older V1 one, which V2 still
+reads. This skill works out which format a file uses before editing it, and loads the matching
+reference. It covers:
+
+- Providers, models, and variants
+- MCP servers
+- Agents, commands, and instructions
+- Permissions and policies
+- Skills and plugins
+- Terminal client settings, keybinds, and themes
+- Migrating from V1 to V2
+
+## Scripts
+
+Both scripts are in `scripts/`.
+
+| Script | What it does |
+|---|---|
+| `show-config.py` | Displays the V1 and V2 config files with a detected-format summary, secrets redacted |
+| `update-references.py` | Stages the sources listed in `sources.json` and the release notes for a version window, reports which sources are new or changed, and records which have been reconciled with the reference files. Needs Python 3.10+ |
 
 ## Evaluation results
 
@@ -59,3 +82,13 @@ non-discriminating and should be replaced in a future iteration.
 > configuration (especially newer providers like GitLab Duo, Helicone, llama.cpp), MCP
 > transport options, or schema fields added after the model's training cutoff (LSP config,
 > `tool_output`, `compaction.tail_turns`, command template syntax).
+
+## Official Documentation
+
+| Resource | URL |
+|---|---|
+| V2 configuration | <https://opencode.ai/v2/docs/config/> |
+| V2 migration from V1 | <https://opencode.ai/v2/docs/migrate-v1/> |
+| V1 configuration | <https://opencode.ai/docs/config> |
+| Config schema | <https://opencode.ai/config.json> |
+| OpenCode releases | <https://github.com/anomalyco/opencode/releases> |

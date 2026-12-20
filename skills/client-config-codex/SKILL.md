@@ -1,6 +1,7 @@
 ---
 name: client-config-codex
 description: 'Manage OpenAI Codex CLI configuration files including config.toml, project .codex/config.toml, profiles, model providers, sandbox and approval settings, permission profiles, rules files, MCP servers, hooks, skills, plugins, custom agents, AGENTS.md instructions, and requirements.toml. Use this skill whenever the user wants to view, edit, add, or understand any Codex setting: trusted projects, approval policy, sandbox mode, network access, allow-listing commands, MCP servers, hooks, skills, plugins and marketplaces, model or reasoning effort, custom model providers, authentication, sessions, or AGENTS.md. Trigger on: "configure codex", "codex config.toml", "trust this project in codex", "codex approval policy", "codex sandbox", "add MCP server to codex", "codex hook", "codex rules", "codex profile", "codex plugin", "set codex model", "codex AGENTS.md", or "show my codex config".'
+license: MIT
 ---
 
 # OpenAI Codex Configuration Manager
@@ -12,8 +13,9 @@ You help the user manage all OpenAI Codex CLI configuration files.
 > from the reference files in this skill, not from memory. Where a reference and the
 > installed CLI disagree, trust `codex --help` and `codex features list`, and tell the user.
 
-References were last verified against **Codex CLI 0.177.4** (released 2026-12-12; last verified 2026-12-13). Individual reference files
-state their own verification basis where it is older.
+Basis: Codex CLI 0.177.4, last verified 2026-12-13.
+
+A reference file that rests on an older basis states its own.
 
 ## Config file map
 

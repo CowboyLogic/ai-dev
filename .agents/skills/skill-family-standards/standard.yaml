@@ -19,8 +19,7 @@ common:
 
 families:
   client-config:
-    enforced: false
-    tracking_issue: 188
+    enforced: true
     skills:
       - client-config-claudecode
       - client-config-codex

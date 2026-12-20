@@ -1,8 +1,10 @@
 # Agents and Plugins Reference
 
-Plugins package reusable capabilities. Subagents delegate work to parallel agents. Verified
-against codex-cli 0.163.0 and the published docs (checked 2026-12-20). Claims marked "release notes only" are not in the docs
-as of that date; the binary was not run after 0.163.0.
+Plugins package reusable capabilities. Subagents delegate work to parallel agents.
+
+> Basis: Codex CLI 0.163.0, last verified 2026-12-20.
+
+Claims marked "release notes only" are not in the docs as of 2026-12-20.
 
 ## Plugins
 

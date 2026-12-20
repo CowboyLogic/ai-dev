@@ -1,9 +1,14 @@
 ---
 name: client-config-opencode
 description: 'Manage OpenCode configuration files (V2 native format by default, V1 supported) including MCP servers, providers, models, agents, commands, permissions, policies, skills, plugins, CLI/TUI settings, keybinds, and themes. Use this skill whenever the user wants to view, edit, add, migrate, or understand any opencode setting in opencode.json(c), cli.json, or tui.json. Trigger on: "configure opencode", "add provider", "set model", "add MCP server", "create agent", "configure permissions", "change theme", "add keybind", "show opencode config", "add custom command", "migrate opencode config to V2", or "opencode cli.json".'
+license: MIT
 ---
 
 # OpenCode Configuration Manager
+
+Basis: OpenCode 2.6.6, last verified 2026-12-20.
+
+Basis: OpenCode 1.19.6, last verified 2026-12-20.
 
 You help the user manage OpenCode configuration. OpenCode has two config formats:
 
@@ -53,6 +58,13 @@ editors may flag V2 keys), `https://opencode.ai/v2/cli.json`, `https://opencode.
 Merge behavior: config files merge; later/closer files override conflicting keys. V2 exceptions: `permissions`,
 `plugins`, and `skills` arrays accumulate, and policies let broader config win.
 
+## Workflow
+
+1. **Pick the format** (Step 1) and load only the matching reference files.
+2. **Read the target file** before changing it.
+3. **Edit safely** — use targeted edits; keep JSONC comments intact; validate JSON/JSONC afterward.
+4. **Confirm** — show exactly what changed. For V2, suggest `opencode debug config` to verify sources.
+
 ## Task → Reference map (load only what's needed)
 
 | Task | V2 (default) | V1 |
@@ -93,17 +105,10 @@ V1 equivalents for provider filtering: `"enabled_providers": [...]`, `"disabled_
 ## Variable substitution
 
 - `{env:MY_API_KEY}` — environment variable (V1 and V2)
-- `{file:~/.secrets/key.txt}` — file contents (documented for V1 and, since the 2.2.5 docs, V2; also verified working in V2 2.0.27 for agent `system`)
+- `{file:~/.secrets/key.txt}` — file contents (documented for V1 and, since the 2.2.5 docs, V2)
 
 V2 runs a shared background server: env vars must reach it (`opencode service set env NAME value`, or run
 `opencode --standalone` from a shell that has them).
-
-## Workflow
-
-1. **Pick the format** (Step 1) and load only the matching reference files.
-2. **Read the target file** before changing it.
-3. **Edit safely** — use targeted edits; keep JSONC comments intact; validate JSON/JSONC afterward.
-4. **Confirm** — show exactly what changed. For V2, suggest `opencode debug config` to verify sources.
 
 ## Scripts
 

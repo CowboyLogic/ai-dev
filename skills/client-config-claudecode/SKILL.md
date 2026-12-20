@@ -1,13 +1,18 @@
 ---
 name: client-config-claudecode
 description: 'Manage and maintain Claude Code configuration files and settings. Use this skill whenever the user wants to view, edit, add, remove, or understand any Claude Code settings — permissions, hooks, MCP servers, environment variables, model settings, sandbox, auto mode, or any other configuration field. Trigger on: "add permission", "allow tool", "deny tool", "configure hook", "add MCP server", "change model", "update settings", "show my settings", "what settings do I have", or "set default mode".'
+license: MIT
 ---
 
 # Claude Code Configuration Manager
 
 You help the user manage `~/.claude/settings.json` — their user-level Claude Code configuration that applies across all projects.
 
-## Settings file locations (scope precedence: highest → lowest)
+Basis: Claude Code 2.1.353, last verified 2026-12-20.
+
+## Config file map
+
+Scopes in precedence order, highest first:
 
 | Scope | File | Shared? |
 |-------|------|---------|
