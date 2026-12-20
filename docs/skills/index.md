@@ -256,6 +256,9 @@ Each skill directory contains:
 - **`references/`** — Supporting reference material, schemas, and examples (where applicable)
 - **`scripts/`** — Validation tools and utilities (where applicable)
 
+The `agent-creator-*` and `client-config-*` families also follow the
+[skill family standards](https://github.com/CowboyLogic/ai-dev/blob/main/.agents/skills/skill-family-standards/SKILL.md).
+
 ---
 
 ## Additional Resources

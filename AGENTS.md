@@ -40,6 +40,8 @@ Skills that refresh from upstream docs keep a `sources.json` at the skill root a
 
 Published skills live in `skills/<name>/` with a required YAML-frontmatter `SKILL.md` and optional `README.md`, `references/`, `scripts/` and `assets/`. Maintenance skills in `.agents/skills/` and `.claude/skills/` are not published and do not belong in catalogs or navigation; reference them from agent entrypoints when required.
 
+Before adding or editing an `agent-creator-*` or `client-config-*` skill, load [.agents/skills/skill-family-standards/SKILL.md](.agents/skills/skill-family-standards/SKILL.md).
+
 Each `docs/skills/<name>.md` is a lightweight overview: what the skill does, covers and applies to, install and verify commands, and a link to its repository folder. It must not embed instructions, reference contents, examples or script usage. `docs/skills/index.md` is the catalog; `skills/<name>/` is authoritative.
 
 ### Adding artifacts or pages

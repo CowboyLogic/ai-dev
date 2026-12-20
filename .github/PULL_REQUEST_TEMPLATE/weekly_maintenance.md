@@ -100,6 +100,7 @@ benchmark you did not re-run). Write "None" only if it is true.
 
 - [ ] Branch was created from `origin/main` (or stacked on a named open refresh PR)
 - [ ] `python scripts/validate_artifact_sync.py` is clean
+- [ ] Skills in scope pass the family standard's checks, with no new exception in `standard.yaml`
 - [ ] `mkdocs build --clean --strict` passes with no warnings
 - [ ] Topology validators pass if `agents/` or `harness/` changed
 - [ ] markdownlint reports no issues on the changed files
