@@ -60,7 +60,7 @@ Use these aliases for portability. All aliases are case-insensitive.
 
 In VS Code, these aliases are separate from user-defined tool-set files, which are deprecated (below).
 
-Per the Copilot CLI v1.0.99 release notes (not in the CLI docs), custom agents that declare the documented `search`, `web`, or `todo` aliases, or name `github-mcp-server/web_search`, now receive the matching tools in the CLI.
+In the CLI, custom agents that declare the documented `search`, `web`, or `todo` aliases, or name `github-mcp-server/web_search`, receive the matching tools (release notes only: CLI v1.0.99; not in the docs as of 2026-12-20).
 
 > [!NOTE]
 > VS Code's current tools reference lists the todo tool as `#todos`, while the GitHub alias table uses `todo`. Both documents are current. If `todo` does not enable the todo list in VS Code, add `todos` too, because unknown names are ignored.

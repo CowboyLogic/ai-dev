@@ -25,14 +25,14 @@ before any `.claude/agents/`. The `name` field does not affect deduplication: ag
 `name` but different IDs both load, and `--agent` picks the first match on ID or `name` in priority
 order.
 
-**v1.0.97 release notes only:** discovery now finds all custom agents even when a repository
-defines more than 100 or nests agent files deeply.
+Discovery finds all custom agents even when a repository defines more than 100 or nests agent
+files deeply (release notes only: v1.0.97; not in the docs as of 2026-12-20).
 
 Create interactively with `/agent`, then press `N` to create a new agent (Project or
 User), then restart the CLI. A custom agent can also be selected for the whole session, not only
-delegated to as a subagent. **v1.0.99 release notes only:** custom agents that declare the
-documented `search`, `web`, or `todo` tool aliases, or name `github-mcp-server/web_search`, now
-receive the matching tools.
+delegated to as a subagent. Custom agents that declare the documented `search`, `web`, or `todo`
+tool aliases, or name `github-mcp-server/web_search`, receive the matching tools (release notes
+only: v1.0.99; not in the docs as of 2026-12-20).
 
 ### Frontmatter
 
@@ -80,6 +80,12 @@ copilot --agent security-auditor --prompt "Check src/app/validator.go"
 Or `/agent` in a session, an explicit prompt ("Use the security-auditor agent on ..."), or
 inference from `description`.
 
+Release notes only, none in the docs as of 2026-12-20: agents in `.github/agents/` work without a
+reload (v1.0.109); an agent chosen with `--agent` stays active in `/agent` (v1.0.108); the selected
+agent is restored on resume (v1.0.109, v1.0.119); subagents respect the tool list in their agent
+file, and custom agents can opt in to tools through explicit tool exposure (v1.0.117); and
+overriding an organization agent's configured model needs `--model` (v1.0.118).
+
 ### Subagent settings (`~/.copilot/settings.json`)
 
 ```json
@@ -100,7 +106,10 @@ inference from `description`.
 - `maxConcurrency` / `maxDepth` apply only to usage-based billing (caps `32` / `256`; ignored on
   other plans). Default depth `6`; default concurrency by plan: Free/Education 2, Pro/Pro+ 4,
   Max 8, Business 16, Enterprise and usage-based 32.
-- Configure interactively with `/subagents` (alias `/agents`).
+- Configure interactively with `/subagents` (alias `/agents`): default and per-agent models
+  (command reference) and on/off state. It also lists agents marked `user-invocable: false` so they
+  can be configured or disabled (release notes only: v1.0.108, v1.0.110; not in the docs as of
+  2026-12-20).
 
 ### Built-in agents
 
@@ -164,14 +173,28 @@ copilot plugin marketplace update [NAME]         # alias refresh
 copilot plugin marketplace remove NAME [--force]
 ```
 
+Direct installs from a GitHub repository, a Git URL, a repository subdirectory, or a local path
+are deprecated, and a marketplace allowlist requires installing from an allowed marketplace
+(finding-and-installing page).
+
+Release notes only, none in the docs as of 2026-12-20: marketplace plugins can install from HTTPS
+ZIP archives with optional SHA-256 verification (v1.0.121); team plugins can install from a branch,
+tag or repository subfolder (v1.0.112); `copilot plugin marketplace add ./name`, `../name` and
+`~/name` add that local directory (v1.0.110); managed plugin assignments with state
+`defaultEnabled` install and activate by default (v1.0.108); and plugin rules with
+`alwaysApply: false` wait for `/instructions`, while comma-separated `globs` work (v1.0.106).
+`copilot skill remove` can delete checked-in project skills; see `skills.md`.
+
 Install specs: `plugin@marketplace`, `OWNER/REPO`, `OWNER/REPO:PATH/TO/PLUGIN`, a Git URL, or a
 local path. In a session use `/plugin` (dashboard) or `/plugin install|update|uninstall|list|marketplace ...`.
-**Release notes only:** v1.0.100 installs verified skills and plugins from GitHub install links
+Verified skills and plugins install from GitHub install links
 (`copilot plugin install "ghapp://air/install?..."`; the quoted URL is truncated in the notes), and
-v1.0.102 lets plugin marketplaces use `git-subdir` sources and long plugin descriptions. Neither
-is in the plugin reference, so the field layout of a `git-subdir` source is unverified.
-`--plugin-dir=DIR` loads a local plugin for one session (v1.0.97 release notes: its skills and
-custom agents now reach autocomplete and invocation). The old cross-kind flags
+plugin marketplaces can use `git-subdir` sources and long plugin descriptions (release notes only:
+v1.0.100, v1.0.102; not in the docs as of 2026-12-20), so the field layout of a `git-subdir` source
+is unverified.
+`--plugin-dir=DIR` loads a local plugin for one session; its custom agents are available in
+interactive, `-p`, and `--server` sessions (command reference), and its skills reach autocomplete
+(release notes only: v1.0.97; not in the docs as of 2026-12-20). The old cross-kind flags
 (`--kind`, `--scope`, `--mcp`, `--skill`) were removed — use `copilot mcp|skill|instruction|lsp`.
 
 When HTTPS authentication fails for a remote marketplace or plugin fetch, the CLI retries once
@@ -248,22 +271,3 @@ Looked up at `marketplace.json`, `.plugin/marketplace.json`, `.github/plugin/mar
 Plugin entry `source` may be a relative path or an object such as
 `{ "source": "github", "repo": "owner/repo", "ref": "v1.0.0", "path": "plugins/x" }`; `github` and
 `url` sources accept a full 40-character `sha` to pin a commit.
-
-## Changes in v1.0.106–v1.0.125 (release notes only)
-
-From the github/copilot-cli release notes read on 2026-12-13; not checked against docs.github.com.
-
-- Custom agents: agents in `.github/agents/` work without reloading (v1.0.109); `--agent` agents stay
-  active in `/agent` (v1.0.108); the selected agent is restored on resume (v1.0.109, v1.0.119); subagents
-  respect the tool list in their agent file (v1.0.117); custom agents can opt in to tools through
-  explicit tool exposure (v1.0.117); `--model` is needed to override an organization agent's configured
-  model (v1.0.118); `/subagents` configures per-subagent model and on/off state and shows agents marked
-  `user-invocable: false` (v1.0.108, v1.0.110).
-- Plugins: marketplace plugins can install from HTTPS ZIP archives with optional SHA-256 verification
-  (v1.0.121); team plugins can install from a branch, tag or repository subfolder (v1.0.112);
-  `copilot plugin marketplace add ./name`, `../name` and `~/name` add the local directory (v1.0.110);
-  managed plugin assignments with state `defaultEnabled` install and activate by default (v1.0.108);
-  plugin rules with `alwaysApply: false` wait for `/instructions` and comma-separated `globs` work
-  (v1.0.106); `copilot plugin install` and `/plugin install` from a repository, URL or local path carry a
-  deprecation warning (v1.0.108); `copilot skill remove <name>` deletes project skills in
-  `.agents/skills`, `.claude/skills` and the current directory's `.github/skills` (v1.0.121).

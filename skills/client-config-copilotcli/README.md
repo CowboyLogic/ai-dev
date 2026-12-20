@@ -12,8 +12,9 @@ servers, hooks, skills, custom agents, plugins, and instructions. The skill itse
 | References last refreshed | 2026-12-13 |
 | Sources | docs.github.com Copilot CLI documentation (see [sources.json](sources.json)) and the [github/copilot-cli release notes](https://github.com/github/copilot-cli/releases) |
 
-Claims that rest only on release notes, and not on the documentation, are labeled as such in the
-reference files.
+Claims that rest only on release notes, and not on the documentation, are labeled inline in the
+reference files with the release that introduced them and the date the docs were last checked
+(every label was re-checked on 2026-12-20).
 
 ## Evaluation results
 

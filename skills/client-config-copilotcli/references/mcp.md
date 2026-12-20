@@ -11,7 +11,10 @@
 | Built-in | `github-mcp-server`, `playwright`, `fetch`, `time` | Always available |
 
 Same-name servers: the higher-priority source wins. Within workspace files, files closer to cwd
-win, and `.mcp.json` beats `.github/mcp.json` in the same directory. VS Code's
+win, and `.mcp.json` beats `.github/mcp.json` in the same directory. The v1.0.108 release notes say
+`copilot help mcp` now calls `.github/mcp.json` ignored when the same directory has a `.mcp.json`,
+not merged; the docs say only that `.mcp.json` takes precedence (as of 2026-12-20). Workspace
+`.mcp.json` and `.github/mcp.json` accept comments and trailing commas. VS Code's
 `.vscode/mcp.json` is **not** read (see [Migrating](#migrating-from-vscodemcpjson)).
 
 Workspace servers load only in trusted directories. In `-p` they load if the directory is already
@@ -68,15 +71,18 @@ inherited automatically.
 | `args` | Yes | Argument array |
 | `tools` | Yes | `["*"]` or a list of tool names |
 | `type` | No | `"local"` (default) or `"stdio"` |
-| `env` | No | Environment variables (expansion supported) |
-| `cwd` | No | Working directory |
+| `env` | No | Environment variables (expansion supported). Interactive sessions pass values literally; use `${NAME}` to reference a host variable (release notes only: v1.0.108; not in the docs as of 2026-12-20) |
+| `cwd` | No | Working directory. In workspace configurations a relative path resolves from the directory containing the config file |
 | `timeout` | No | Tool discovery / call timeout in ms (default `30000`) |
 | `deferTools` | No | `"auto"` (default) or `"never"` (always visible under tool search) |
 | `disableToolCache` | No | `true` skips the tool snapshot cache for this server |
 | `slowConnectionThresholdMs` | No | Warn after this many ms connecting (default `10000`; warning only; positive integer ≤ `2147483647`) |
 
 `timeout` sets the real connection budget (floored at `60000` ms); `slowConnectionThresholdMs` only
-controls when the slow-connection warning prints.
+controls when the slow-connection warning prints. A tool call that keeps reporting progress is
+canceled after 10× the server's `timeout`, stdio responses over 16 MiB fail, and
+`workspaceIndependent: true` speeds loading of eligible local servers across workspaces (release
+notes only: v1.0.115, v1.0.107, v1.0.122; not in the docs as of 2026-12-20).
 
 ### Remote server fields
 
@@ -87,7 +93,7 @@ controls when the slow-connection warning prints.
 | `tools` | Yes | Tools to enable |
 | `headers` | No | HTTP headers (expansion supported) |
 | `oauthClientId` | No | Static OAuth client ID (skips dynamic registration) |
-| `oauthScopes` | No | Non-empty array of scopes to request; does not require `oauthClientId` on v1.0.124 and later (v1.0.124 release notes; v1.0.125 accepted it without one, see the example below). An empty array is rejected. A scope in the server's `WWW-Authenticate` challenge still wins; otherwise this overrides discovered `scopes_supported` |
+| `oauthScopes` | No | Non-empty array of scopes to request. The command reference says it requires `oauthClientId`; the v1.0.124 release notes drop that requirement, and v1.0.125 accepted it without one (see the example below) (source conflict as of 2026-12-20, recorded not resolved). An empty array is rejected. A scope in the server's `WWW-Authenticate` challenge still wins; otherwise this overrides discovered `scopes_supported` |
 | `oauthPublicClient` | No | Default `true`; `false` for confidential clients |
 | `oauthGrantType` | No | `"authorization_code"` (default) or `"client_credentials"` (headless) |
 | `oidc` | No | `true` injects GitHub OIDC tokens (`GITHUB_COPILOT_OIDC_MCP_TOKEN[_SUFFIX]` in `env`, or Bearer header for remote) |
@@ -175,10 +181,10 @@ pre-fills the add form. Requires `--experimental` or `/experimental on`.
 | `/mcp` or `/mcp config` | Plugins dashboard pinned to MCP servers |
 | `/mcp list` (`ls`) | Plain-text list with status |
 | `/mcp show [NAME]` | Details and tools |
-| `/mcp edit NAME` | Edit (refuses workspace `.mcp.json` servers — edit the file) |
+| `/mcp edit NAME` | Edit (refuses workspace `.mcp.json` servers — edit the file). `/mcp add` and `/mcp edit` accept custom headers such as `Authorization` (release notes only: v1.0.115; not in the docs as of 2026-12-20) |
 | `/mcp delete NAME` | Remove |
-| `/mcp disable NAME` / `/mcp enable NAME` | Persisted toggle |
-| `/mcp auth NAME` | Re-run OAuth (for `needs-auth` status) |
+| `/mcp disable NAME` / `/mcp enable NAME` | Persisted toggle that respects repository settings; servers disabled by repository settings stop when you trust the folder (release notes only: v1.0.108, v1.0.109; not in the docs as of 2026-12-20) |
+| `/mcp auth NAME` | Re-run OAuth (for `needs-auth` status). An OAuth client secret can be entered from the authentication failure screen (release notes only: v1.0.121; not in the docs as of 2026-12-20) |
 | `/mcp reload` | Reload configuration |
 
 ### In the terminal
@@ -188,7 +194,7 @@ pre-fills the add form. Requires `--experimental` or `/experimental on`.
 | `copilot mcp list [--json]` | All servers by source (built-in, user, workspace, plugin) |
 | `copilot mcp get NAME [--json]` | Type, status, tools |
 | `copilot mcp enable NAME` / `disable NAME` | Persisted toggle |
-| `copilot mcp remove NAME` | Remove from user config (workspace servers: edit the file) |
+| `copilot mcp remove NAME` | Remove from user config (workspace servers: edit the file). It cannot remove servers passed with `--additional-mcp-config` (release notes only: v1.0.112; not in the docs as of 2026-12-20) |
 
 Disabled servers show `(disabled)` in `list` output (`"enabled": false` with `--json`).
 
@@ -222,10 +228,15 @@ that are off by default). Flags: `--disable-builtin-mcps`, `--disable-mcp-server
   still work with them ahead of the package name.
 - Tool snapshots are cached; disable per server with `disableToolCache` or globally with
   `COPILOT_MCP_TOOL_CACHE=false`.
-- Per the v1.0.89–v1.0.93 release notes (not in the docs reference): `server/tool` and
-  `server/*` tool filters match MCP tool names that contain a slash, and MCP server configuration
-  changes apply between turns without restarting the session. v1.0.90 added `--mcp-github-auth` to
-  scope GitHub account auth to approved MCP server origins.
+- `server/tool` and `server/*` tool filters match MCP tool names that contain a slash, and MCP
+  server configuration changes apply between turns without restarting the session (release notes
+  only: v1.0.89-v1.0.93; not in the docs as of 2026-12-20). For `--mcp-github-auth` see `cli-commands.md`.
+- In plugins, `${PLUGIN_ROOT}` expands in stdio server `args`, language server commands and `cwd`
+  (plugin reference). The release notes name it `${COPILOT_PLUGIN_ROOT}` and add plugin hook working
+  directories and hook paths (release notes only: v1.0.111, v1.0.115; that spelling and the hook
+  uses are not in the docs as of 2026-12-20).
+- MCP servers from repository plugins and project agents cannot read stored MCP secrets;
+  user-configured servers keep access (release notes only: v1.0.125; not in the docs as of 2026-12-20).
 
 ## Governance
 
@@ -241,12 +252,19 @@ that are off by default). Flags: `--disable-builtin-mcps`, `--disable-mcp-server
   numbers, `_`, `.`, `/`, and `-` (so registry names such as `microsoft/playwright-mcp` work);
   denylist entries accept any non-empty string. Users choose server names, so use `serverUrl` or
   `serverCommand` when you need to enforce a server's identity.
+- Your account's Copilot MCP policy also applies to trusted first-party servers: if it disables MCP,
+  the built-in GitHub MCP server does not start.
+- Managed MCP deny patterns apply to long tool names, and organization registry policy blocks are
+  reported in one startup warning (release notes only: v1.0.118; not in the docs as of 2026-12-20).
 
 ## Migrating from `.vscode/mcp.json`
 
 ```bash
 jq '{mcpServers: .servers}' .vscode/mcp.json > .mcp.json
 ```
+
+The CLI shows a `.vscode/mcp.json` migration notice, also in repository subdirectories and after
+`/cd`, and not for repositories already migrated to `.mcp.json` (release notes only: v1.0.106; not in the docs as of 2026-12-20).
 
 ---
 
@@ -290,30 +308,3 @@ Server names: alphanumerics, underscores, hyphens.
 | `warmupTimeoutMs` | No | Timeout for the server's warmup phase, in milliseconds (no default documented) |
 
 Manage with `/lsp` (`show`, `test NAME`, `reload`, `logs`, `help`) or `copilot lsp list [--json]`.
-
-## Changes in v1.0.106–v1.0.125 (release notes only)
-
-From the github/copilot-cli release notes read on 2026-12-13; not checked against docs.github.com.
-
-- `.vscode/mcp.json` migrates to `.mcp.json` (v1.0.106). `.github/mcp.json` is ignored when the same
-  directory has a `.mcp.json` (v1.0.108). Workspace `.mcp.json` and `.github/mcp.json` load with
-  comments or trailing commas (v1.0.116). Relative `cwd` for local MCP servers resolves from the config's
-  directory level (v1.0.106, v1.0.111).
-- Interactive sessions pass local MCP server `env` values literally; use `${NAME}` to reference a host
-  variable (v1.0.108). `${COPILOT_PLUGIN_ROOT}` expands in plugin hook working directories, language
-  server commands and hook paths (v1.0.111, v1.0.115).
-- `oauthScopes` for remote servers without an `oauthClientId` (v1.0.124; see the table above);
-  `workspaceIndependent: true`
-  speeds loading of eligible local servers across workspaces (v1.0.122); custom headers such as
-  `Authorization` in `/mcp add` and `/mcp edit` (v1.0.115); an OAuth client secret can be entered from the
-  authentication failure screen (v1.0.121).
-- `/mcp enable` and `/mcp disable` respect repository settings and persist across sessions (v1.0.108);
-  servers disabled by repository settings stop when you trust the folder (v1.0.109). `copilot mcp remove`
-  cannot remove servers passed with `--additional-mcp-config` (v1.0.112).
-- An MCP tool call that keeps reporting progress is canceled after 10x the server's configured `timeout`
-  (v1.0.115). Stdio responses over 16 MiB fail (v1.0.107).
-- Governance: managed MCP deny patterns apply to long tool names (v1.0.118); organization registry
-  policy blocks are reported in one startup warning (v1.0.118); the built-in GitHub MCP server is
-  unavailable when organization policy disables MCP servers (v1.0.112). MCP servers from repository
-  plugins and project agents cannot read stored MCP secrets; user-configured servers keep access
-  (v1.0.125).

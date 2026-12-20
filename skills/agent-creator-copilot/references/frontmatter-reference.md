@@ -38,7 +38,7 @@ Every surface ignores tool names it does not recognize, and GitHub.com explicitl
 | `target` | ✅ | ✅ | Not listed in CLI reference |
 | `tools` | ✅ (aliases, tool names; user-defined tool sets are deprecated) | ✅ (aliases, MCP tools) | ✅ |
 | `model` | ✅ string or array | ⚠️ See [`model`](#model) | ✅ string |
-| `user-invocable` | ✅ | ✅ | Not listed in CLI reference; v1.0.110 release notes: shown in `/subagents` management (see [`user-invocable`](#user-invocable)) |
+| `user-invocable` | ✅ | ✅ | Not listed in CLI reference; shown in `/subagents` management per the v1.0.110 release notes (see [`user-invocable`](#user-invocable)) |
 | `disable-model-invocation` | ✅ (blocks subagent use unless a coordinator lists the agent in `agents`) | ✅ (blocks auto-selection) | Not listed in CLI reference |
 | `infer` | Deprecated | Retired | ✅ Listed as active (see [`infer`](#infer-retired--deprecated)) |
 | `argument-hint` | ✅ | ❌ Ignored | Not listed |
@@ -164,7 +164,9 @@ tools: ["read", "github/*"]         # alias + all tools from an MCP server
 tools: ["read", "my-server/tool-a"] # alias + one MCP tool
 ```
 
-In the CLI, including `*` anywhere grants every tool (`["view", "*"]` means all tools).
+In the CLI, including `*` anywhere grants every tool (`["view", "*"]` means all tools). CLI
+subagents respect the tool list in their agent file, and custom agents can opt in to tools through
+explicit tool exposure (release notes only: CLI v1.0.117; not in the docs as of 2026-12-20).
 
 **Tool list priority (VS Code Local):** when a prompt file and a custom agent both set `tools`, the prompt file's list wins. Other harnesses (such as Copilot) don't load prompt files.
 
@@ -189,7 +191,7 @@ model: gpt-5.6-luna
 **Surface notes:**
 
 - **VS Code:** accepts a model name or a prioritized array (the first available model is used). The VS Code file reference describes the field for the Copilot harness, and Local subagents also use it as part of their model selection order. For subagents, the order is: explicit model from the `runSubagent` call, then the agent's `model`, then the main conversation's model. A subagent model above the main model's cost tier does not run.
-- **Copilot CLI:** uses lowercase IDs (the CLI docs show `claude-sonnet-5.5` as the default and list `gpt-5.4`, `gpt-6.1-sol`, `gpt-6-astra`, `gpt-6-luna`, `claude-opus-5.5`, `claude-haiku-5.5`, `claude-haiku-4.5`, `gpt-5.3-codex`, `gemini-3.7-flash`, and `gemini-3.8-flash`, with model IDs case-insensitive; the built-in agents use `claude-sonnet-4.6`, `claude-haiku-4.5`, and `gpt-5.4-mini`). When the session model is `Auto`, subagents always use the resolved session model and ignore this field. See also `models`, `modelPolicy`, and `reasoningEffort` below.
+- **Copilot CLI:** uses lowercase IDs (the CLI docs show `claude-sonnet-5.5` as the default and list `gpt-5.4`, `gpt-6.1-sol`, `gpt-6-astra`, `gpt-6-luna`, `claude-opus-5.5`, `claude-haiku-5.5`, `claude-haiku-4.5`, `gpt-5.3-codex`, `gemini-3.7-flash`, and `gemini-3.8-flash`, with model IDs case-insensitive; the built-in agents use `claude-sonnet-4.6`, `claude-haiku-4.5`, and `gpt-5.4-mini`). When the session model is `Auto`, subagents always use the resolved session model and ignore this field. Organization custom agents use their configured model unless `--model` is passed (release notes only: CLI v1.0.118; not in the docs as of 2026-12-20). See also `models`, `modelPolicy`, and `reasoningEffort` below.
 - **GitHub.com cloud agent:** ambiguous. The configuration reference lists `model` without restriction ("Model to use when this custom agent executes"), but the create how-to says `model` applies "if you are creating and using the agent profile in VS Code, JetBrains IDEs, Eclipse, or Xcode". Don't rely on `model` to select the cloud agent's model.
 - **Handoff `model`** uses the qualified format `Model Name (vendor)`, for example `GPT-5.5 (copilot)`.
 
@@ -252,7 +254,7 @@ include-custom-instructions: true
 **Default:** `true`
 **Platforms:** GitHub.com, VS Code / IDEs
 
-Release notes only (CLI v1.0.110): agents with `user-invocable: false` appear in the CLI `/subagents` management list so they can be configured or disabled; this does not establish manual selection through `/agent`.
+Agents with `user-invocable: false` appear in the CLI `/subagents` management list so they can be configured or disabled (release notes only: CLI v1.0.110; not in the docs as of 2026-12-20); this does not establish manual selection through `/agent`.
 
 When `false`, users can't select the agent manually. It can only be used as a subagent or programmatically. In VS Code this controls picker visibility for both the Local and Copilot harnesses. Editing it changes the shared agent definition, not a personal visibility preference.
 
@@ -485,6 +487,9 @@ The Claude harness implements these fields according to Anthropic's documentatio
 
 ## Processing Rules
 
+In the Copilot CLI, agents added to `.github/agents/` work during a session without reloading
+(release notes only: CLI v1.0.109; not in the docs as of 2026-12-20).
+
 ### Naming conflicts
 
 The filename (minus `.md` / `.agent.md`) identifies the agent. The lowest-level configuration wins: repository over organization, organization over enterprise.
@@ -588,15 +593,3 @@ reasoningEffort: low
 include-custom-instructions: true
 ---
 ```
-
-## Changes in Copilot CLI v1.0.106–v1.0.125 (release notes only)
-
-From the github/copilot-cli release notes read on 2026-12-13. The GitHub custom-agents configuration
-page was re-read the same day and its property table matches the table above, so no property was added
-or removed. These CLI behaviors affect agent authoring:
-
-- Subagents respect the tool list in their custom agent file, and custom agents can opt in to tools
-  through explicit tool exposure (v1.0.117).
-- Agents added to `.github/agents/` work during a session without reloading (v1.0.109).
-- `/subagents` shows custom agents marked `user-invocable: false` (v1.0.110).
-- Organization custom agents use their configured model unless `--model` is passed (v1.0.118).
