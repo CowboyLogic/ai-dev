@@ -117,10 +117,12 @@ Skip when step 1.3 found an open PR; use the issue it closes.
    inline. Label a claim that rests on release notes alone inline, with the version that
    introduced it and the date you last checked the docs:
    `(release notes only: v1.0.110; not in the docs as of 2026-12-20)`.
-7. Re-check every existing release-notes-only label in both skills (grep `release notes`)
-   against the current docs, not only the ones this window touches. If the docs now confirm
-   the claim, drop the label and cite the doc page. If they disagree, record the conflict
-   inline. Otherwise keep the label and update its date. List each outcome in the PR.
+7. Re-check every existing release-notes-only label in both skills against the current docs, not
+   only the ones this window touches. Find them case-insensitively in every spelling, for example
+   `grep -rniE 'release[- ]notes?'`, so that "Release notes only", "release-note" and
+   "(release notes)" are all caught. If the docs now confirm the claim, drop the label and cite the
+   doc page. If they disagree, record the conflict inline. Otherwise keep the label and update its
+   date. List each outcome in the PR.
 8. Update the version basis and verification date in each skill's `README.md` and
    `SKILL.md`. Add a `CHANGELOG.md` entry per skill that has one; where a skill has none
    (the agent-creator skills), do not create one: record the change in the PR and the
