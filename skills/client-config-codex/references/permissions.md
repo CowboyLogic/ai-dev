@@ -51,8 +51,9 @@ Granular keys: `sandbox_approval`, `rules`, `mcp_elicitations`, `request_permiss
 > (`untrusted`, `on-failure`, and `granular` are rejected as flag values). `granular` works only in
 > `config.toml`.
 >
-> Per the 0.163.0 release notes, resuming a saved thread restores its permissions and network
-> approvals, while respecting explicit overrides and the current managed policy. A resumed session
+> Resuming a saved thread restores its permissions and network approvals, while respecting explicit
+> overrides and the current managed policy (release notes only: 0.163.0; not in the docs as of
+> 2026-12-20). A resumed session
 > can therefore start with different permissions than a fresh one; check `/status` or
 > `/permissions` after `codex resume`.
 
@@ -147,12 +148,11 @@ Inside every writable root these stay **read-only, recursively**, even under `wo
 - `.git` (directory or file; if it is a `gitdir:` pointer file, the resolved Git directory too)
 - `.agents` (when it is a directory)
 - `.codex` (when it is a directory)
-- `.aws` (a directory under a writable root; protected by default since 0.159.0 per the release
-  notes, though the docs page does not list it yet)
+- `.aws` (a directory under a writable root; protected by default since 0.159.0)
 
 Approving a filesystem escalation can grant broader write access, but explicit denied reads and
-network restrictions stay in force (0.159.0, 0.161.0 release notes); background tasks keep the
-permissions of the turn that started them.
+network restrictions stay in force, and background tasks keep the permissions of the turn that
+started them (release notes only: 0.159.0, 0.161.0; not in the docs as of 2026-12-20).
 
 Edits to these need approval or a different profile. Do not tell the user to work around this by
 loosening `sandbox_mode`.
@@ -315,6 +315,11 @@ approval_policy = "on-request"
 approvals_reviewer = "auto_review"   # default is "user"
 ```
 
+The CLI uses `user` unless configuration or managed policy overrides it; the desktop app defaults
+to `auto_review` unless you chose a setting or a workspace approval policy applies (config
+reference). 0.175.0 briefly sent eligible OpenAI sessions to automatic review by default; 0.176.0
+reverted that (release notes; see `config-schema.md`).
+
 - Applies only when approvals are interactive (`on-request` or a granular policy that surfaces the
   prompt). With `never`, `danger-full-access`, or `--yolo`, no approval request exists to review.
 - Reviews only requests that already need approval: sandbox escalations, blocked network, edits
@@ -372,6 +377,11 @@ prefix_rule(
 
 When several rules match, the most restrictive wins: `forbidden` > `prompt` > `allow`.
 
+Managed `requirements.toml` prefix rules can also use `decision = "prompt-user"`, stable in the
+interactive CLI: a matching command needs a fresh human decision every time, even with auto-review
+on, and session or persistent approvals cannot satisfy it (`codex-rs/app-server/README.md` at
+`rust-v0.177.4`, first noted in the 0.167.0 release notes; not in the docs as of 2026-12-20).
+
 **Shell wrappers.** `bash -lc`, `bash -c`, and `zsh`/`sh` equivalents are split into individual
 commands (each evaluated, strictest wins) only when the script is plain words joined by `&&`, `||`,
 `;`, or `|`. With redirection, substitution, variable assignment or expansion, wildcards, or control
@@ -413,6 +423,13 @@ rule allows them (see the `untrusted` migration above). Managed Git worktree too
 `worktrees` feature) are offered only for trusted local projects. Do not mark broad directories
 such as `$HOME` trusted.
 
+Since 0.169.0, `codex exec` keeps project config and MCP servers disabled in an untrusted directory
+even with `--sandbox workspace-write`. `codex exec --trust` and `codex review --trust` save trust
+for the project and future chats, including MCP commands outside the sandbox; the grant persists
+even with `--ephemeral` and does not override a project explicitly marked `untrusted`
+(`rust-v0.177.4` source). It is a lasting grant, so do not use it for a one-off run in an
+unfamiliar repository.
+
 ---
 
 ## Platform sandboxes
@@ -426,6 +443,9 @@ such as `$HOME` trusted.
 In Docker or other containers the sandbox may fail if the host blocks namespaces, setuid `bwrap`, or
 seccomp. Then provide isolation in the container and run with `--sandbox danger-full-access`. The
 docs point to the Codex secure devcontainer example (firewalled egress plus `bubblewrap`).
+
+The legacy Seatbelt network policy wrapper and legacy sandbox policy helpers were removed; use permission
+profiles instead (release notes only: 0.168.0-0.170.0; not in the docs as of 2026-12-20).
 
 ### Test the sandbox
 
@@ -474,13 +494,3 @@ approval OnRequest"); `--summary` shortens it and `--json` emits a redacted repo
 - Admins can restrict all of this in `requirements.toml` (for example `allowed_approval_policies`,
   `allowed_sandbox_modes`, `allowed_permission_profiles`). A managed constraint overrides user
   config; report it rather than working around it.
-
-## Release-note additions (0.167.0-0.177.4)
-
-From the GitHub release notes alone (checked 2026-12-13; binary not run, not in the published docs unless stated):
-
-- `prompt-user` command rules require fresh human approval (0.167.0).
-- In untrusted directories, non-interactive runs keep project config and MCP servers disabled unless trust is explicit. `codex exec` and `codex review` accept `--trust`, which saves project trust persistently (0.169.0); do not use it for a one-off run in an unfamiliar repository.
-- At 0.177.4, approval requests default to manual review (`approvals_reviewer = "user"`) unless a CLI or config override or managed requirements say otherwise. The 0.175.0 notes had eligible OpenAI sessions default to automatic review; 0.176.0 superseded that (see `config-schema.md`).
-- The legacy Seatbelt network policy wrapper and legacy sandbox policy helpers were removed (0.168.0, 0.169.0, 0.170.0); use permission profiles.
-- Tool approvals can be scoped to a conversation for MCP (0.175.0).

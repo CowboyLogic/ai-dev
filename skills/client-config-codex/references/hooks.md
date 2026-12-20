@@ -1,7 +1,7 @@
 # Hooks Reference
 
 Hooks run scripts (or MCP tools) at lifecycle points in a Codex session. They are enabled by
-default. Verified against codex-cli 0.163.0. Additions marked "release notes" come from the GitHub release notes for 0.167.0-0.177.4 alone (checked 2026-12-13; binary not run).
+default. Verified against codex-cli 0.163.0 and the published hooks page (checked 2026-12-20). Claims marked "release notes only" are not in the docs as of that date; the binary was not run after 0.163.0.
 
 ## Where hooks are loaded from
 
@@ -65,8 +65,6 @@ hooks = false   # turn all hooks off
   `--enable hooks` / `--disable hooks` override it for one run.
 - Admins can pin it in `requirements.toml` with `[features].hooks = true` (enforce) or `false`.
 
-Release notes only: synchronous command and MCP tool hooks can set `onFailure` to `block`, so a failed `PreToolUse` check stops the tool from running (0.173.0); `PreToolUse` hooks run before direct Guardian policy checks (0.167.0); a `Stop` hook can continue a turn (0.174.0); patch hooks run for intercepted `apply_patch` commands (0.175.0); and `UserPromptSubmit` hooks that allow a prompt can report messages (0.176.0). The `onFailure` key is not in the published hooks page, so confirm it before relying on it.
-
 `codex features list` also lists `plugin_hooks` as `removed`. Do not set it; 0.163.0 accepts it
 without error but it does nothing.
 
@@ -127,6 +125,7 @@ Only `command` and `mcp_tool` run. `prompt` and `agent` handlers are parsed and 
 | `statusMessage` | Optional text shown while the hook runs |
 | `async` | `true` runs it in the background (see below). Default `false` |
 | `additionalContextLimit` | Approximate token threshold for `additionalContext` (default `2500`) |
+| `onFailure` | `block` makes a failed synchronous command or MCP tool hook stop the operation, so a failed `PreToolUse` check prevents the tool from running (release notes only: 0.173.0; not in the docs as of 2026-12-20). Confirm it before relying on it |
 
 ### `mcp_tool`
 
@@ -143,7 +142,8 @@ command hook.
 - `${field.nested}` reads a dotted field from the hook event. A whole-value placeholder keeps its
   JSON type; inside a larger string it renders as text.
 - Hooks never start or reconnect servers. A missing server, unavailable tool, or error does **not**
-  block the operation. Only a tool that returns a blocking decision does.
+  block the operation. Only a tool that returns a blocking decision does, unless the hook sets
+  `onFailure = "block"` (release notes only; see the `command` table).
 - Runs synchronously, requests no approval, triggers no other hooks. `SessionStart` can fire before
   the server is ready (it then does not block). `SessionEnd` does not support MCP tool hooks.
 
@@ -188,7 +188,9 @@ command hook.
 Tool coverage for `PreToolUse` and `PostToolUse`: shell and unified exec (`Bash`), `apply_patch`
 (`apply_patch`/`Edit`/`Write`), MCP tools (`mcp__<server>__<tool>`), and other local function
 tools (by function name, for example `update_plan`). Hosted tools such as `WebSearch` are **not**
-hooked.
+hooked. Patch hooks also run for `apply_patch` commands that Codex intercepts, and `PreToolUse`
+hooks run before direct auto-review (Guardian) policy checks (release notes only: 0.175.0 and
+0.167.0; not in the docs as of 2026-12-20).
 
 `write_stdin` polls do not re-run `PreToolUse`, but a later poll can deliver the original command's
 `PostToolUse` when that command finishes. Some specialized tool paths can opt out. Treat
@@ -243,7 +245,7 @@ Per-event behavior:
 | `PreToolUse` | Deny: `hookSpecificOutput.permissionDecision: "deny"` plus `permissionDecisionReason`; or legacy `{"decision":"block","reason":...}`; or exit `2` with reason on stderr. Rewrite: `permissionDecision: "allow"` plus `updatedInput`. Context: `hookSpecificOutput.additionalContext` |
 | `PermissionRequest` | `hookSpecificOutput.decision.behavior` = `"allow"` or `"deny"` (with `message`). Any `deny` wins; otherwise `allow` skips the prompt; no decision means the normal prompt |
 | `PostToolUse` | `decision: "block"` plus `reason` (or exit `2` with stderr) replaces the tool result with your feedback and continues. It cannot undo the tool. `continue: false` also replaces the result. `additionalContext` adds developer context |
-| `UserPromptSubmit` | `decision: "block"` plus `reason` (or exit `2`) rejects the prompt. `additionalContext` adds context |
+| `UserPromptSubmit` | `decision: "block"` plus `reason` (or exit `2`) rejects the prompt. `additionalContext` adds context. A hook that allows the prompt can report messages (release notes only: 0.176.0; not in the docs as of 2026-12-20) |
 | `Stop`, `SubagentStop` | `decision: "block"` plus `reason` (or exit `2`) does **not** reject the turn. It continues, using `reason` as a new prompt. `continue: false` from any hook wins over continuation |
 | `SessionStart` | `additionalContext` adds developer context. After compaction, `continue: false` ends the turn without another model request. Hooks matching `source: "compact"` also run before the next request after mid-turn auto-compaction |
 | `SubagentStart` | `additionalContext` goes to the subagent. `continue: false` does not stop it |
@@ -270,6 +272,8 @@ exit is reported as a hook failure.
 > [!WARNING]
 > The docs define only exit `0` and `2`. Do not rely on any other non-zero exit, a timeout, or a
 > missing script to block a tool call. Emit an explicit deny decision (or exit `2`) to block.
+> `onFailure = "block"` (release notes only; see the `command` table) may change this for a
+> failed hook, but the docs do not cover it yet.
 
 ### Large output
 

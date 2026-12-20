@@ -32,16 +32,24 @@ Skill instructions for Codex to follow.
 - `name` and `description` are the only documented required frontmatter fields. The docs describe
   no others (no `allowed-tools`, no invocation toggles). Invocation policy lives in
   `agents/openai.yaml`.
-- Implicit matching depends on `description`. Keep it concise, state scope and boundaries, and
-  front-load the key use case and trigger words so it survives shortening.
+- Since 0.176.0 the CLI leaves descriptions out of the model's initial skill list by default; the
+  list holds only names and locations, and implicit matching goes by `name` (0.175.0 included
+  descriptions). A task that appears only in a description may not trigger the skill, so give the
+  skill a name that describes the task (`write-release-notes`, not `release`) or mention it
+  explicitly. To list descriptions again, set `omit_skill_descriptions = false` under `[features]`
+  in `~/.codex/config.toml` and restart Codex.
+- Still keep `description` concise and state when to use the skill and when to skip it: the CLI
+  skill picker shows it when the skill has no short description, and it counts toward the catalog
+  budget when descriptions are included.
 - Keep each skill focused on one job. Prefer instructions over scripts unless you need
   deterministic behavior. Write imperative steps with explicit inputs and outputs.
 - Codex detects skill changes automatically. If an update does not appear, restart Codex.
 
 ### Catalog budget
 
-The initial skills list is capped at 2% of the model's context window (8,000 characters when the
-window is unknown). Codex shortens descriptions first, then may omit skills and show a warning.
+The initial skills list (names and locations, plus descriptions if you include them) is capped at 2%
+of the model's context window (8,000 characters when the window is unknown). Codex shortens any
+descriptions first, then may omit skills and show a warning.
 Set `[skills] max_context_tokens` in `config.toml` to change the token budget (positive integer,
 capped at `10000`). This applies only to the initial list. A selected skill still loads in full.
 
@@ -64,6 +72,8 @@ root**.
   precedence order, so avoid duplicate names across scopes.
 - Symlinked skill folders are supported. Codex follows the link target when scanning.
 - Plugins can also carry skills. See [agents-plugins.md](agents-plugins.md).
+- Repository skill discovery respects filesystem permissions (release notes only: 0.168.0; not in
+  the docs as of 2026-12-20).
 
 > [!NOTE]
 > The docs do not list `$CODEX_HOME/skills` (`~/.codex/skills`) as a scan location. On 0.163.0 it
@@ -80,7 +90,8 @@ root**.
 - **Explicit:** run `/skills` in the CLI (or IDE) to pick one, or type `$` to mention a skill by
   name (`$skill-creator`). `/skills` inserts the selected skill's context so the next request
   follows it.
-- **Implicit:** Codex chooses a skill when the task matches its `description`.
+- **Implicit:** by default, the model can select a skill when its `name` matches the task (see
+  the description default above).
 - To stop implicit use of one skill, set `allow_implicit_invocation: false` in its
   `agents/openai.yaml`. Explicit `$skill` still works. On 0.163.0 such a skill is left out of the
   model-visible skill list (the bundled `review-agent` is an example), so it is used only when invoked
@@ -140,11 +151,7 @@ Custom agent files can also carry `skills.config` disables. See
 - **Distribute:** for anything reusable beyond one repo, or two or more skills together, or a
   skill plus a connector, package a plugin instead. Direct skill folders are for local authoring
   and repo-scoped workflows.
-- **Check:** confirm the skill appears in `/skills`, and test prompts against the `description`
-  to confirm the right trigger behavior. `codex debug prompt-input`, run from the directory you care
+- **Check:** confirm the skill appears in `/skills`, and test prompts against the skill's `name`
+  (and `description`, if you turned descriptions back on) to confirm the right trigger behavior. `codex debug prompt-input`, run from the directory you care
   about, prints the skill list the model actually receives and makes no model call; use a throwaway
   `CODEX_HOME` for a hermetic check, because the command writes to `$CODEX_HOME`.
-
-## Release-note additions (0.167.0-0.177.4)
-
-From the GitHub release notes alone (checked 2026-12-13; binary not run): repository skill discovery respects filesystem permissions (0.168.0), and skill descriptions are omitted from model-facing catalogs by default (0.176.0), so the model may see only names until a skill is selected. Do not rely on a long description alone to trigger a skill; confirm with `/skills`.
