@@ -965,6 +965,19 @@ class StandardTest(unittest.TestCase):
         )
         self.assert_passes()
 
+    def test_backticks_in_indented_code_open_no_fence(self) -> None:
+        # Outside a list, four spaces make indented code, so the heading after it counts.
+        self.map_skills_to_a_section(
+            "# skills\n\nSome text.\n\n    ```\n\n## Skills and plugins\n"
+        )
+        self.assert_passes()
+
+    def test_a_heading_indented_up_to_three_spaces_counts(self) -> None:
+        self.map_skills_to_a_section("# skills\n\n   ## Skills and plugins\n")
+        self.assert_passes()
+        self.map_skills_to_a_section("# skills\n\n    ## Skills and plugins\n")
+        self.assert_fails_with(f"{DEMO} is missing topic:skills")
+
     def test_a_mapping_without_a_heading_needs_only_the_file(self) -> None:
         self.write(f"skills/{DEMO}/references/skills.md", "")
         self.assert_passes()
