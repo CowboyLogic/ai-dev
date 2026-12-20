@@ -256,8 +256,9 @@ Per-event behavior:
 other function tools it is the replacement arguments object. Return it only with
 `permissionDecision: "allow"`.
 
-Unsupported today. Codex marks the hook run failed, reports it, and **continues the tool call**:
-on `PreToolUse`, `permissionDecision: "ask"`, legacy `decision: "approve"`, `continue: false`,
+Unsupported today. Codex marks the hook run failed, reports it, and **continues the tool call**
+(unless the handler sets `onFailure = "block"`, in which case the failed run blocks it): on
+`PreToolUse`, `permissionDecision: "ask"`, legacy `decision: "approve"`, `continue: false`,
 `stopReason`, `suppressOutput`. Do not return `updatedInput`, `updatedPermissions`, or `interrupt`
 from `PermissionRequest`. `updatedMCPToolOutput` and `suppressOutput` fail on `PostToolUse`.
 `PermissionRequest` also does not support `continue`, `stopReason`, or `suppressOutput`; both
