@@ -668,7 +668,11 @@ def github_notes(config: dict, low: tuple, high: tuple, bounds: tuple[str, str])
     for bound in bounds:
         if bound not in releases:
             raise FetchError(f"version {bound} not found in the releases of {repo} at {host}")
-    return {v: body for v, body in releases.items() if low < parse_version(v) <= high}
+    notes = {v: body for v, body in releases.items() if low < parse_version(v) <= high}
+    for version, body in notes.items():
+        if not body.strip():
+            raise FetchError(f"version {version} has no release notes in the releases of {repo} at {host}")
+    return notes
 
 
 def release_notes(manifest_path: Path, staging: Path, line: str, start: str, end: str) -> int:

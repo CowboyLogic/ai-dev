@@ -451,6 +451,27 @@ class GitHubReleasesTest(Case):
                 self.assertIn("api.github.com", output)
                 self.assertEqual(self.versions(), [])
 
+    def test_an_empty_release_in_the_window_fails(self) -> None:
+        for empty in (None, "", "  \r\n"):
+            with self.subTest(body=empty):
+                payload = [
+                    {"tag_name": "rust-v0.3.0", "body": "notes", "prerelease": False, "draft": False},
+                    {"tag_name": "rust-v0.2.0", "body": empty, "prerelease": False, "draft": False},
+                    {"tag_name": "rust-v0.1.0", "body": empty, "prerelease": False, "draft": False},
+                ]
+                self.server.add(
+                    self.PATH.format(ur.PER_PAGE, 1), json.dumps(payload), "application/json"
+                )
+                code, output = self.notes("0.1.0", "0.3.0")
+                self.assertEqual(code, 1, output)
+                self.assertIn("version 0.2.0 has no release notes", output)
+                self.assertIn("api.github.com", output)
+                self.assertEqual(self.versions(), [])
+                # The lower bound is outside the window, so its empty body does not matter.
+                code, output = self.notes("0.2.0", "0.3.0")
+                self.assertEqual(code, 0, output)
+                self.assertEqual(self.versions(), ["0.3.0"])
+
     def test_a_403_fails_and_names_the_host(self) -> None:
         self.releases(("rust-v0.2.0",), ("rust-v0.1.0",))
         self.assertEqual(self.notes("0.1.0", "0.2.0")[0], 0)
