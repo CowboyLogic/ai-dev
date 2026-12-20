@@ -7,6 +7,7 @@ permission model, V1 → V2 migration, model and variant selection, and subagent
 
 - **Skill name:** `agent-creator-opencode`
 - **Source:** [skills/agent-creator-opencode](https://github.com/CowboyLogic/ai-dev/tree/main/skills/agent-creator-opencode)
+- **History:** [CHANGELOG](https://github.com/CowboyLogic/ai-dev/blob/main/skills/agent-creator-opencode/CHANGELOG.md)
 - **OpenCode version:** verified against OpenCode V2 [2.6.6](https://github.com/anomalyco/opencode/tree/v2.6.6) (tagged 2026-12-20) and V1 [1.19.6](https://github.com/anomalyco/opencode/tree/v1.19.6) (tagged 2026-11-17)
 
 ---

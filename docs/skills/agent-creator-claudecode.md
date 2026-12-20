@@ -6,6 +6,7 @@ conditions under which Claude Code silently skips a file, and tool and permissio
 
 - **Skill name:** `agent-creator-claudecode`
 - **Source:** [skills/agent-creator-claudecode](https://github.com/CowboyLogic/ai-dev/tree/main/skills/agent-creator-claudecode)
+- **History:** [CHANGELOG](https://github.com/CowboyLogic/ai-dev/blob/main/skills/agent-creator-claudecode/CHANGELOG.md)
 - **Claude Code version:** verified against [Claude Code 2.1.353](https://github.com/anthropics/claude-code/releases/tag/v2.1.353) (published 2026-12-18), last re-verified 2026-12-20
 
 ---

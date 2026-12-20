@@ -2,7 +2,7 @@
 
 Skill for creating and configuring custom AI agents for the [OpenCode CLI](https://opencode.ai).
 Native OpenCode V2 is the default output; V1 is still supported when the user is
-on V1 or their existing files are V1-shaped.
+on V1 or their existing files are V1-shaped. Its history is in [CHANGELOG.md](CHANGELOG.md).
 
 > [!NOTE]
 > **OpenCode version:** verified against OpenCode V2

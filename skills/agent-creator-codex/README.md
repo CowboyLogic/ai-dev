@@ -1,6 +1,7 @@
 # Codex Agent Creator
 
-A skill for creating and troubleshooting custom subagents for OpenAI Codex.
+A skill for creating and troubleshooting custom subagents for OpenAI Codex. Its history is in
+[CHANGELOG.md](CHANGELOG.md).
 
 > [!NOTE]
 > **Codex version:** verified against [Codex CLI 0.177.4](https://github.com/openai/codex/releases/tag/rust-v0.177.4)
