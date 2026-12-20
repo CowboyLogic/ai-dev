@@ -66,7 +66,7 @@ benchmark you did not re-run). Write "None" only if it is true.
 - [ ] Topology validators pass if `agents/` or `harness/` changed
 - [ ] markdownlint reports no issues on the changed files
 - [ ] Changes edit the sections they affect; no version-window ("Changes in v…") section was added
-- [ ] Skills changed: each skill's `CHANGELOG.md` and version/verification dates in `README.md` and `SKILL.md` are updated (N/A if no skill changed)
+- [ ] Skills: every skill in scope has a `CHANGELOG.md` entry for this run, even with no content change, and updated version/verification dates in `README.md` and `SKILL.md` (N/A if no skill was in scope)
 - [ ] Documentation updated for every artifact type changed, per AGENTS.md "Documentation Synchronization", and no artifact content is copied into it:
   - skills: `docs/skills/<name>.md` and `docs/skills/index.md`
   - agents: the matching `docs/agents/` pages, with `python scripts/validate_artifact_sync.py --write` run

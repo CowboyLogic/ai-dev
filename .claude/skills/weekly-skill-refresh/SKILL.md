@@ -80,7 +80,7 @@ It covers only that issue and that PR. It does not cover merging, any other issu
 1. Find the latest **stable** release from the table's source. Skip alpha, beta, rc and
    other prereleases.
 2. Find the basis recorded by the previous refresh in each skill's `README.md`, `SKILL.md`
-   and `CHANGELOG.md` (agent-creator skills may have no `CHANGELOG.md`).
+   and `CHANGELOG.md`.
 3. The window is the previous basis through the new version.
 
 ## 3. Open the tracking issue (every run, even if nothing changed)
@@ -99,7 +99,7 @@ Skip when step 1.3 found an open PR; use the issue it closes.
 ## 4. Refresh the skills
 
 1. Read both skills in full (`SKILL.md`, everything under `references/`, `README.md`,
-   `CHANGELOG.md` where present) and the sources in the client's `sources.json`.
+   `CHANGELOG.md`) and the sources in the client's `sources.json`.
 2. Check the vendor's release notes for the window and the published documentation for each
    source. Use authoritative sources only. Release notes are input for the window, not a
    source: never add a release, release-tag or changelog URL to `sources.json`.
@@ -124,10 +124,10 @@ Skip when step 1.3 found an open PR; use the issue it closes.
    doc page. If they disagree, record the conflict inline. Otherwise keep the label and update its
    date. List each outcome in the PR.
 8. Update the version basis and verification date in each skill's `README.md` and
-   `SKILL.md`. Add a `CHANGELOG.md` entry per skill that has one; where a skill has none
-   (the agent-creator skills), do not create one: record the change in the PR and the
-   client-config entry. A refresh with no content change still gets the entry, saying what
-   was verified and that no content changed.
+   `SKILL.md`. Add a `CHANGELOG.md` entry to each of the two skills, every run: each skill's
+   entry records that skill's changes only, in the format its existing entries use. A refresh
+   with no content change still gets the entry, saying what was verified and that no content
+   changed. If a skill has no `CHANGELOG.md`, create one with this run's entry as its first.
 9. Update the matching `docs/` pages per `AGENTS.md` "Artifact and documentation
    synchronization". Docs link to the skill folder and never copy its content.
 10. Run, with the venv active, and fix every failure:
