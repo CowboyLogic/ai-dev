@@ -194,7 +194,7 @@ A hook process inherits Claude Code's environment, minus the `OTEL_*` exporter v
 }
 ```
 
-`onFailure` is optional (`"continue"` by default); an HTTP failure is a connection error, a non-2xx status, or a 2xx body that is neither empty nor a JSON object.
+`onFailure` is optional; unset, an HTTP failure is non-blocking. An HTTP failure is a connection error, a non-2xx status, or a 2xx body that is neither empty nor a JSON object.
 
 ### `mcp_tool` (call a tool on a connected MCP server)
 
@@ -211,7 +211,7 @@ A hook process inherits Claude Code's environment, minus the `OTEL_*` exporter v
 - `server` — name of an already-connected MCP server (plugin servers: `plugin:<plugin-name>:<server-name>`); never triggers OAuth/connection. Skipped on `Setup` and on the launch-time `SessionStart`
 - `tool` — name of the tool to call
 - `input` — arguments; string values support `${path}` substitution from hook JSON input
-- Non-blocking if the server is not connected or the tool returns an error
+- A failure (server not connected, or the tool returns `isError: true`) is non-blocking on most events, so the action goes ahead; set `"onFailure": "block"` (v2.1.328+) to block it. Changelog only (v2.1.353): with `onFailure` unset, a lost server connection or session can block the guarded action in some cases, so set `"onFailure": "continue"` on a hook whose action must go ahead. See [Block the action when a hook fails](#block-the-action-when-a-hook-fails)
 
 ### `prompt` (uses a fast model to decide)
 
