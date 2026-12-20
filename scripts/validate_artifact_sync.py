@@ -890,23 +890,43 @@ MULTILINE_STRINGS = {"toml", "python", "py", "starlark"}
 
 
 def outside_multiline_strings(line: str, language: str, open_string: str | None):
-    """The part of a code line outside TOML or Python triple-quoted strings, and the
-    delimiter of a string still open at its end, or None."""
+    """A TOML or Python code line with every string literal emptied and any comment kept
+    whole, and the delimiter of a triple-quoted string still open at its end, or None."""
     if language not in MULTILINE_STRINGS:
         return line, None
+    out: list[str] = []
+    i = 0
     if open_string:
         end = line.find(open_string)
         if end < 0:
             return "", open_string
-        line = line[end + 3 :]
-    # A string that opens and closes on this line is content, whatever quotes or # it holds.
-    line = re.sub(r'"""(?:.*?)"""|\'\'\'(?:.*?)\'\'\'', '""', line)
-    starts = [(line.find(q), q) for q in ('"""', "\'\'\'") if line.find(q) >= 0]
-    if starts:
-        start, quote = min(starts)
-        if not code_comment(line[:start], language):
-            return line[:start], quote
-    return line, None
+        out.append('""')
+        i = end + 3
+    while i < len(line):
+        char = line[i]
+        if char == "#":
+            out.append(line[i:])
+            break
+        triple = line[i : i + 3]
+        if triple in ('"""', "\'\'\'"):
+            end = line.find(triple, i + 3)
+            if end < 0:
+                return "".join(out), triple
+            out.append('""')
+            i = end + 3
+            continue
+        if char in "\"'":
+            # TOML single-quoted strings are literal; the others honor backslash escapes.
+            literal = char == "'" and language == "toml"
+            j = i + 1
+            while j < len(line) and line[j] != char:
+                j += 2 if line[j] == "\\" and not literal else 1
+            out.append('""')
+            i = j + 1
+            continue
+        out.append(char)
+        i += 1
+    return "".join(out), None
 
 
 def code_comment(line: str, language: str) -> str:
