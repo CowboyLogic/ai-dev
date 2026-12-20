@@ -863,6 +863,18 @@ class StandardTest(unittest.TestCase):
         self.write(rel, with_comment(121))
         self.assert_fails_with("code comment of 121 characters")
 
+    def test_attached_toml_comment_of_121_characters_fails(self) -> None:
+        rel = f"skills/{DEMO}/SKILL.md"
+        text = (self.root / rel).read_text()
+
+        def with_comment(length: int) -> str:
+            return text + "\n```toml\nsnapshots = false#" + "a" * (length - 1) + "\n```\n"
+
+        self.write(rel, with_comment(120))
+        self.assert_passes()
+        self.write(rel, with_comment(121))
+        self.assert_fails_with("code comment of 121 characters")
+
     def test_attached_jsonc_comment_of_121_characters_fails(self) -> None:
         rel = f"skills/{DEMO}/SKILL.md"
         text = (self.root / rel).read_text()
