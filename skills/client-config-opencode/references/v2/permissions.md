@@ -338,7 +338,7 @@ are evaluated later, so they override narrower ones.
 
 | Authority | Source |
 |-----------|--------|
-| 1 (highest) | macOS managed preferences (`/Library/Managed Preferences/ai.opencode.managed.plist`) |
+| 1 (highest) | MDM / Group Policy: macOS managed preferences (`/Library/Managed Preferences/ai.opencode.managed.plist`) or the Windows registry (`HKLM\SOFTWARE\Policies\opencode`, 2.6.x docs) |
 | 2 | System `opencode.json(c)` (`/Library/Application Support/opencode`, `/etc/opencode`, `%ProgramData%\opencode`) |
 | 3 | Connected OpenCode Console workspace |
 | 4 | Global `~/.config/opencode/opencode.json(c)` |

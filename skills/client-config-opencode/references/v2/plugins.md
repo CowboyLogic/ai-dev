@@ -2,7 +2,7 @@
 
 Sources: <https://opencode.ai/v2/docs/plugins/>, <https://opencode.ai/v2/docs/build/plugins/>,
 <https://opencode.ai/v2/docs/build/plugins/server/>, <https://opencode.ai/v2/docs/build/plugins/gui/>,
-<https://opencode.ai/v2/docs/build/plugins/migrate-v1/>, <https://opencode.ai/v2/docs/cli/plugins/>. Verified against 2.5.1;
+<https://opencode.ai/v2/docs/build/plugins/migrate-v1/>, <https://opencode.ai/v2/docs/cli/plugins/>. Verified against 2.6.6;
 the build-docs index was split into `server` and `gui` pages in 2.2.x.
 
 > [!WARNING]
@@ -77,9 +77,11 @@ cover GUI-only plugins.
 
 ## Desktop (GUI) plugins
 
-Experimental, since 2.2.0. A package that exports `./gui-experimental` adds panels, commands, or settings to OpenCode
-Desktop. The app loads plugins from the server it runs, so configure the plugin in the global `opencode.json(c)` to
-use it in every window. **Settings > Extensions > Plugins** lists them when the app's own server is selected; a
+Experimental, since 2.2.0. A package that exports `./gui-experimental` pointing at `plugin.toml` (2.6.0: GUI plugins moved to a
+`plugin.toml` manifest with zero-build `.js`, `.jsx`, `.ts`, or `.tsx` source; older Electron and legacy GUI bundles log a warning and need an
+update, while `server` and `tui` entrypoints keep working) adds panels, commands, or settings to OpenCode Desktop. The app loads GUI plugins
+from the global `opencode.json(c)`, from active local project `opencode.json(c)` files after you approve them, and from local folders such as
+`~/.config/opencode/plugins` (2.6.x docs; 2.6.6 adds Web and remote servers, release notes only). **Settings > Extensions > Plugins** lists them when the app's own server is selected; a
 plugin's switch turns off only its desktop UI, and **Reload** loads it again after a failure. To turn off the whole
 plugin, add `-<id>` to `plugins`. To disable the notice that 2.3.0 adds to new forks, add `"-opencode.fork-notice"` to `plugins` (docs). In 2.2.6 GUI plugins can also add color themes, render or add actions to code blocks, and use native settings and menu
 components (release notes and the changed `build/plugins/gui` page; not exercised). Build details are on the `build/plugins/gui` page, which this skill does not

@@ -1,7 +1,7 @@
 # V2 MCP Servers Reference
 
-Source: <https://opencode.ai/v2/docs/mcp-servers/> (2.5.0; the `protocol`, `pool`, OAuth registration, and scope rows changed after 2.3.0)
-and the pinned 2.5.1 schema `packages/schema/src/mcp.ts` (the `protocol` default).
+Source: <https://opencode.ai/v2/docs/mcp-servers/> (2.6.x; the `protocol`, `pool`, OAuth registration, and scope rows changed after 2.3.0)
+and the pinned 2.6.6 schema `packages/schema/src/mcp.ts` (the `protocol` default).
 
 ## Structure
 
@@ -65,7 +65,7 @@ field in an override, or use a different name.
 | `type` | Yes | `"remote"` |
 | `url` | Yes | Absolute Streamable HTTP endpoint |
 | `headers` | No | String HTTP headers |
-| `identity` | No | ID of an entry in top-level `identities` whose token is sent as `Authorization: Bearer <token>` instead of the server's own OAuth; requires the `identities` flag (2.5.0 schema description only) |
+| `identity` | No | ID of an entry in top-level `identities` whose token is sent as `Authorization: Bearer <token>` instead of the server's own OAuth; no flag needed since 2.6.0 (2.5.0 schema description only) |
 | `oauth` | No | OAuth settings object, or `false` to disable OAuth |
 | `disabled` | No | `true` prevents connection |
 | `codemode` | No | `false` to skip Code Mode |
@@ -148,7 +148,7 @@ server's `timeout` object overrides matching keys.
 
 | Timeout | Default | Applies to |
 |---------|---------|------------|
-| `startup` | 30 s | Transport connection and initialization |
+| `startup` | 30 s | Transport connection and initialization. Raising it does not make a model request wait longer for tools: OpenCode waits at most 2 seconds from the start of each server's setup, skips that wait for background retries and servers with cached tools, and a later request can use the tools once they are ready (2.6.x docs) |
 | `catalog` | 30 s | Listing tools, prompts, resources, templates |
 | `execution` | 12 h | Tool calls, prompt retrieval, resource reads |
 

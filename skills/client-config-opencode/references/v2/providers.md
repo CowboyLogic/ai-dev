@@ -321,7 +321,7 @@ enter the project and location (2.0.26 release notes; the V2 providers page does
 `CLOUDSDK_CONFIG` points to a custom gcloud configuration directory (fixed in 2.0.27, per its release notes). Project env
 fallback:
 `GOOGLE_VERTEX_PROJECT`, `GOOGLE_CLOUD_PROJECT`, `GCP_PROJECT`, `GCLOUD_PROJECT`. Location fallback:
-`GOOGLE_VERTEX_LOCATION`, `GOOGLE_CLOUD_LOCATION`, `VERTEX_LOCATION`, default `us-central1`. One `google-vertex` ID
+`GOOGLE_VERTEX_LOCATION`, `GOOGLE_CLOUD_LOCATION`, `VERTEX_LOCATION`, default `global` since 2.6.x (the docs say it serves the most models; `us-central1` through 2.5.1). One `google-vertex` ID
 covers Gemini, Anthropic, and OpenAI-compatible Vertex models; `google-vertex-anthropic` is rejected in V2.
 
 ### Azure
@@ -352,9 +352,12 @@ a deployment yourself; explicitly configured models are always kept:
 ### ChatGPT sign-in
 
 `/connect` → OpenAI → **Sign in with ChatGPT** (or a legacy **Codex** method) uses a ChatGPT Plus or Pro plan instead of
-an API key; usage counts against the plan, so these models show no cost. By default OpenCode caps their input context
-below each model's real limit to match Codex defaults: 500,000 tokens for GPT-6.1 Sol and newer, 272,000 for older
-models. Opt out with `{ "plugins": ["-opencode.provider.openai-context-caps"] }` (2.1.4; the `-` prefix turns off a
+an API key; usage counts against the plan, so these models show no cost. OpenCode follows Codex's default input limits: 272,000 tokens for Astra and models before GPT-6.1, and 500,000 for other GPT-6.1
+and newer models (2.6.x docs). Direct OpenAI API keys use the 500,000-token window for GPT-6.1 and newer Sol and Terra models,
+and OpenAI's long-context API rates still apply above 272,000 input tokens. For other GPT API models and providers such as Zen and
+OpenRouter, OpenCode caps input at the first context length where the provider's catalog prices increase; models with no recorded
+price increase, such as GPT-4.1, keep their catalog limits. Claude models above 432k cap at 432,000 tokens across all providers,
+auto-compacting near 367,200 (2.6.0 release notes). Opt out across providers with `{ "plugins": ["-opencode.provider.openai-context-caps"] }` (2.1.4; the `-` prefix turns off a
 built-in plugin).
 
 ### Claude Agent
@@ -381,8 +384,10 @@ prompts still apply); temperature, top-p, top-k, seed, and stop sequences are un
 `http.response` hooks do not run. Cost shown follows the Claude Code login (none for a subscription). This skill did
 not run it.
 
-A provider's `identity` names an `identities` entry whose token is sent as a bearer token (2.5.0 schema description only;
-needs the `identities` flag).
+A provider's `identity` names an `identities` entry whose token is sent as a bearer token (no flag since 2.6.0; see
+[config-schema.md](config-schema.md#top-level-fields) and the enterprise page's "Company sign-in"). `azure` and `google-vertex` may
+name one too (2.6.x docs, with Microsoft Entra and Google Workspace examples; the Entra app registration, the `az` and `gcloud`
+commands, and Workforce Identity Federation were not tested upstream), and `{identity:<id>}` in `headers` sends the token in another header.
 
 A `timeout` set on a provider applies to every request since 2.4.0, including image, video, speech, transcription,
 embedding, and compaction requests, which could previously hang on a stalled provider (2.4.0 release notes only).
@@ -396,7 +401,7 @@ has Efficiency, Balance, and Intelligence variants (2.5.0 release notes only).
 
 ### LiteLLM
 
-Experimental since 2.5.0 (docs): turn it on with `experimental.litellm: true` or `OPENCODE_FLAGS=litellm`. `/connect` → LiteLLM
+On by default since 2.6.0 (the `litellm` flag is gone). `/connect` → LiteLLM
 offers **Sign in with LiteLLM** (browser PKCE sign-in, LiteLLM v1.99.0 or later; SSO needs a LiteLLM Enterprise license beyond 5
 users) or **LiteLLM API key**. Set the proxy once with `providers.litellm.settings.baseURL` (with or without `/v1`) in the
 system config, or provide `LITELLM_API_KEY` or `LITELLM_PROXY_API_KEY` and `LITELLM_BASE_URL` or `LITELLM_PROXY_URL` to the
@@ -404,7 +409,53 @@ server. OpenCode reads `/v1/model/info` (falling back to `/v1/models`, which giv
 chat models with limits, tool, image and PDF support, reasoning efforts and prices; non-chat models are left out, tools and
 images stay off unless LiteLLM reports them, and Claude models get Anthropic cache breakpoints. The list refreshes every 10
 minutes. Override or `disabled: true` a discovered model under `models`. To make it the only provider, add `provider.use`
-policies (deny `*`, allow `litellm`).
+policies (deny `*`, allow `litellm`). For company sign-in through LiteLLM's JWT auth, name an identity on the provider (enterprise page, "AI gateways").
+
+### Kong AI Gateway
+
+On by default since 2.6.0 (2.6.x docs). Point OpenCode at a Kong route that runs the AI Proxy or AI Proxy Advanced plugin in its default OpenAI
+format; use the route URL as Kong serves it, without `/chat/completions`. `/connect` → Kong AI Gateway asks for the route URL (skipped when config
+or `KONG_BASE_URL` sets it) and a key (or `KONG_API_KEY`), sent in the `apikey` header that Kong's key-auth plugin reads; for a route whose
+`key_names` name another header, set that header in `headers` instead. Kong has no model-list endpoint: when a route answers
+`GET <route>/models` with an OpenAI list OpenCode adds those models and refreshes them every 10 minutes, otherwise list the model IDs under
+`models` (limits and capabilities come from models.dev for known IDs; configured values win). Raise the AI Proxy plugin's
+`max_request_body_size` (8 KB default in Kong 3.9) for coding agents. For a route behind Kong's OpenID Connect plugin, set the provider's
+`identity`.
+
+### Portkey and Bifrost gateways
+
+Both are experimental and may change in any release (2.6.0 docs): on in dev builds, in releases turn on with `experimental.portkey: true` or
+`experimental.bifrost: true` (or `OPENCODE_FLAGS=portkey` / `bifrost`).
+
+- **Portkey:** `/connect` → Portkey with an API key (gateway URL empty for Portkey Cloud, or a self-hosted gateway, with or without `/v1`), or
+  `PORTKEY_API_KEY` and `PORTKEY_BASE_URL`. The key goes in `x-portkey-api-key` and as a bearer token. OpenCode lists the workspace's Model
+  Catalog from `/v1/models` by full ID such as `portkey/@openai-prod/gpt-4o`, taking limits, capabilities, and prices from models.dev
+  (the key needs the `models.list` or `completions.write` scope). Portkey Enterprise also accepts a JWT: name an identity as `identity` and
+  put `{identity:<id>}` in `x-portkey-api-key`.
+- **Bifrost:** `/connect` → Bifrost with the gateway URL and a virtual key, or `BIFROST_BASE_URL` and `BIFROST_API_KEY`; the key goes in the
+  `x-bf-vk` header. OpenCode lists the models the key may use from `/v1/models` as `bifrost/<provider>/<model>` with the limits and prices
+  Bifrost reports. A gateway that does not enforce virtual keys works with the URL alone.
+
+The lists refresh every 10 minutes and stay during an outage; override a model under `models` and your values win.
+
+### Gateway model discovery
+
+A custom provider can read its models from its gateway with `providers.<id>.discovery` (2.6.0; docs 2.6.x): `format` is `openai`
+(model IDs from an OpenAI-style list, following `has_more` and `last_id`), `openrouter` (also context and output limits, input modalities, tool
+and reasoning support, and prices), or `litellm` (LiteLLM's `/v1/model/info`, or its plain list when the key cannot read model info).
+`path` is a URL path on the base URL's host, not appended to the base URL's path and never another host; the default is the base URL's path
+plus `/models`, or for `litellm` that path without a trailing `/v1` plus `/v1/model/info`. Discovery authenticates like chat requests (the
+identity token, else the saved key, `env`, or `settings.apiKey`, with the provider's `headers`), refreshes every 10 minutes, and keeps the
+last list during an outage. Fields the gateway does not report come from the same model on models.dev; non-chat models and models.dev's
+prices are left out; configured `models` entries win. The built-in `litellm`, `kong`, `portkey`, and `bifrost` providers do their own
+discovery and ignore `discovery`.
+
+### Google AI Ultra
+
+`/connect` → Google offers **Google AI Ultra plan** (a pilot sign-in with a monthly allowance shared across Gemini models, under Google's Unpaid
+Services Terms: Google logs prompts, code, tool calls, and responses to improve its models, including human review) or a Gemini API key from
+Google AI Studio; use the key for Google's paid data terms (2.6.x docs). Since 2.6.5 new Google AI plan sessions default to Gemini Helium at
+`high` effort (release notes only).
 
 ### OpenRouter
 

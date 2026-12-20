@@ -119,7 +119,7 @@ Definitions merge in configuration order: later scalars replace earlier ones, `r
 ## Subagent control
 
 The parent's `subagent` rules decide which agents it may launch; the child uses its own permissions.
-Default nesting depth is one; raise it with `experimental.subagent_depth` (top-level `subagent_depth` is ignored in V2).
+Default nesting depth is two since 2.6.0 (one through 2.5.1): a subagent can start its own subagents, but those cannot start more, and the built-in `general` subagent can start subagents while `explore` cannot. Change it with `experimental.subagent_depth` (top-level `subagent_depth` is ignored in V2).
 
 ```jsonc
 {
