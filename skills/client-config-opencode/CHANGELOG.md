@@ -2,6 +2,22 @@
 
 Changes to the `client-config-opencode` skill, newest first.
 
+## 2026-12-20 — v2.13 (one manifest schema, fetch script and self-update procedure; basis unchanged)
+
+Basis unchanged: V2 2.6.6 and V1 1.19.6. No reference file changed, and no claim was re-verified.
+
+- `sources.json`: schema version 1, with release lines `v1` (GitHub releases) and `v2`
+  (`CHANGELOG.md` at the tag). The `schema_urls` were already among the reference URLs.
+- `scripts/update-references.py` is now the script the four client-config skills share: `fetch`,
+  `release-notes`, `reconcile` and `report`. Fetching a source no longer counts as reviewing it,
+  and a run with a failed URL keeps and records nothing. Python 3.10 or later.
+- `SKILL.md`: the self-update procedure is the shared one, with the V1 and V2 split under
+  "Client-specific checks".
+- No source has a reconciled baseline yet, so the first refresh reads every source.
+- Known source problems, not fixed here (issue #184): `opencode.ai/v2/docs/sharing/` returns 404,
+  so `fetch` fails until that URL is removed or replaced; several `opencode.ai/docs/` pages that
+  the V1 references list now serve the V2 text.
+
 ## 2026-12-20 — v2.12 (release-notes-only labels re-checked; basis unchanged)
 
 Basis unchanged: V2 2.6.6 and V1 1.19.6. Every V2 claim that rested on release notes alone was

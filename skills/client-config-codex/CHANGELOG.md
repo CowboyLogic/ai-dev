@@ -2,6 +2,19 @@
 
 Changes to the `client-config-codex` skill, newest first.
 
+## 2026-12-20 — v1.1 (one manifest schema, fetch script and self-update procedure; basis unchanged)
+
+Basis unchanged: Codex CLI 0.177.4. No reference file changed, and no claim was re-verified.
+
+- `sources.json`: schema version 1. Release notes are read from the docs changelog,
+  `learn.chatgpt.com/docs/changelog`, which is reachable where the GitHub releases API is not.
+- `scripts/update-references.py` is now the script the four client-config skills share: `fetch`,
+  `release-notes`, `reconcile` and `report`. Fetching a source no longer counts as reviewing it,
+  and a run with a failed URL keeps and records nothing. Python 3.10 or later.
+- `SKILL.md`: the self-update procedure is the shared one, with the installed-CLI check under
+  "Client-specific checks".
+- No source has a reconciled baseline yet, so the first refresh reads every source.
+
 ## 2026-12-20 — v1.0 (changelog started at the current basis)
 
 Basis: Codex CLI 0.177.4 (released 2026-12-12; last verified 2026-12-13). Docs pages were

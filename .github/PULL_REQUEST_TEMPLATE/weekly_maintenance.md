@@ -29,6 +29,17 @@ date), and record conflicts between sources instead of resolving them silently.
 
 -
 
+## Source coverage
+
+<!--
+For each skill with a `sources.json`: the `fetch` and `release-notes` commands you ran (with
+the window for each release line), then the counts and the unreconciled sources from
+`python scripts/update-references.py report`. Write "None" for unreconciled sources only if
+the report lists none. N/A if no skill in scope has a `sources.json`.
+-->
+
+-
+
 ## Changes made
 
 <!-- One block per skill, agent, or harness item. Name the file and what changed in it. -->
@@ -71,6 +82,7 @@ benchmark you did not re-run). Write "None" only if it is true.
   - skills: `docs/skills/<name>.md` and `docs/skills/index.md`
   - agents: the matching `docs/agents/` pages, with `python scripts/validate_artifact_sync.py --write` run
   - harness: the matching `docs/harness/` pages
+- [ ] `fetch` and `release-notes` exited 0, and the `state` changes in `sources.json` are committed (N/A without a `sources.json`)
 - [ ] Source URLs were checked and resolve
 - [ ] No hardcoded secrets or tokens
 - [ ] Only the files this refresh changed are staged

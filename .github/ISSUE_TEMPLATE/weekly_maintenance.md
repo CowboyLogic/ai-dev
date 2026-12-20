@@ -36,7 +36,11 @@ Add the kind label (`skill`, `agent`, or `harness`) when you file it.
 
 ## Tasks
 
-- [ ] Check every source in `sources.json` (or the skill's upstream docs) and the release notes for the window
+- [ ] Where a skill has a `sources.json`: run `python scripts/update-references.py fetch` in its folder; it must exit 0
+- [ ] Run `python scripts/update-references.py release-notes` for each release line with a newer release; it must exit 0
+- [ ] Read every `new` or `changed` source against the reference files it feeds, and `reconcile` only what has been reviewed
+- [ ] Check the upstream docs of each item without a `sources.json`
+- [ ] List the unreconciled sources (`python scripts/update-references.py report`) in the PR
 - [ ] Update `SKILL.md` and `references/` where claims changed; leave accurate sections alone
 - [ ] Integrate each change into the section it affects; add no version-window ("Changes in v…") sections
 - [ ] Re-check every existing release-notes-only label against the current docs, and date each one
