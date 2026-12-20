@@ -734,3 +734,27 @@ is rejected. `copilot help config` lists `sidebar.enabled`, `sidebar.showResumab
   and the session model is kept (v1.0.122).
 - Custom status line commands receive `context_window.current_usage` for `providers.json` models
   (v1.0.118). `.github/allowed_models.txt` is read correctly with a UTF-8 BOM (v1.0.118).
+
+## Changes in v1.0.126–v1.0.129 (release notes only)
+
+From the github/copilot-cli release notes read on 2026-12-20; not checked against docs.github.com.
+
+- `reasoningSummary` setting selects the reasoning summary style: automatic, concise, detailed or none
+  (v1.0.126). Verify the exact key values with `copilot help config` or `/settings`.
+- `sandbox.computerUseBypass` lets you run Computer Use unsandboxed; Computer Use is off by default when
+  MCP sandboxing is on. It works in managed settings and the `/sandbox` dialog (v1.0.129).
+- Malformed `settings.json` now shows an actionable error and invalid settings show warnings;
+  non-interactive runs exit with an error instead of ignoring bad JSON (v1.0.129).
+- Models: GPT-6.3 Astra is in the model picker for accounts with access (v1.0.126). Switching back to
+  your saved default with `/model` keeps its saved reasoning effort and context window (v1.0.126). An
+  organization can have new sessions prefer a user's saved model over the org default; a retired or
+  disabled current model is replaced by an available one (v1.0.128). The `/model` picker hides models
+  disabled for selection for Microsoft 365 Copilot sign-ins (v1.0.127).
+- `RUNNER_LOG_LEVEL_*` values (NONE, ERROR, WARNING, INFO, DEBUG) are replaced with `RunnerLogLevel`
+  values (v1.0.128).
+- Anthropic prompt caching stays adaptive and one-hour cache-write pricing shows where available
+  (v1.0.129). With a BYOK Anthropic-compatible provider and thinking enabled, a background shell
+  completion no longer causes a 400 error about thinking content (v1.0.129).
+- `/user switch` keeps other CLI sessions on their original accounts (v1.0.129); you can log out of an
+  unavailable saved account from `/user switch` (v1.0.126). `/logout` clears the signed-out account's
+  sandbox rules but keeps device-managed protections (v1.0.129).

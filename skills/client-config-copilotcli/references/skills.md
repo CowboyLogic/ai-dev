@@ -133,3 +133,12 @@ From the github/copilot-cli release notes read on 2026-12-13; not checked agains
   shortened or omitted; budget warnings are not repeated within a session (v1.0.123, v1.0.124).
 - A warning appears when a selected custom agent's configured skills are missing or fail to load
   (v1.0.108).
+
+## Changes in v1.0.126–v1.0.129 (release notes only)
+
+From the github/copilot-cli release notes read on 2026-12-20; not checked against docs.github.com.
+
+- Project skills load from `.copilot/skills/` in trusted workspaces (v1.0.129). MCP servers load from
+  `.copilot/mcp-config.json` in trusted workspaces (v1.0.129; see `mcp.md`).
+- Agent Plugins skills with Copilot-specific frontmatter load; unknown frontmatter fields now warn instead
+  of skipping the skill (v1.0.129).

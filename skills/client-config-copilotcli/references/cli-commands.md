@@ -289,3 +289,19 @@ From the github/copilot-cli release notes read on 2026-12-13; not checked agains
   (v1.0.119); untrusted-folder warnings name skipped workspace MCP config (v1.0.112).
 - `copilot update` and `/update` save the chosen `stable` or `prerelease` channel (v1.0.106, v1.0.108).
 - `/delegate` and remote-session screens use the account from `--auth-token-env` (v1.0.125).
+
+## Changes in v1.0.126–v1.0.129 (release notes only)
+
+From the github/copilot-cli release notes read on 2026-12-20; not checked against docs.github.com.
+
+- New or changed commands: `/add-dir <dir> --save`, `/list-dirs` and `/remove-dir` (v1.0.129; see
+  `permissions.md`). `copilot sessions list` fits the terminal width and `--local` lists sessions faster
+  (v1.0.129). The suggested resume command reflects the permissions active at exit (v1.0.129). `/resume`
+  works for sessions whose last model came from an extension (v1.0.126).
+- `copilot --host-environment` keeps projects added by connected clients under the same IDs after a
+  restart (v1.0.127).
+- Prompts accept WAV, MP3, M4A, WebM and Ogg recordings with GPT-6.3 Astra (v1.0.128).
+- Recurring schedules stop after eight consecutive access denials or invalid request bodies, with a
+  warning (v1.0.128). Non-interactive runs no longer fail when the model returns an empty final response
+  after successful tool use (v1.0.127).
+- Repeated automatic context compaction stops when it frees no space (v1.0.128).

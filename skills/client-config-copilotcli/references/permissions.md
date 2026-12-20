@@ -446,3 +446,35 @@ From the github/copilot-cli release notes read on 2026-12-13; not checked agains
   files stay read-only to sandboxed commands in writable worktrees (v1.0.117); `/sandbox policy` shows
   the GitHub account used by `gh` and extra CA certificate paths (v1.0.115, v1.0.118); per-platform
   filesystem rules in `/sandbox` (v1.0.124).
+
+## Changes in v1.0.126–v1.0.129 (release notes only)
+
+From the github/copilot-cli release notes read on 2026-12-20; not checked against docs.github.com.
+
+- Sandbox: sandboxed shells always isolate `GH_CONFIG_DIR`, so GitHub CLI authentication inside the sandbox
+  needs `sandbox.auth.gh: true` (v1.0.126). Sandboxed processes no longer reach the host SSH agent and get a
+  private temp directory on Linux and macOS when none is configured; on macOS the most restrictive rule
+  wins when several policy paths point to one file (v1.0.129). Sandbox errors name a blocked host so you can
+  allow it (v1.0.126, v1.0.129). Sandboxed Copilot can read text reference files bundled with active plugin
+  skills (v1.0.126). .NET builds with SourceLink work without access to the global Git config (v1.0.127).
+- Windows sandbox: `/sandbox` rejects new Enumerate-only path overlaps (v1.0.126); a host that cannot
+  enforce `deniedPaths` fails closed when launched from `%USERPROFILE%` with an existing GitHub CLI
+  directory (v1.0.126); Deno can cache remote modules without `DENO_DIR` (v1.0.129).
+- Saved directories: `/add-dir <dir> --save` or an eligible permission prompt saves folder access for
+  future sessions in the same repository; `/list-dirs` shows saved folders and `/remove-dir` revokes
+  access (v1.0.129). Directories added with `/add-dir` stay allowed across `/clear`, `/new`, `/resume` and
+  `/restart` (v1.0.126).
+- With `--yolo` disabled, automatic tool approval stays off if a managed settings refresh fails before
+  any policy loads (v1.0.126).
+- Assisted Permissions: resumes automatic approvals when its models return, asks less for eligible Git
+  pushes and can approve safe wildcard file listings (v1.0.126); fewer prompts for eligible PowerShell
+  commands using temporary files (v1.0.127) and for read-only PowerShell commands and `git -C` workspace
+  inspection (v1.0.128); failed automatic reviews appear in the timeline and in `-p` mode (v1.0.127);
+  shell approval prompts summarize long or compound commands (v1.0.128); can review MCP and custom tool
+  calls that match no enterprise rule, and approve eligible ones in shared sessions when policy defaults to
+  ask, while explicit ask rules still need your approval (v1.0.129); ambiguous PowerShell commands go
+  through permission review and a remote Git branch or tag deletion asks first when recoverability cannot
+  be verified (v1.0.129). Plan mode more consistently blocks in-place GNU `sed` edits (v1.0.129).
+- ACP clients: in manual permission mode, read-only shell commands prompt unless a rule approves them or
+  the client sets `approveReadOnlyShellCommands: true` (v1.0.127).
+- Approving a tool for the session or a location dismisses other pending prompts it covers (v1.0.127).

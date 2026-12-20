@@ -317,3 +317,20 @@ From the github/copilot-cli release notes read on 2026-12-13; not checked agains
   unavailable when organization policy disables MCP servers (v1.0.112). MCP servers from repository
   plugins and project agents cannot read stored MCP secrets; user-configured servers keep access
   (v1.0.125).
+
+## Changes in v1.0.126–v1.0.129 (release notes only)
+
+From the github/copilot-cli release notes read on 2026-12-20; not checked against docs.github.com.
+
+- Remote MCP servers accept custom OAuth callback paths through `auth.redirectPath` (v1.0.129). Figma MCP
+  OAuth sign-in is fixed (v1.0.129). Headless server mode reuses MCP OAuth sign-ins across processes that
+  share `COPILOT_HOME` (v1.0.126).
+- Stalled MCP tool calls time out and unresponsive sign-ins and token refreshes no longer hang the CLI
+  (v1.0.126); unanswered sign-in requests time out sooner and tools waiting on authorization are shown
+  (v1.0.129). `/mcp add` shows server-provided explanations for connection failures (v1.0.126).
+- A config pointing at an idle named pipe or device file no longer hangs the CLI (v1.0.129). After an
+  interrupted managed MCP policy refresh the next prompt can recover without a restart (v1.0.129).
+- Tool search recognizes already-loaded MCP tools and reports servers still starting (v1.0.129).
+- Agent Plugins 1.1 adds MCP profiles and extensions (v1.0.128); see `agents-plugins.md`.
+- When SSO blocks all Connectors, the CLI explains how to authorize the GitHub token and reconnects after
+  credentials update (v1.0.129).

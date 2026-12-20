@@ -109,3 +109,9 @@ From the github/copilot-cli release notes read on 2026-12-13; not checked agains
   scoping (v1.0.109). `copilot instruction list` shows plugin rules that are off by default and external
   files whose `excludeAgent` value contains commas or whitespace (v1.0.110, v1.0.120).
   `--no-custom-instructions` makes `/env` report none loaded (v1.0.120).
+
+## Changes in v1.0.126–v1.0.129 (release notes only)
+
+From the github/copilot-cli release notes read on 2026-12-20; not checked against docs.github.com.
+
+- No instruction-file changes appear in the v1.0.126 to v1.0.129 notes.

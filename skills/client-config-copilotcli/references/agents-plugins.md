@@ -267,3 +267,16 @@ From the github/copilot-cli release notes read on 2026-12-13; not checked agains
   (v1.0.106); `copilot plugin install` and `/plugin install` from a repository, URL or local path carry a
   deprecation warning (v1.0.108); `copilot skill remove <name>` deletes project skills in
   `.agents/skills`, `.claude/skills` and the current directory's `.github/skills` (v1.0.121).
+
+## Changes in v1.0.126–v1.0.129 (release notes only)
+
+From the github/copilot-cli release notes read on 2026-12-20; not checked against docs.github.com.
+
+- Plugins: Agent Plugins 1.1 support adds portable hooks and skills, MCP profiles and extensions
+  (v1.0.128). Agent Plugins skills with Copilot-specific frontmatter load, and unknown fields produce a
+  warning instead of skipping the skill (v1.0.129). Team plugin skills and agents are available for the
+  first prompt if they load in time, and plugin load failures show a warning (v1.0.129). Installing or
+  updating from a large marketplace no longer fails during Git checkout (v1.0.126).
+- Remote CLI sessions follow the host's approval and plugin policies rather than the local machine's
+  (v1.0.128).
+- After you approve a plan, it is implemented with the session model, not the plan model (v1.0.129).

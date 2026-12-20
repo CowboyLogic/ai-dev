@@ -2,6 +2,34 @@
 
 Changes to the `client-config-copilotcli` skill, newest first.
 
+## 2026-12-20 — v2.9 (refresh to Copilot CLI v1.0.129)
+
+Basis: GitHub Copilot CLI **v1.0.129** (released 2026-12-18), the latest stable release on
+2026-12-20: the npm `@github/copilot` `latest` dist-tag points to it (v1.0.129-5 is a prerelease and is
+not covered). The window is v1.0.126 through v1.0.129, four stable releases. Every added claim comes from
+the github.com release notes, read through the web fetch tool (which paraphrases long pages, so exact
+wording was not preserved); none was re-checked against docs.github.com, and the CLI binary was not run.
+The agent-creator-copilot skill has no changelog; its change is the matching section in
+`references/frontmatter-reference.md`.
+
+- `references/config-schema.md`: new "Changes in v1.0.126–v1.0.129" section: `reasoningSummary`,
+  `sandbox.computerUseBypass`, settings-file error handling, model picker and saved-model behavior,
+  `RunnerLogLevel`, BYOK and prompt-caching notes, account switching. Release-notes-only.
+- `references/permissions.md`: sandbox changes (`sandbox.auth.gh` needed for `gh` auth, SSH agent isolation,
+  macOS and Windows notes), saved directories (`/add-dir --save`, `/list-dirs`, `/remove-dir`), Assisted
+  Permissions changes, ACP `approveReadOnlyShellCommands`.
+- `references/mcp.md`: `auth.redirectPath`, OAuth reuse and timeouts, tool-search and policy-refresh fixes.
+- `references/agents-plugins.md`, `skills.md`, `cli-commands.md`, `hooks.md`, `instructions.md`: short
+  release-notes sections (Agent Plugins 1.1, project skills from `.copilot/skills/`, session and schedule
+  changes; hooks and instructions note that nothing configuration-relevant changed).
+- `sources.json`: added the v1.0.126 to v1.0.129 release pages and updated `covers`.
+- `README.md`: Copilot CLI v1.0.129 basis and 2026-12-20 refresh date.
+- Reviewed and not carried: UI, terminal rendering, attachment and clipboard fixes, Windows-only
+  PowerShell speed and AppContainer fixes, Fusion tuning, certificate trust-store change, and logging
+  minutiae, because they change no configuration surface. The fetch tool summarizes notes, so some minor
+  configuration changes may be absent.
+- Not done: the benchmark in `README.md` was not re-run; the docs.github.com pages were not re-read.
+
 ## 2026-12-13 — v2.8 (refresh to Copilot CLI v1.0.125)
 
 Basis: GitHub Copilot CLI **v1.0.125** (released 2026-12-11), the latest stable release on

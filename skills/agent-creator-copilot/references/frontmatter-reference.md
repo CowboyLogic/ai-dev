@@ -2,7 +2,7 @@
 
 Reference for the YAML frontmatter properties in custom agent profiles (`.agent.md`). Load this file when writing or modifying agent frontmatter.
 
-**Sources (last reviewed December 2026 against documentation and release notes through GitHub Copilot CLI v1.0.125; the CLI binary was not run):**
+**Sources (last reviewed December 2026 against documentation and release notes through GitHub Copilot CLI v1.0.129; the CLI binary was not run):**
 
 - GitHub configuration reference: <https://docs.github.com/en/copilot/reference/custom-agents-configuration>
 - VS Code: <https://code.visualstudio.com/docs/agent-customization/custom-agents>
@@ -600,3 +600,15 @@ or removed. These CLI behaviors affect agent authoring:
 - Agents added to `.github/agents/` work during a session without reloading (v1.0.109).
 - `/subagents` shows custom agents marked `user-invocable: false` (v1.0.110).
 - Organization custom agents use their configured model unless `--model` is passed (v1.0.118).
+
+## Changes in Copilot CLI v1.0.126–v1.0.129 (release notes only)
+
+From the github/copilot-cli release notes read on 2026-12-20. The custom-agents configuration page was
+not re-read in this refresh, so no property in the table above was added or removed. These CLI behaviors
+affect agent authoring:
+
+- Agent Plugins 1.1 support adds portable hooks and skills, MCP profiles and extensions (v1.0.128).
+  Agent Plugins skills with Copilot-specific frontmatter load and unknown fields warn instead of skipping
+  the skill (v1.0.129).
+- Remote CLI sessions follow the host's approval and plugin policies (v1.0.128).
+- Team plugin skills and agents are available for the first prompt if they load in time (v1.0.129).

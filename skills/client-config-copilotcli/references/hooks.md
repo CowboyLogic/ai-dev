@@ -385,3 +385,10 @@ From the github/copilot-cli release notes read on 2026-12-13; not checked agains
   `--plugin-dir` plugins run in untrusted folders; repository hooks stay gated by folder trust
   (v1.0.119). PowerShell hooks on Windows preserve native exit codes, so exit code 2 denies (v1.0.117).
   `COPILOT_HOOK_DIR` lets command hooks find scripts next to the hook file (v1.0.118).
+
+## Changes in v1.0.126–v1.0.129 (release notes only)
+
+From the github/copilot-cli release notes read on 2026-12-20; not checked against docs.github.com.
+
+- Agent Plugins 1.1 support includes portable hooks (v1.0.128); see `agents-plugins.md`. No other hook
+  changes appear in the v1.0.126 to v1.0.129 notes.
