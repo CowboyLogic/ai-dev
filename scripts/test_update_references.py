@@ -658,6 +658,21 @@ class ChangelogHtmlTest(Case):
         self.assertEqual(code, 1, output)
         self.assertIn("version 0.2.0 has no release notes", output)
 
+    def test_an_empty_release_body_fails_despite_page_chrome(self) -> None:
+        entry = (
+            "<li><h3>Codex CLI {v}</h3><article><pre><code>$ npm install -g @openai/codex@{v}"
+            "</code></pre><details><summary>View details</summary>"
+            "<div data-release-body>{body}</div></details></article></li>"
+        )
+        page = "<ul>{}{}</ul>".format(
+            entry.format(v="0.2.0", body="  "), entry.format(v="0.1.0", body="<p>notes</p>")
+        )
+        self.server.add(self.PATH, page, "text/html")
+        code, output = self.notes("0.1.0", "0.2.0")
+        self.assertEqual(code, 1, output)
+        self.assertIn("version 0.2.0 has no release notes", output)
+        self.assertIn("learn.chatgpt.com", output)
+
     def test_only_html_is_accepted(self) -> None:
         self.server.add(self.PATH, "## Codex CLI 0.1.0", "text/markdown")
         code, output = self.notes("0.1.0", "0.2.0")

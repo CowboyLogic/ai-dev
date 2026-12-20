@@ -500,13 +500,17 @@ class _PageText(HTMLParser):
     )
     SKIP = frozenset("script style svg template noscript title".split())
     CONTAINERS = frozenset(("li", "article", "section"))
+    # The Codex docs changelog wraps each GitHub release body in an element with this
+    # attribute; the rest of an entry is page chrome (install command, "View details").
+    BODY_ATTRIBUTE = "data-release-body"
 
     def __init__(self) -> None:
         super().__init__(convert_charrefs=True)
         self.stack: list[tuple[str, int]] = []
         self.buffer: list[str] = []
-        self.lines: list[tuple[str, int, tuple[int, ...]]] = []
+        self.lines: list[tuple[str, int, tuple[int, ...], bool]] = []
         self.count = 0
+        self.bodies: set[int] = set()
 
     def flush(self) -> None:
         raw, self.buffer = "".join(self.buffer), []
@@ -518,9 +522,11 @@ class _PageText(HTMLParser):
         level = next((int(t[1]) for t in reversed(tags) if re.fullmatch(r"h[1-6]", t)), 0)
         block = next((t for t in reversed(tags) if t in self.BLOCK), "")
         containers = tuple(n for t, n in self.stack if t in self.CONTAINERS)
+        in_body = any(n in self.bodies for _, n in self.stack)
         for text in texts:
             if text:
-                self.lines.append((f"- {text}" if block == "li" else text, level, containers))
+                line = f"- {text}" if block == "li" else text
+                self.lines.append((line, level, containers, in_body))
 
     def handle_starttag(self, tag, attrs) -> None:
         if tag in self.BLOCK:
@@ -534,6 +540,8 @@ class _PageText(HTMLParser):
         if tag not in self.VOID:
             self.count += 1
             self.stack.append((tag, self.count))
+            if any(name == self.BODY_ATTRIBUTE for name, _ in attrs):
+                self.bodies.add(self.count)
 
     def handle_startendtag(self, tag, attrs) -> None:
         if tag in self.BLOCK:
@@ -552,27 +560,36 @@ class _PageText(HTMLParser):
             self.buffer.append(data)
 
 
-def html_sections(page: str, heading: re.Pattern) -> list[tuple[str, list[str]]]:
-    """Split a page's text at each heading line; an entry also ends with its container."""
+def html_sections(
+    page: str, heading: re.Pattern, bodies: set[str] | None = None
+) -> list[tuple[str, list[str]]]:
+    """Split a page's text at each heading line; an entry also ends with its container.
+
+    Versions whose entry has text inside a release-body element are added to ``bodies``.
+    """
     parser = _PageText()
     parser.feed(page)
     parser.close()
     parser.flush()
     sections: list[tuple[str, list[str]]] = []
     current: list[str] | None = None
+    version: str | None = None
     bound: int | None = None
-    for text, level, containers in parser.lines:
+    for text, level, containers, in_body in parser.lines:
         rendered = f"{'#' * level} {text}" if level else text
         match = heading.search(text)
         if match:
             current = [rendered]
+            version = match.group("version")
             bound = containers[-1] if containers else None
-            sections.append((match.group("version"), current))
+            sections.append((version, current))
         elif current is not None:
             if bound is not None and bound not in containers:
                 current = None
             else:
                 current.append(rendered)
+                if in_body and bodies is not None:
+                    bodies.add(version)
     return sections
 
 
@@ -613,9 +630,11 @@ def changelog_notes(config: dict, low: tuple, high: tuple, bounds: tuple[str, st
     is_html = config["type"] == "changelog-html"
     _, content_type, body = request(url)
     require_type(url, content_type, HTML_TYPES if is_html else DOC_TYPES)
-    split = html_sections if is_html else markdown_sections
+    text = decode(url, body)
+    with_body: set[str] = set()
+    found = html_sections(text, heading, with_body) if is_html else markdown_sections(text, heading)
     sections: dict[str, list[str]] = {}
-    for version, lines in split(decode(url, body), heading):
+    for version, lines in found:
         sections.setdefault(version, []).extend(lines)
 
     for bound in bounds:
@@ -626,7 +645,7 @@ def changelog_notes(config: dict, low: tuple, high: tuple, bounds: tuple[str, st
         number = parse_version(version)
         if number is None or not low < number <= high:
             continue
-        if not any(line.strip() for line in lines[1:]):
+        if not any(line.strip() for line in lines[1:]) or (is_html and version not in with_body):
             raise FetchError(f"version {version} has no release notes at {host} ({url})")
         notes[version] = "\n".join(lines).rstrip() + "\n"
     return notes
