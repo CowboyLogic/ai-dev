@@ -125,7 +125,7 @@ Only `command` and `mcp_tool` run. `prompt` and `agent` handlers are parsed and 
 | `statusMessage` | Optional text shown while the hook runs |
 | `async` | `true` runs it in the background (see below). Default `false` |
 | `additionalContextLimit` | Approximate token threshold for `additionalContext` (default `2500`) |
-| `onFailure` | `block` makes a failed synchronous command or MCP tool hook stop the operation, so a failed `PreToolUse` check prevents the tool from running (release notes only: 0.173.0; not in the docs as of 2026-12-20). Confirm it before relying on it |
+| `onFailure` | `continue` (default) or `block`. With `block`, a failed run (an error, a non-zero exit other than a valid exit `2`, no exit status, or invalid output) applies the event's blocking behavior, so a failed `PreToolUse` check prevents the tool from running. Allowed only on a synchronous hook of an event that supports blocking: on `SessionEnd`, `PreModelRequest`, `PostModelRequest`, or with `async: true` it is a load error and the handler is skipped (`rust-v0.177.4` source; added in 0.173.0; not in the docs as of 2026-12-20) |
 
 ### `mcp_tool`
 
@@ -143,7 +143,7 @@ command hook.
   JSON type; inside a larger string it renders as text.
 - Hooks never start or reconnect servers. A missing server, unavailable tool, or error does **not**
   block the operation. Only a tool that returns a blocking decision does, unless the hook sets
-  `onFailure = "block"` (release notes only; see the `command` table).
+  `onFailure = "block"` (see the `command` table).
 - Runs synchronously, requests no approval, triggers no other hooks. `SessionStart` can fire before
   the server is ready (it then does not block). `SessionEnd` does not support MCP tool hooks.
 
@@ -272,8 +272,8 @@ exit is reported as a hook failure.
 > [!WARNING]
 > The docs define only exit `0` and `2`. Do not rely on any other non-zero exit, a timeout, or a
 > missing script to block a tool call. Emit an explicit deny decision (or exit `2`) to block.
-> `onFailure = "block"` (release notes only; see the `command` table) may change this for a
-> failed hook, but the docs do not cover it yet.
+> The exception is `onFailure = "block"` (see the `command` table): then a non-zero exit, a missing
+> exit status, or a hook error blocks too. The docs do not cover it yet.
 
 ### Large output
 
