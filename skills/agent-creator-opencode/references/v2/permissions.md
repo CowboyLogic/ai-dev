@@ -3,7 +3,7 @@
 The native V2 `permissions` array: rule shape, matching, actions, defaults, and
 policies.
 
-**Sources (checked 2026-12-20, V2 2.6.6):** <https://opencode.ai/docs/permissions/> ·
+**Sources:** <https://opencode.ai/docs/permissions/> ·
 <https://opencode.ai/docs/tools/> · <https://opencode.ai/docs/policies/> ·
 <https://opencode.ai/docs/skills/>
 

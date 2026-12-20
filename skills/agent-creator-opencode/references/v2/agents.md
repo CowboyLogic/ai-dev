@@ -2,7 +2,7 @@
 
 Native V2 agent fields, file locations, defaults, and merge rules.
 
-**Sources (checked 2026-12-20, V2 2.6.6):** <https://opencode.ai/docs/agents/> ·
+**Sources:** <https://opencode.ai/docs/agents/> ·
 <https://opencode.ai/docs/config/> · <https://opencode.ai/docs/models/> ·
 <https://opencode.ai/docs/tools/> · <https://opencode.ai/docs/migrate-v1/>
 

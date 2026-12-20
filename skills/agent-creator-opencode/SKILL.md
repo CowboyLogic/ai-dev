@@ -1,6 +1,7 @@
 ---
 name: agent-creator-opencode
 description: Guide for creating custom agents for the OpenCode CLI, V2 (default) and V1. Use this skill whenever a user wants to build, configure, convert, or modify an OpenCode agent — including writing agent Markdown files, configuring agents in opencode.json, setting up permissions, migrating V1 agents to V2, designing primary/subagent workflows, or structuring multi-agent orchestration patterns. ALWAYS load this skill before working on OpenCode agent files.
+license: MIT
 ---
 
 # OpenCode Agent Creator
@@ -9,7 +10,21 @@ Custom OpenCode agents combine a system prompt, model, permissions, and display
 details into a named assistant profile. They are defined as Markdown files or as
 entries in `opencode.json(c)`.
 
-Official docs: V2 <https://opencode.ai/docs/agents/> · V1 <https://opencode.ai/v1/docs/agents/>
+Basis: OpenCode 2.6.6, last verified 2026-12-20.
+
+Basis: OpenCode 1.19.6, last verified 2026-12-20.
+
+## When to Use This Skill
+
+- Writing a new `.md` agent file for OpenCode
+- Configuring agents in `opencode.json(c)` (`agents` in V2, `agent` in V1)
+- Converting V1 agent definitions to native V2
+- Designing subagent workflows and delegation patterns
+- Setting up fine-grained tool permissions
+- Choosing models and model variants for specialized agents
+
+Out of scope: OpenCode skills, commands, plugins, MCP servers and providers. Use
+`client-config-opencode` for those.
 
 ---
 
@@ -53,9 +68,9 @@ V2 (`primary`).
 
 ---
 
-## V2 format (default)
+## V2 Agent File Format
 
-Markdown — frontmatter holds the fields, the body is the system prompt:
+This is the default output. Markdown — frontmatter holds the fields, the body is the system prompt:
 
 ```markdown
 ---
@@ -124,7 +139,9 @@ V2 essentials (details in `references/v2/`):
 - Built-ins: `build`, `plan` (primary); `general`, `explore` (subagent). No
   `scout` in V2.
 
-## V1 format (when required)
+## V1 Agent File Format
+
+Write this only when V1 is required (Step 0).
 
 ```markdown
 ---
@@ -153,6 +170,43 @@ map; `tools` is deprecated. Built-ins: `build`, `plan`, `general`, `explore`,
 
 ---
 
+## Where Agent Files Live
+
+| Scope | Location |
+|---|---|
+| Global | `~/.config/opencode/agents/<name>.md` |
+| Project | `.opencode/agents/<name>.md` |
+| Config entry | `agents.<id>` (V2) or `agent.<id>` (V1) in `opencode.json(c)` |
+
+- Project is for repo-specific agents, global for personal tools.
+- The file name (V2: path relative to `agents/`) becomes the agent ID; use lowercase kebab-case.
+- V2 only: a string `name` frontmatter field overrides that ID, and any `agents.<id>` config
+  entry must then use the same ID to merge with the file, so omit `name` unless you need a
+  different ID (`references/v2/agents.md`).
+
+---
+
+## Writing the description
+
+The model uses `description` to choose subagents, so write a precise one for every subagent.
+State the specialty and what the agent does not do. Vague descriptions cause the wrong
+subagent to be launched. Details are in `references/v2/agents.md` (V2) and
+`references/v1/properties.md` (V1).
+
+---
+
+## Writing the Prompt
+
+- **Role first**: "You are a database migration specialist."
+- **Explicit negatives**: "Do not create files. Do not run migrations automatically."
+- **Output format**: Describe what a good response looks like
+- **Scope creep prevention**: State what is out of scope
+- In V2, project instructions (`AGENTS.md`), skills, and references are still
+  added when an agent sets its own prompt, so do not repeat repo rules in the
+  agent. V2 reads `AGENTS.md`, and since 2.3.2 falls back to `CLAUDE.md` in a directory that has no `AGENTS.md`
+
+---
+
 ## Creating an Agent: Step-by-Step
 
 ### Step 1 — Decide version, mode, and scope
@@ -160,20 +214,17 @@ map; `tools` is deprecated. Built-ins: `build`, `plan`, `general`, `explore`,
 - Version: Step 0 above.
 - Primary: the main agent for a session. Subagent: runs in a child session,
   launched by another agent (V2 `subagent` tool, V1 Task tool or `@mention`).
-- Scope: project `.opencode/agents/` for repo-specific, global
-  `~/.config/opencode/agents/` for personal tools. The file name (V2: path
-  relative to `agents/`) becomes the agent ID; use lowercase kebab-case. V2
-  only: a string `name` frontmatter field overrides that ID, and any
-  `agents.<id>` config entry must then use the same ID to merge with the file,
-  so omit `name` unless you need a different ID (`references/v2/agents.md`).
+- Scope and ID: see [Where Agent Files Live](#where-agent-files-live).
 
 ### Step 2 — Write the prompt
+
+Follow [Writing the Prompt](#writing-the-prompt).
 
 - Open with one sentence stating the agent's role
 - List what the agent does and what it does NOT do
 - Be specific about output format and behavior constraints
 - Aim for under 2000 tokens
-- Write a precise `description`; the model uses it to choose subagents
+- Write a precise `description` (see [Writing the description](#writing-the-description))
 
 ### Step 3 — Configure permissions
 
@@ -212,19 +263,21 @@ map; `tools` is deprecated. Built-ins: `build`, `plan`, `general`, `explore`,
 
 ---
 
-## Prompt Writing Tips
+## Security Considerations
 
-- **Role first**: "You are a database migration specialist."
-- **Explicit negatives**: "Do not create files. Do not run migrations automatically."
-- **Output format**: Describe what a good response looks like
-- **Scope creep prevention**: State what is out of scope
-- In V2, project instructions (`AGENTS.md`), skills, and references are still
-  added when an agent sets its own prompt, so do not repeat repo rules in the
-  agent. V2 reads `AGENTS.md`, and since 2.3.2 falls back to `CLAUDE.md` in a directory that has no `AGENTS.md`
+- **Least privilege.** Start every agent from a catch-all deny (V2: `action: "*"`,
+  `resource: "*"`; V1: `"*": deny`) and allow only what the role needs. Denying just `edit`
+  and `shell` leaves every other action open (Step 3).
+- **Orchestrators.** Deny `subagent` (V1: `task`) with `"*"` first, then allow specific agent
+  IDs, so an orchestrator launches only the agents you named.
+- **Cost.** Do not select an extreme-cost model without the user's explicit acceptance (Step 4).
+- **Shared agents.** Read the prompt and permissions of any agent file you did not write
+  before committing or running it. An agent carries the permissions its file grants.
+- **Secrets.** Do not put credentials in an agent file or its prompt.
 
 ---
 
-## Reference Map (load only what's needed)
+## Reference Files
 
 Do **not** load every reference up front. Pick by version and task:
 
@@ -235,6 +288,20 @@ Do **not** load every reference up front. Pick by version and task:
 | Full working agent templates | `references/v2/examples.md` | `references/v1/examples.md` |
 | Converting V1 agents to V2 | `references/v2/migration.md` | — |
 | Model IDs, variants, cost gating (both versions) | `references/models.md` | `references/models.md` |
+
+---
+
+## Official Documentation
+
+| Resource | URL |
+|---|---|
+| Agents (V2) | <https://opencode.ai/docs/agents/> |
+| Permissions (V2) | <https://opencode.ai/docs/permissions/> |
+| Models (V2) | <https://opencode.ai/docs/models/> |
+| Migrate from V1 | <https://opencode.ai/docs/migrate-v1/> |
+| Agents (V1) | <https://opencode.ai/v1/docs/agents/> |
+| Permissions (V1) | <https://opencode.ai/v1/docs/permissions/> |
+| Models (V1) | <https://opencode.ai/v1/docs/models/> |
 
 ---
 

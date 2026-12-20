@@ -2,7 +2,7 @@
 
 Deep reference for the V1 `permission` key on OpenCode agents.
 
-**Sources (checked 2026-09-24):** <https://opencode.ai/docs/permissions/> ·
+**Sources:** <https://opencode.ai/docs/permissions/> ·
 <https://opencode.ai/docs/agents/> · <https://opencode.ai/docs/tools/> ·
 <https://opencode.ai/config.json>
 
