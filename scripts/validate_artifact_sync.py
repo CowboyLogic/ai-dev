@@ -897,6 +897,15 @@ def section_headings(text: str) -> list[str]:
     ]
 
 
+def has_section(path: Path, heading: str) -> bool:
+    """Whether a file has a level-2 or level-3 heading with exactly this text."""
+    text = frontmatter_free(path.read_text(encoding="utf-8"))
+    return any(
+        language is None and re.fullmatch(rf"###? {re.escape(heading)}\s*", line)
+        for line, language in markdown_lines(text)
+    )
+
+
 def heading_spec(entry: object) -> tuple[str, bool, str | None]:
     """(pattern, optional, path whose presence makes it required) of one outline entry."""
     if isinstance(entry, str):
@@ -962,17 +971,22 @@ def require(exceptions: dict, skill: str, requirement: str, met: bool, detail: s
 def require_files(
     exceptions: dict, skill: Path, requirement: str, mapped: object, folder: str
 ) -> None:
-    """A requirement met by the file or files the standard maps it to."""
-    paths = mapped if isinstance(mapped, list) else [mapped] if mapped else []
-    broken = [p for p in paths if not (p.startswith(folder) and (skill / p).is_file())]
+    """A requirement met by the file or files the standard maps it to.
+
+    An entry is a path, or path#Heading to require that section of the file too.
+    """
+    entries = mapped if isinstance(mapped, list) else [mapped] if mapped else []
+    broken: list[str] = []
+    for entry in entries:
+        path, named, heading = entry.partition("#")
+        if not (path.startswith(folder) and (skill / path).is_file()):
+            broken.append(f"{path} is not a file under {folder}")
+        elif named and not has_section(skill / path, heading):
+            broken.append(f"{path} has no '{heading}' section")
     if broken:
-        check(
-            False,
-            f"{skill.name} is missing {requirement}",
-            f"mapped to {', '.join(broken)}, which is not a file under {folder}",
-        )
+        check(False, f"{skill.name} is missing {requirement}", f"mapped, but {'; '.join(broken)}")
         return
-    require(exceptions, skill.name, requirement, bool(paths))
+    require(exceptions, skill.name, requirement, bool(entries))
 
 
 def check_outline(

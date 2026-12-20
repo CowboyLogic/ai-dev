@@ -882,6 +882,28 @@ class StandardTest(unittest.TestCase):
         (self.root / f"skills/{DEMO}/references/hooks.md").unlink()
         self.assert_fails_with(f"{DEMO} is missing topic:hooks")
 
+    def map_skills_to_a_section(self, content: str) -> None:
+        self.standard["skills"][DEMO]["topics"]["skills"] = "references/skills.md#Skills and plugins"
+        self.save_standard()
+        self.write(f"skills/{DEMO}/references/skills.md", content)
+
+    def test_deleting_a_mapped_section_fails(self) -> None:
+        rel = f"skills/{DEMO}/references/skills.md"
+        for level in ("##", "###"):
+            with self.subTest(level=level):
+                self.map_skills_to_a_section(f"# skills\n\n## Keys\n\n{level} Skills and plugins\n")
+                self.assert_passes()
+                self.edit(rel, f"{level} Skills and plugins\n", "")
+                self.assert_fails_with(f"{DEMO} is missing topic:skills")
+
+    def test_heading_only_inside_a_code_fence_does_not_count(self) -> None:
+        self.map_skills_to_a_section("# skills\n\n## Keys\n\n```markdown\n## Skills and plugins\n```\n")
+        self.assert_fails_with(f"{DEMO} is missing topic:skills")
+
+    def test_a_mapping_without_a_heading_needs_only_the_file(self) -> None:
+        self.write(f"skills/{DEMO}/references/skills.md", "")
+        self.assert_passes()
+
     def test_an_exception_does_not_hide_a_broken_mapping(self) -> None:
         (self.root / f"skills/{DEMO}/references/hooks.md").unlink()
         self.except_for(DEMO, "topic:hooks", known_gap=7)
