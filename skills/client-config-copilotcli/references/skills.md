@@ -13,6 +13,7 @@ skill's directory are available to the agent.
 | `.claude/skills/<name>/SKILL.md` | Project (Claude-compatible) |
 | Parent directories' `.github/skills/` | Inherited (monorepos) |
 | `~/.copilot/skills/<name>/SKILL.md` | Personal |
+| `.copilot/skills/<name>/SKILL.md` | Project, trusted workspaces (release notes only, v1.0.129; priority not verified) |
 | `~/.agents/skills/<name>/SKILL.md` | Personal |
 | Plugin `skills/` directories | Plugin |
 | `COPILOT_SKILLS_DIRS` (comma-separated) and the `skillDirectories` setting | Custom |

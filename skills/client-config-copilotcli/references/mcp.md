@@ -7,6 +7,7 @@
 | Session-only | `--additional-mcp-config=JSON` or `=@file.json` | Highest |
 | Plugins | Plugin MCP configs | |
 | Workspace | `.mcp.json` (any dir from cwd up to the repo root) and `.github/mcp.json` | |
+| Workspace (trusted) | `.copilot/mcp-config.json` (release notes only, v1.0.129; priority not verified) | |
 | User | `~/.copilot/mcp-config.json` (or `$COPILOT_HOME/mcp-config.json`) | Lowest |
 | Built-in | `github-mcp-server`, `playwright`, `fetch`, `time` | Always available |
 

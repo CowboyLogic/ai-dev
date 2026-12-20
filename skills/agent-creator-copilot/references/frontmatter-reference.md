@@ -2,7 +2,7 @@
 
 Reference for the YAML frontmatter properties in custom agent profiles (`.agent.md`). Load this file when writing or modifying agent frontmatter.
 
-**Sources (last reviewed December 2026 against documentation and release notes through GitHub Copilot CLI v1.0.129; the CLI binary was not run):**
+**Sources (documentation last reviewed 2026-12-13; GitHub Copilot CLI release notes reviewed through v1.0.129 on 2026-12-20; the CLI binary was not run):**
 
 - GitHub configuration reference: <https://docs.github.com/en/copilot/reference/custom-agents-configuration>
 - VS Code: <https://code.visualstudio.com/docs/agent-customization/custom-agents>
