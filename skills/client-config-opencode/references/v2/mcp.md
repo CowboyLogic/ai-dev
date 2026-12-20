@@ -1,6 +1,6 @@
 # V2 MCP Servers Reference
 
-Source: <https://opencode.ai/v2/docs/mcp-servers/> (2.6.x; the `protocol`, `pool`, OAuth registration, and scope rows changed after 2.3.0)
+Source: <https://opencode.ai/docs/mcp-servers/> (2.6.x; the `protocol`, `pool`, OAuth registration, and scope rows changed after 2.3.0)
 and the pinned 2.6.6 schema `packages/schema/src/mcp.ts` (the `protocol` default).
 
 ## Structure

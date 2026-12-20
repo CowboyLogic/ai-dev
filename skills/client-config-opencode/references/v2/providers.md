@@ -1,7 +1,7 @@
 # V2 Providers and Models Reference
 
-Sources: <https://opencode.ai/v2/docs/providers/>, <https://opencode.ai/v2/docs/models/>,
-<https://opencode.ai/v2/docs/cli/providers/>.
+Sources: <https://opencode.ai/docs/providers/>, <https://opencode.ai/docs/models/>,
+<https://opencode.ai/docs/cli/providers/>.
 
 ## Credentials
 

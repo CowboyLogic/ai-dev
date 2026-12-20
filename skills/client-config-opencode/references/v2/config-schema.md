@@ -1,7 +1,7 @@
 # V2 Config Schema Reference
 
-Native OpenCode V2 shape for `opencode.json(c)`. Sources: <https://opencode.ai/v2/docs/config/>,
-<https://opencode.ai/v2/docs/migrate-v1/>, and the per-topic V2 pages linked below.
+Native OpenCode V2 shape for `opencode.json(c)`. Sources: <https://opencode.ai/docs/config/>,
+<https://opencode.ai/docs/migrate-v1/>, and the per-topic V2 pages linked below.
 
 > [!IMPORTANT]
 > The V2 docs tell you to use `"$schema": "https://opencode.ai/config.json"`, but that schema currently

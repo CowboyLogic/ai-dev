@@ -155,7 +155,9 @@ release lines to read. The script needs Python 3.10 or later and network access.
 ### Client-specific checks
 
 - Keep the V1 and V2 split. `references/*.md` cover V1 and `references/v2/*.md` cover
-  native V2, and each has its own release line and basis (`v1`, `v2`).
+  native V2, and each has its own release line and basis (`v1`, `v2`). V2 docs live under
+  `opencode.ai/docs/` (the old `/v2/docs/` paths are deprecated) and V1 docs under
+  `opencode.ai/v1/docs/`. The V1 `tui`, `keybinds` and `rules` pages redirect to V2 pages.
 - Before you update a reference, confirm the staged page describes that version. A redirect,
   or a V1 source with the same body as a V2 source, means it may not.
 - Some V2 sources are raw files pinned to a tag in their URL. To move them to a new tag,

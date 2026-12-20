@@ -1,6 +1,6 @@
 # V1 → V2 Migration Reference
 
-Source: <https://opencode.ai/v2/docs/migrate-v1/>.
+Source: <https://opencode.ai/docs/migrate-v1/>.
 
 ## What actually breaks
 

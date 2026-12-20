@@ -1,8 +1,8 @@
 # V2 CLI Settings Reference (`cli.json`)
 
-Sources: <https://opencode.ai/v2/docs/cli/config/>, <https://opencode.ai/v2/docs/cli/keybinds/>,
-<https://opencode.ai/v2/docs/cli/theme/>, <https://opencode.ai/v2/docs/themes/>,
-<https://opencode.ai/v2/docs/cli/plugins/>. Schema: `https://opencode.ai/v2/cli.json`.
+Sources: <https://opencode.ai/docs/cli/config/>, <https://opencode.ai/docs/cli/keybinds/>,
+<https://opencode.ai/docs/cli/theme/>, <https://opencode.ai/docs/themes/>,
+<https://opencode.ai/docs/cli/plugins/>. Schema: `https://opencode.ai/v2/cli.json`.
 
 `cli.json` replaces the layered V1 `tui.json(c)` files. It controls the terminal clients only (TUI and
 `opencode mini`); server/project settings stay in `opencode.json(c)`.
@@ -164,7 +164,7 @@ While OpenCode is working, **Enter** steers the active session and `prompt.queue
 default) queues the prompt.
 
 For the full list (diff viewer, input editing, composer, dialogs, which-key), see
-<https://opencode.ai/v2/docs/cli/keybinds/>. Retired diff IDs (`diff.toggle`, `diff.expand`, `diff.expand_all`,
+<https://opencode.ai/docs/cli/keybinds/>. Retired diff IDs (`diff.toggle`, `diff.expand`, `diff.expand_all`,
 `diff.collapse`, `diff.switch_focus`) are accepted but register nothing. Added after 2.0.29: `diff.toggle_fullscreen`
 (default `f`, docked `/diff` viewer, 2.0.30) and `location.reload` (default `none`, reloads configuration). The 2.2.6 docs add `dialog.integration.copy` (default `tab`, copies the authorization link).
 

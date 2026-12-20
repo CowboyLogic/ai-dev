@@ -1,6 +1,6 @@
 # V2 Agents Reference
 
-Source: <https://opencode.ai/v2/docs/agents/> (2.2.5). Permission rules: [permissions.md](permissions.md).
+Source: <https://opencode.ai/docs/agents/> (2.2.5). Permission rules: [permissions.md](permissions.md).
 
 ## Built-in agents
 
