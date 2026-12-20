@@ -892,6 +892,8 @@ def code_comment(line: str, language: str) -> str:
             or line[i - 1].isspace()
             # In a slash-comment language `//` needs no space before it; `://` stays a URL.
             or (language in SLASH_COMMENTS and line[i - 1] != ":")
+            # In TOML any `#` outside a string starts a comment.
+            or language == "toml"
         ):
             return line[i:].rstrip()
         i += 1
