@@ -125,8 +125,9 @@ to write an agent, through the file format and where it lives, to writing the de
 and prompt, building one step by step, and fixing it when it does not load. Required files
 are a field reference, a prompt-writing guide, an example and a troubleshooting reference.
 
-This family is defined but not yet enforced; `tracking_issue` in `standard.yaml` names the
-issue that turns it on.
+Each skill maps its required files to the references that fill them, and its validator to a
+script, in `standard.yaml`. A skill with no reference for one of them has a `known_gap`
+exception for it, linked to its tracking issue.
 
 ## Outlines are an order and a minimum
 

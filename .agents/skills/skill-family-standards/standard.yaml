@@ -47,8 +47,7 @@ families:
     evals: evals/evals.json
 
   agent-creator:
-    enforced: false
-    tracking_issue: 188
+    enforced: true
     skills:
       - agent-creator-claudecode
       - agent-creator-codex
@@ -132,6 +131,41 @@ skills:
       show-config: scripts/show-config.py
       fetch: scripts/update-references.py
 
+  # An agent-creator skill maps each required file to the reference or references that
+  # fill it. Where a skill has V1 and V2 references, both are listed.
+  agent-creator-claudecode:
+    files:
+      field-reference: references/frontmatter-reference.md
+      prompt-guide: references/prompt-writing-guide.md
+      example:
+        - references/read-only-agent-example.md
+        - references/worktree-implementer-example.md
+      troubleshooting: references/troubleshooting.md
+    scripts:
+      validator: scripts/validate-agent.py
+
+  agent-creator-codex:
+    files:
+      field-reference: references/config-reference.md
+      example: references/agent-examples.md
+      troubleshooting: references/troubleshooting.md
+    scripts:
+      validator: scripts/validate-agent.py
+
+  agent-creator-copilot:
+    files:
+      field-reference: references/frontmatter-reference.md
+      prompt-guide: references/prompt-writing-guide.md
+      example:
+        - references/workspace-agent-example.agent.md
+        - references/user-profile-agent-example.agent.md
+        - references/cloud-agent-with-mcp-example.agent.md
+
+  agent-creator-opencode:
+    files:
+      field-reference: [references/v2/agents.md, references/v1/properties.md]
+      example: [references/v2/examples.md, references/v1/examples.md]
+
 exceptions:
   - {skill: client-config-claudecode, requirement: "topic:skills", known_gap: 194}
   - {skill: client-config-claudecode, requirement: "topic:agents-plugins", known_gap: 194}
@@ -143,3 +177,13 @@ exceptions:
   - {skill: client-config-copilotcli, requirement: "evals", known_gap: 196}
   - {skill: client-config-opencode, requirement: "script:validator", known_gap: 197}
   - {skill: client-config-opencode, requirement: "topic:cli-commands", known_gap: 197}
+  - {skill: agent-creator-codex, requirement: "file:prompt-guide", known_gap: 200}
+  - {skill: agent-creator-codex, requirement: "heading:Writing the `?description`?", known_gap: 200}
+  - {skill: agent-creator-copilot, requirement: "file:troubleshooting", known_gap: 201}
+  - {skill: agent-creator-copilot, requirement: "heading:Troubleshooting", known_gap: 201}
+  - {skill: agent-creator-copilot, requirement: "heading:Writing the `?description`?", known_gap: 201}
+  - {skill: agent-creator-copilot, requirement: "script:validator", known_gap: 201}
+  - {skill: agent-creator-opencode, requirement: "file:troubleshooting", known_gap: 202}
+  - {skill: agent-creator-opencode, requirement: "heading:Troubleshooting", known_gap: 202}
+  - {skill: agent-creator-opencode, requirement: "file:prompt-guide", known_gap: 202}
+  - {skill: agent-creator-opencode, requirement: "script:validator", known_gap: 202}
