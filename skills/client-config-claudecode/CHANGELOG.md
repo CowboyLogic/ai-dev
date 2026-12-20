@@ -2,6 +2,59 @@
 
 Changes to the `client-config-claudecode` skill, newest first.
 
+## 2026-12-20 — v2.12 (verified against Claude Code 2.1.353)
+
+Basis: Claude Code 2.1.353 (published to npm 2026-12-18; `latest` and `next`, `stable` is 2.1.352),
+the 2.1.347–2.1.353 changelog (read from the repository `CHANGELOG.md`), and the
+`code.claude.com/docs` pages fetched 2026-12-20. The Claude Code binary was not run. Claims only
+the changelog supports are labeled "changelog only".
+
+- `references/hooks.md`: documents `UserPromptSubmit` `attachments` (v2.1.348), the changed `defer`
+  behavior (interactive sessions use the normal flow; several deferred calls keep only the first;
+  v2.1.349), `idle_prompt` in terminal and background sessions only, the `ConfigChange` `skills`
+  matcher scope, the `/plan` sidebar and `ExitPlanMode` hook matchers (v2.1.346), `mcp_tool`
+  handlers on `PermissionRequest`, the wider list of variables a hook doesn't inherit, and hooks
+  that add a secret (from February 16, 2027). `Stop` `reason` is no longer documented as required.
+  The docs dropped their "no `$CLAUDE_MODEL`" sentence. Changelog only: `SubagentStop` blocking for
+  `SubagentHandback` subagents, `mcp_tool` hooks blocking when their connection is lost, a stderr
+  warning for failed managed hooks in `claude -p`, `PostToolUse` seeing an empty success for
+  commands that move to the background, and user-settings `disableAllHooks` winning over project
+  settings (v2.1.353).
+- `references/settings-schema.md`: adds `inferenceIdpOidc` (v2.1.347), `allowNestedModelAccessUnderForceLogin`,
+  `allowMobileSimulatorToolsOutsideSandbox` and `showNotificationPreviews` (v2.1.348); updates
+  `disableDirectMcpSkills` (cloud providers from v2.1.347, January 21, 2027 default change),
+  `modelPricing` (`cacheWrite5m`/`cacheWrite1h`, `longPrompt`), `advisorModel` (deprecated,
+  off from January 2027), `idleCompaction` (resume summary) and `skipAutoPermissionPrompt` (does
+  nothing from v2.1.353); records `feedbackDrafts` as removed (December 7, 2026). Changelog only:
+  `sandbox.network.allowLocalPorts` (macOS, v2.1.352), the sandbox startup-file and trailing-space
+  path changes, approval for a gateway's `sandbox.autoAllowBashIfSandboxed`, and `claude doctor`
+  sandbox warnings.
+- `references/permissions.md`: plan mode and the classifier (including prompts replacing the review
+  from February 16, 2027), the `/plan` sidebar, auto mode on all providers with minimum versions,
+  file-reading and untraceable commands under `blockReadsOutsideWorkingDirectories`, MCP event
+  subscriptions, skills loading from `settings.local.json` `additionalDirectories` (v2.1.349),
+  trust-dialog wording, `disallowed-tools` semantics. Changelog only: `xargs` no longer covered by
+  allow rules, Agent SDK read-only Bash with shell syntax, `git status`/`diff`/`log` prompts,
+  parameter-level MCP deny and ask rules (v2.1.352), auto mode showing Claude your block rules.
+- `references/mcp.md`: Skills over MCP are generally available (changelog, v2.1.353); connector
+  skills need v2.1.347, cloud-session and cloud-provider support, 16 MiB per skill; new "MCP
+  events, discovery cache and OAuth" section (the docs say events need v2.1.345, the changelog
+  lists them under v2.1.349: recorded, not resolved). Changelog only: MCP tasks in forks and
+  subagents, removal of the experimental XAA sign-in.
+- `scripts/validate-settings.py`: type-checks the new keys from v2.11 and the new managed keys,
+  validates `inferenceIdpOidc`, moves `feedbackDrafts` to removed keys and
+  `skipAutoPermissionPrompt` to deprecated keys, accepts `showNotificationPreviews` as a global
+  config key.
+- `skills/agent-creator-claudecode`: the sub-agents frontmatter field table is unchanged. The
+  tools reference adds `CodeHost` to the tools removed from every subagent and records the
+  changelog-only change of the concurrent-subagent default (64, or 32 with 4 GB of memory or less,
+  v2.1.349; the docs still say at least 20).
+
+Not covered (outside the four `sources.json` pages): Code Mode, mods, plugins and `pluginRedirects`,
+the self-hosted runner, the Claude apps gateway, VS Code, terminal and accessibility items, Desktop
+and SSH items, OpenTelemetry additions, Remote Control, Claude Code on the web, Code Review, and
+environment variables outside those pages.
+
 ## 2026-12-13 — v2.11 (verified against Claude Code 2.1.346)
 
 Basis: Claude Code 2.1.346 (published to npm 2026-12-11; `latest` and `next`, `stable` is 2.1.332),

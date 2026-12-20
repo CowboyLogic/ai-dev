@@ -39,6 +39,7 @@ These are removed even if listed in `tools`:
 
 - `Agent` when the agent is at the nesting depth limit
 - `AskUserQuestion`
+- `CodeHost` (listed in the sub-agents docs from the 2026-12-20 refresh)
 - `EndConversation`
 - `EnterPlanMode`
 - `ExitPlanMode` (kept only when `permissionMode: plan`)
@@ -149,7 +150,7 @@ tools: Agent(worker, researcher), Read, Bash
 | Setting | Default | Notes |
 |---|---|---|
 | `CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH` | 3 layers below the main conversation | `1` turns nesting off. At the limit `Agent` is withheld (except for forks, where it errors) |
-| `CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS` | 20 | Over the limit: `Concurrent subagent limit reached`. Ultracode sessions are exempt |
+| `CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS` | At least 20 (docs). Changelog only (v2.1.349): 64, or 32 with 4 GB of memory or less; the docs still say "at least 20" | Over the limit: `Concurrent subagent limit reached`. Ultracode sessions are exempt |
 
 A list containing only `Agent` resolves to nothing at the depth limit, so pair it with at
 least one other tool. To keep a reviewer read-only and non-spawning, omit `Agent`.

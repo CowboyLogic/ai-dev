@@ -39,7 +39,6 @@ ENUMS = {
     "teammateMode": {"in-process", "auto", "tmux", "iterm2"},
     "preferredNotifChannel": {"auto", "terminal_bell", "iterm2", "iterm2_with_bell",
                               "kitty", "ghostty", "notifications_disabled"},
-    "feedbackDrafts": {"notify", "quiet", "off"},
     "askUserQuestionTimeout": {"60s", "5m", "10m", "never"},
     "dialogExpiry": {"60s", "5m", "10m", "never"},
     "promptCacheTtl": {"5m", "1h"},
@@ -114,9 +113,9 @@ ANY_FILE_KEYS = {
 # Read only from user settings, --settings, and managed settings
 USER_OR_MANAGED_KEYS = {
     "appendPlugins", "askUserQuestionTimeout", "autoContinueAtUsageLimit", "autoMode", "customHeadersHelper",
-    "bashEditDiffEnabled", "desktopSessionCleanupPeriodDays", "dialogExpiry", "feedbackDrafts",
+    "bashEditDiffEnabled", "desktopSessionCleanupPeriodDays", "dialogExpiry",
     "footerLinksRegexes", "forceLoginGatewayUrl", "modelPicker", "pluginConfigs",
-    "prependPlugins", "processWrapper", "skipAutoPermissionPrompt", "spellcheck", "sshConfigs", "sshHostCommands",
+    "prependPlugins", "processWrapper", "spellcheck", "sshConfigs", "sshHostCommands",
     "vimInsertModeRemaps",
 }
 # Read from user, local, managed (and --settings) — not from shared project settings
@@ -128,7 +127,8 @@ MANAGED_ONLY_KEYS = {
     "allowAllClaudeAiMcps", "allowClaudeInChromeWithManagedMcp", "allowManagedHooksOnly",
     "allowManagedMcpServersOnly", "allowManagedPermissionRulesOnly", "allowedAdminConsoleOrgUUIDs",
     "allowedChannelPlugins",
-    "allowedProviders", "availableModelsMatch", "desktopMcpServersListScope", "blockedMarketplaces", "browserExternalPageTools",
+    "allowedProviders", "allowMobileSimulatorToolsOutsideSandbox", "allowNestedModelAccessUnderForceLogin",
+    "availableModelsMatch", "desktopMcpServersListScope", "inferenceIdpOidc", "blockedMarketplaces", "browserExternalPageTools",
     "channelsEnabled", "claudeMd", "deniedModels", "disableBrowserExternalNavigation", "disableDirectMcpSkills",
     "disableCommandPluginSources", "disableDesktopLocalSessions", "disableMobileSimulatorTools",
     "disableSideloadFlags", "forceRemoteSettingsRefresh", "gatewayInternalNetworks",
@@ -152,15 +152,17 @@ DEPRECATED_KEYS = {
     "includeCoAuthoredBy": "deprecated since v2.0.62; use attribution (ignored once attribution.commit/pr is set)",
     "disableArtifact": "deprecated; use enableArtifact: false (disableArtifact: false is ignored)",
     "keybindingFlavor": "deprecated since v2.1.261 and has no effect",
+    "skipAutoPermissionPrompt": "deprecated: does nothing in v2.1.353 and later (Claude Code still accepts it; before v2.1.353 it skipped the one-time auto mode notice)",
 }
 REMOVED_KEYS = {
     "taskOutputMaxChars": "removed in v2.1.277 with the TaskOutput tool; has no effect",
     "subagentStatusLine": "removed in v2.1.323; subagent rows always use the default look",
+    "feedbackDrafts": "removed on December 7, 2026 together with Claude-drafted feedback",
 }
 GLOBAL_CONFIG_ONLY_KEYS = {
     "autoConnectIde", "autoInstallIdeExtension", "claudeInChromeDefaultEnabled", "copyFullResponse",
     "copyOnSelect", "defaultToAgentsView", "diffTool", "externalEditorContext",
-    "leftArrowOpensAgents", "prStatusFooterEnabled",
+    "leftArrowOpensAgents", "prStatusFooterEnabled", "showNotificationPreviews",
 }
 REMOVED_GLOBAL_CONFIG_KEYS = {
     "permissionExplainerEnabled": "removed in v2.1.257",
@@ -415,6 +417,24 @@ def dig(obj, keys):
     return obj
 
 
+def validate_inference_idp_oidc(oidc):
+    if not isinstance(oidc, dict):
+        err("inferenceIdpOidc: must be an object")
+        return
+    if not isinstance(oidc.get("clientId"), str) or not oidc.get("clientId"):
+        err("inferenceIdpOidc.clientId: required string")
+    if not oidc.get("issuer") and not (oidc.get("authorizationUrl") and oidc.get("tokenUrl")):
+        err("inferenceIdpOidc: set issuer, or both authorizationUrl and tokenUrl")
+    btt = oidc.get("bearerTokenType")
+    if btt is not None and btt not in ("id_token", "access_token"):
+        err('inferenceIdpOidc.bearerTokenType: must be "id_token" or "access_token"')
+    if btt == "access_token" and not oidc.get("scopes"):
+        err('inferenceIdpOidc.scopes: required when bearerTokenType is "access_token"')
+    host = oidc.get("redirectHost")
+    if host is not None and host not in ("127.0.0.1", "localhost"):
+        err('inferenceIdpOidc.redirectHost: must be "127.0.0.1" or "localhost"')
+
+
 def validate_sandbox(sb, scope):
     if not isinstance(sb, dict):
         err("sandbox: must be an object")
@@ -503,6 +523,12 @@ def validate(data, scope):
         err(f"precomputeCompactionEnabled: must be a boolean, got {data['precomputeCompactionEnabled']!r}")
     if "customHeadersHelper" in data and not isinstance(data["customHeadersHelper"], str):
         err(f"customHeadersHelper: must be a string (an executable path or shell command), got {data['customHeadersHelper']!r}")
+
+    for bkey in ("allowMobileSimulatorToolsOutsideSandbox", "allowNestedModelAccessUnderForceLogin"):
+        if bkey in data and not isinstance(data[bkey], bool):
+            warn(f"{bkey}: only the Boolean true takes effect; {data[bkey]!r} is ignored")
+    if "inferenceIdpOidc" in data:
+        validate_inference_idp_oidc(data["inferenceIdpOidc"])
 
     if "allowedProviders" in data:
         ap = data["allowedProviders"]
