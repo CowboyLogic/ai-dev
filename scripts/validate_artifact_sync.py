@@ -594,8 +594,12 @@ def validate_skills() -> None:
 MANIFEST_KEYS = {"schema_version", "index", "release_notes", "references", "authored"}
 RELEASE_LINE_KEYS = {
     "github-releases": {"type", "repo", "tag_prefix"},
-    "changelog": {"type", "url", "heading_regex"},
-    "changelog-html": {"type", "url", "heading_regex"},
+    "changelog": {"type", "url", "heading_regex", "inventory"},
+    "changelog-html": {"type", "url", "heading_regex", "inventory"},
+}
+INVENTORY_KEYS = {
+    "npm": {"type", "package"},
+    "github-tags": {"type", "repo", "tag_prefix"},
 }
 CANONICAL_UPDATER = "scripts/update_references.py"
 SKILL_UPDATER = "scripts/update-references.py"
@@ -636,6 +640,18 @@ def is_state_entry(value: object) -> bool:
     )
 
 
+def check_inventory(where: str, inventory: object) -> None:
+    """The list of published releases a changelog line is checked against."""
+    kind = inventory.get("type") if isinstance(inventory, dict) else None
+    if not isinstance(kind, str) or kind not in INVENTORY_KEYS:
+        check(False, f"{where}.inventory needs a type of {', '.join(INVENTORY_KEYS)}")
+        return
+    check(
+        set(inventory) == INVENTORY_KEYS[kind] and all(has_text(v) for v in inventory.values()),
+        f"{where}.inventory needs exactly {', '.join(sorted(INVENTORY_KEYS[kind]))}",
+    )
+
+
 def check_release_line(label: str, name: str, line: object) -> None:
     where = f"{label} release_notes.{name}"
     kind = line.get("type") if isinstance(line, dict) else None
@@ -647,9 +663,12 @@ def check_release_line(label: str, name: str, line: object) -> None:
         f"{where} is not usable as a folder name",
     )
     check(
-        set(line) == RELEASE_LINE_KEYS[kind] and all(has_text(line[key]) for key in line),
+        set(line) == RELEASE_LINE_KEYS[kind]
+        and all(has_text(line[key]) for key in line if key != "inventory"),
         f"{where} needs exactly {', '.join(sorted(RELEASE_LINE_KEYS[kind]))}",
     )
+    if "inventory" in RELEASE_LINE_KEYS[kind]:
+        check_inventory(where, line.get("inventory"))
     if "url" in line:
         check(is_web_url(line["url"]), f"{where}.url must be an http(s) URL")
     if has_text(line.get("heading_regex")):

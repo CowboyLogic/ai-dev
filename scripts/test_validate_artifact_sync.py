@@ -510,6 +510,22 @@ class ValidatorTest(unittest.TestCase):
                 self.edit_manifest(change)
                 self.assert_fails_with(message)
 
+    def test_changelog_line_needs_a_valid_inventory(self) -> None:
+        changes = {
+            "needs exactly heading_regex, inventory, type, url": lambda line: line.pop("inventory"),
+            "inventory needs a type": lambda line: line.update(inventory={"type": "rss"}),
+            "inventory needs exactly package, type": lambda line: line.update(inventory={"type": "npm"}),
+            "inventory needs exactly repo, tag_prefix, type": lambda line: line.update(
+                inventory={"type": "github-tags", "repo": "o/r", "tag_prefix": ""}
+            ),
+        }
+        original = self.read(f"{CODEX}/sources.json")
+        for message, change in changes.items():
+            with self.subTest(message=message):
+                self.write(f"{CODEX}/sources.json", original)
+                self.edit_manifest(lambda d: change(d["release_notes"]["default"]))
+                self.assert_fails_with(message)
+
     def test_unparsable_manifest_is_reported_not_a_traceback(self) -> None:
         self.write(f"{CODEX}/sources.json", "{")
         self.assert_fails_with("cannot be read")

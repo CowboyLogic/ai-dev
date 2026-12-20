@@ -78,7 +78,11 @@ REAL_HOSTS = (
     "docs.github.com",
     "raw.githubusercontent.com",
     "learn.chatgpt.com",
+    "registry.npmjs.org",
 )
+
+NPM = {"type": "npm", "package": "@o/p"}
+NPM_PATH = "/registry.npmjs.org/@o%2Fp"
 
 
 class Case(unittest.TestCase):
@@ -115,6 +119,10 @@ class Case(unittest.TestCase):
         os.environ.pop("GITHUB_TOKEN", None)
 
     # -- helpers --------------------------------------------------------------
+
+    def npm(self, *versions: str) -> None:
+        payload = {"name": "@o/p", "versions": {version: {} for version in versions}}
+        self.server.add(NPM_PATH, json.dumps(payload), "application/vnd.npm.install-v1+json")
 
     def write_manifest(self, references=None, release_notes=None, state=None, index=None) -> None:
         data = {
@@ -614,7 +622,9 @@ class ChangelogTest(Case):
             "type": "changelog",
             "url": "https://raw.githubusercontent.com/o/r/main/CHANGELOG.md",
             "heading_regex": r"^## (?P<version>\d+\.\d+\.\d+)\s*$",
+            "inventory": NPM,
         }
+        self.npm("1.1.0", "1.2.0", "1.3.0-rc.1", "1.3.0")
         self.write_manifest(release_notes={"default": self.line})
 
     def notes(self, start: str, end: str) -> tuple[int, str]:
@@ -673,7 +683,7 @@ class ChangelogTest(Case):
         self.write_manifest(release_notes={"default": {**self.line, "url": url}})
         code, output = self.notes("1.2.0", "v1.3.0")
         self.assertEqual(code, 0, output)
-        self.assertIn("/v1.3.0/", self.server.requests[-1][0])
+        self.assertTrue([path for path, _ in self.server.requests if "/v1.3.0/" in path])
 
     def test_an_unreachable_host_fails_and_is_named(self) -> None:
         self.write_manifest(
@@ -696,12 +706,14 @@ class ChangelogHtmlTest(Case):
     def setUp(self) -> None:
         super().setUp()
         self.server.add(self.PATH, CODEX_PAGE.read_bytes(), "text/html; charset=utf-8")
+        self.npm("0.166.0", "0.176.1", "0.177.0", "0.177.1")
         self.write_manifest(
             release_notes={
                 "default": {
                     "type": "changelog-html",
                     "url": "https://learn.chatgpt.com/docs/changelog",
                     "heading_regex": r"^Codex CLI (?P<version>\d+\.\d+\.\d+)$",
+                    "inventory": NPM,
                 }
             }
         )
@@ -748,6 +760,13 @@ class ChangelogHtmlTest(Case):
             for stray in ("#999", "app-only", "Footer text", "9.9.9"):
                 self.assertNotIn(stray, text, path.name)
 
+    def test_a_release_the_page_lacks_fails_the_window(self) -> None:
+        self.npm("0.166.0", "0.176.0", "0.176.1", "0.177.0", "0.177.1")
+        code, output = self.notes("0.166.0", "0.177.1")
+        self.assertEqual(code, 1, output)
+        self.assertIn("no release notes for 0.176.0, listed at registry.npmjs.org", output)
+        self.assertFalse((self.staging / "release-notes" / "default").exists())
+
     def test_a_missing_bound_fails(self) -> None:
         code, output = self.notes("0.150.0", "0.177.1")
         self.assertEqual(code, 1, output)
@@ -783,6 +802,95 @@ class ChangelogHtmlTest(Case):
         code, output = self.notes("0.1.0", "0.2.0")
         self.assertEqual(code, 1, output)
         self.assertIn("'text/markdown'", output)
+
+
+class InventoryTest(Case):
+    URL = "/raw.githubusercontent.com/o/r/main/CHANGELOG.md"
+    TAGS = "/api.github.com/repos/o/r/tags?per_page={}&page={}"
+
+    def setUp(self) -> None:
+        super().setUp()
+        # 1.0.1 was published, but the changelog has no section the parser recognizes.
+        self.server.add(self.URL, "## 1.0.2\n\n- two\n\n## 1.0.0\n\n- zero\n", "text/plain")
+        self.configure(NPM)
+
+    def configure(self, inventory) -> None:
+        line = {
+            "type": "changelog",
+            "url": "https://raw.githubusercontent.com/o/r/main/CHANGELOG.md",
+            "heading_regex": r"^## (?P<version>\d+\.\d+\.\d+)\s*$",
+        }
+        if inventory is not None:
+            line["inventory"] = inventory
+        self.write_manifest(release_notes={"default": line})
+
+    def notes(self) -> tuple[int, str]:
+        return self.run_script("release-notes", "--line", "default", "--from", "1.0.0", "--to", "1.0.2")
+
+    def staged_notes(self) -> list[str]:
+        folder = self.staging / "release-notes" / "default"
+        return sorted(p.name for p in folder.iterdir()) if folder.exists() else []
+
+    def assert_incomplete(self, *messages: str) -> None:
+        code, output = self.notes()
+        self.assertEqual(code, 1, output)
+        for message in messages:
+            self.assertIn(message, output)
+        self.assertEqual(self.staged_notes(), [])
+
+    def test_a_missing_interior_release_fails_and_names_it(self) -> None:
+        self.npm("1.0.0", "1.0.1", "1.0.2")
+        self.assert_incomplete("no release notes for 1.0.1", "registry.npmjs.org")
+
+    def test_versions_outside_the_window_and_prereleases_are_ignored(self) -> None:
+        self.npm("0.9.0", "1.0.0", "1.0.1-rc.1", "1.0.1-linux-x64", "1.0.2", "1.0.3", "2.0.0")
+        code, output = self.notes()
+        self.assertEqual(code, 0, output)
+        self.assertEqual(self.staged_notes(), ["1.0.2.md", "index.md"])
+
+    def test_the_npm_request_encodes_the_name_and_asks_for_the_short_form(self) -> None:
+        self.npm("1.0.2")
+        self.assertEqual(self.notes()[0], 0)
+        path, headers = self.server.requests[-1]
+        self.assertEqual(path, NPM_PATH)
+        self.assertEqual(headers["Accept"], "application/vnd.npm.install-v1+json")
+
+    def test_an_unreachable_inventory_fails(self) -> None:
+        with mock.patch.object(ur, "NPM_REGISTRY", "http://127.0.0.1:1"):
+            self.assert_incomplete("inventory unverified, window incomplete", "127.0.0.1:1")
+        self.server.add(NPM_PATH, "down", "text/plain", status=500)
+        self.assert_incomplete("inventory unverified, window incomplete", "registry.npmjs.org")
+
+    def test_an_unreadable_inventory_fails(self) -> None:
+        self.server.add(NPM_PATH, '{"error": "Not found"}', "application/json")
+        self.assert_incomplete("inventory unverified, window incomplete")
+
+    def test_an_inventory_without_the_upper_bound_proves_nothing(self) -> None:
+        self.npm("1.0.0")
+        self.assert_incomplete("registry.npmjs.org does not list 1.0.2")
+
+    def test_github_tags_are_read_to_the_last_page(self) -> None:
+        self.configure({"type": "github-tags", "repo": "o/r", "tag_prefix": "v"})
+        with mock.patch.object(ur, "TAGS_PER_PAGE", 2):
+            for page, names in enumerate((["v1.0.2", "v1.0.0"], ["x1.0.9", "v1.0.3-rc.1"], ["v1.0.1"]), 1):
+                body = json.dumps([{"name": name} for name in names])
+                self.server.add(self.TAGS.format(2, page), body, "application/json")
+            self.assert_incomplete("no release notes for 1.0.1", "api.github.com")
+
+    def test_a_blocked_tag_listing_is_unverified(self) -> None:
+        self.configure({"type": "github-tags", "repo": "o/r", "tag_prefix": "v"})
+        self.server.add(
+            self.TAGS.format(ur.TAGS_PER_PAGE, 1), "not enabled for this session", "text/plain", 403
+        )
+        self.assert_incomplete("inventory unverified, window incomplete", "HTTP 403", "api.github.com")
+
+    def test_a_missing_or_invalid_inventory_is_a_manifest_error(self) -> None:
+        for inventory in (None, {"type": "rss"}, {"type": "npm"}, {"type": "github-tags", "repo": "o/r"}):
+            with self.subTest(inventory=inventory):
+                self.configure(inventory)
+                code, output = self.notes()
+                self.assertEqual(code, 2, output)
+                self.assertIn("inventory", output)
 
 
 class StagingTest(Case):

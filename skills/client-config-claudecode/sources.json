@@ -5,7 +5,11 @@
     "default": {
       "type": "changelog",
       "url": "https://raw.githubusercontent.com/anthropics/claude-code/main/CHANGELOG.md",
-      "heading_regex": "^## (?P<version>\\d+\\.\\d+\\.\\d+)\\s*$"
+      "heading_regex": "^## (?P<version>\\d+\\.\\d+\\.\\d+)\\s*$",
+      "inventory": {
+        "type": "npm",
+        "package": "@anthropic-ai/claude-code"
+      }
     }
   },
   "references": {

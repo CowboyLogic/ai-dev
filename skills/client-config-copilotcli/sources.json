@@ -5,7 +5,11 @@
     "default": {
       "type": "changelog",
       "url": "https://raw.githubusercontent.com/github/copilot-cli/main/changelog.md",
-      "heading_regex": "^## (?P<version>\\d+\\.\\d+\\.\\d+) - \\d{4}-\\d{2}-\\d{2}\\s*$"
+      "heading_regex": "^## (?P<version>\\d+\\.\\d+\\.\\d+) - \\d{4}-\\d{2}-\\d{2}\\s*$",
+      "inventory": {
+        "type": "npm",
+        "package": "@github/copilot"
+      }
     }
   },
   "references": {
