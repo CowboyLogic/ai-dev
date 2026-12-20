@@ -878,7 +878,12 @@ def code_comment(line: str, language: str) -> str:
                 quote = ""
         elif line[i] in "\"'`" and line[i] in line[i + 1 :]:
             quote = line[i]
-        elif (i == 0 or line[i - 1].isspace()) and line.startswith(markers, i):
+        elif line.startswith(markers, i) and (
+            i == 0
+            or line[i - 1].isspace()
+            # In a slash-comment language `//` needs no space before it; `://` stays a URL.
+            or (language in SLASH_COMMENTS and line[i - 1] != ":")
+        ):
             return line[i:].rstrip()
         i += 1
     return ""
