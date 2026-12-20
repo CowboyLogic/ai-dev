@@ -2,6 +2,24 @@
 
 Changes to the `agent-creator-codex` skill, newest first.
 
+## 2026-12-20 — v1.2 (family standard: structure only; basis unchanged)
+
+Basis unchanged: Codex CLI 0.177.4. No claim was re-verified.
+
+- `SKILL.md`: the paragraph under the opening callout is one `Basis:` line. What the paragraph
+  said: the skill was last reviewed on 2026-12-13 against Codex CLI 0.177.4; role-file behavior
+  was last re-checked in the source at `rust-v0.166.0` against `rust-v0.163.0`; the `codex doctor`
+  checks were run on 0.163.0; the 0.167.0-0.177.4 release notes list no role-file changes, add
+  multi-agent V3 `stop_agent` and `send_message`, and deprecate `features.multi_agent` in favor of
+  `agents.enabled`, which the published docs still listed as Stable on 2026-12-20; and those
+  binaries were not run. The README banner holds the same.
+- `SKILL.md`: "What a Role File Can Set" and "Load Failures" no longer open with "Verified in" and
+  "Verified against". The source tag, the test file and the `codex doctor` version are still named;
+  they were checked against `rust-v0.163.0` and codex-cli 0.163.0.
+- `README.md`: rewritten to the family outline (Overview, Scripts, Official Documentation) with
+  the standard version banner. Quick Start, Key Concepts and the Example Files list are gone:
+  `SKILL.md` holds the same material, and the examples are linked from the Overview.
+
 ## 2026-12-20 — v1.1 (source manifest, fetch script and self-update procedure; basis unchanged)
 
 Basis unchanged: Codex CLI 0.177.4. No claim was re-verified.
