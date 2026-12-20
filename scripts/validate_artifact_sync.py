@@ -852,12 +852,17 @@ def markdown_lines(text: str):
     The fence delimiters themselves are left out.
     """
     fence = language = None
+    opened_at = 0
     for line in text.splitlines():
-        stripped = re.sub(r"^\s*(?:>\s?)*\s*", "", line)
-        marker = re.match(r"(`{3,}|~{3,})\s*(.*)$", stripped)
+        unquoted = re.sub(r"^\s{0,3}(?:>\s?)+", "", line)
+        indent = len(unquoted) - len(unquoted.lstrip(" "))
+        marker = re.match(r"(`{3,}|~{3,})\s*(.*)$", unquoted.lstrip(" "))
         if fence is None and marker and not ("`" in marker[1] and "`" in marker[2]):
             fence, language = marker[1], marker[2].split(" ")[0].lower()
-        elif fence and marker and marker[1].startswith(fence) and not marker[2]:
+            opened_at = indent
+        # A closing fence may sit at most three spaces deeper than its opening fence; a deeper
+        # one is content of the block, as in GFM.
+        elif fence and marker and marker[1].startswith(fence) and not marker[2] and indent - opened_at <= 3:
             fence = language = None
         else:
             yield line, language
