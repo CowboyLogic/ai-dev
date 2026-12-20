@@ -886,6 +886,33 @@ def markdown_lines(text: str):
             yield line, language
 
 
+MULTILINE_STRINGS = {"toml", "python", "py", "starlark"}
+
+
+def outside_multiline_strings(line: str, language: str, open_string: str | None):
+    """The part of a code line outside TOML or Python triple-quoted strings, and the
+    delimiter of a string still open at its end, or None."""
+    if language not in MULTILINE_STRINGS:
+        return line, None
+    if open_string:
+        end = line.find(open_string)
+        if end < 0:
+            return "", open_string
+        line, open_string = line[end + 3 :], None
+    kept = ""
+    while True:
+        starts = [(line.find(q), q) for q in ('"""', "'''") if line.find(q) >= 0]
+        comment = code_comment(line, language)
+        if not starts or (comment and line.find(comment) < min(starts)[0]):
+            return kept + line, None
+        start, quote = min(starts)
+        end = line.find(quote, start + 3)
+        if end < 0:
+            return kept + line[:start], quote
+        kept += line[: end + 3]
+        line = line[end + 3 :]
+
+
 def code_comment(line: str, language: str) -> str:
     """The comment on one line of code, markers included, or an empty string."""
     if language in ("markdown", "md"):
@@ -1146,7 +1173,11 @@ def check_instructions(skill: Path, releases: list[tuple[str, str, str]]) -> Non
         text = path.read_text(encoding="utf-8")
         problems: list[str] = []
         preamble = True
+        open_string: str | None = None  # the delimiter of a multi-line string still open
+        block_language: str | None = None
         for line, language in markdown_lines(text):
+            if language != block_language:
+                open_string, block_language = None, language
             if language is None:
                 preamble = preamble and not is_section_start(line)
                 if reference and re.match(r"\W*Basis:", line):
@@ -1159,7 +1190,8 @@ def check_instructions(skill: Path, releases: list[tuple[str, str, str]]) -> Non
                 if reference and not preamble:
                     continue
             else:
-                comment = code_comment(line, language)
+                code, open_string = outside_multiline_strings(line, language, open_string)
+                comment = code_comment(code, language)
                 if len(comment) > MAX_COMMENT:
                     problems.append(f"code comment of {len(comment)} characters: {comment[:60]}...")
             if HISTORY.search(line) and not (not reference and BASIS.fullmatch(line)):

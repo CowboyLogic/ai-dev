@@ -895,6 +895,21 @@ class StandardTest(unittest.TestCase):
                 self.write(rel, with_comment(121))
                 self.assert_fails_with("code comment of 121 characters")
 
+    def test_hash_lines_inside_multiline_strings_are_not_comments(self) -> None:
+        rel = f"skills/{DEMO}/SKILL.md"
+        text = (self.root / rel).read_text()
+        long_line = "# " + "a" * 130
+        for language, opener in (("toml", 'prompt = """'), ("toml", "prompt = '''"), ("python", 'PROMPT = """')):
+            closer = opener[-3:]
+            with self.subTest(language=language, quote=closer):
+                block = f"\n```{language}\n{opener}\n{long_line}\n{closer}\n```\n"
+                self.write(rel, text + block)
+                self.assert_passes()
+                # Code after the closing delimiter is checked again.
+                block = f"\n```{language}\n{opener}\ntext\n{closer}  #" + "a" * 120 + "\n```\n"
+                self.write(rel, text + block)
+                self.assert_fails_with("code comment of 121 characters")
+
     def test_attached_jsonc_comment_of_121_characters_fails(self) -> None:
         rel = f"skills/{DEMO}/SKILL.md"
         text = (self.root / rel).read_text()
