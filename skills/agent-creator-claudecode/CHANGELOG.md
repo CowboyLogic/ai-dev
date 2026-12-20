@@ -2,6 +2,20 @@
 
 Changes to the `agent-creator-claudecode` skill, newest first.
 
+## 2026-12-20 — v1.2 (family standard: structure only; basis unchanged)
+
+Basis unchanged: Claude Code 2.1.353. No claim was re-verified.
+
+- `SKILL.md`: added a `Basis:` line.
+- `README.md`: rewritten to the family outline (Overview, Scripts, Official Documentation) with
+  the standard version banner. Quick Start, Key Concepts and Example Files are gone: `SKILL.md`
+  holds the same material, and the examples are linked from the Overview.
+- `references/frontmatter-reference.md`: its source note said "last verified 2026-12-20 against
+  Claude Code 2.1.353"; that is the skill's basis, so only the docs-page version note stays.
+- `references/worktree-implementer-example.md`: the example `description` says "how it confirmed
+  the result" where it said "how it verified it", so no verification wording stands in a command
+  block.
+
 ## 2026-12-20 — v1.1 (source manifest, fetch script and self-update procedure; basis unchanged)
 
 Basis unchanged: Claude Code 2.1.353. No claim was re-verified.

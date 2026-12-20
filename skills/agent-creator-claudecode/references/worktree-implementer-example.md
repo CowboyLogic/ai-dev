@@ -8,7 +8,7 @@ as a template, so it is not loaded as an agent.
 ```markdown
 ---
 name: implementer
-description: Implements a well-specified change in an isolated worktree and reports what it changed and how it verified it. Use for scoped coding tasks that come with acceptance criteria.
+description: Implements a well-specified change in an isolated worktree and reports what it changed and how it confirmed the result. Use for scoped coding tasks that come with acceptance criteria.
 tools: Read, Grep, Glob, Edit, Write, Bash
 disallowedTools: WebFetch, WebSearch
 model: sonnet
