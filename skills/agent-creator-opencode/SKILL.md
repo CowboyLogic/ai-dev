@@ -9,7 +9,7 @@ Custom OpenCode agents combine a system prompt, model, permissions, and display
 details into a named assistant profile. They are defined as Markdown files or as
 entries in `opencode.json(c)`.
 
-Official docs: V2 <https://opencode.ai/docs/agents/> · V1 <https://opencode.ai/docs/agents/>
+Official docs: V2 <https://opencode.ai/docs/agents/> · V1 <https://opencode.ai/v1/docs/agents/>
 
 ---
 
