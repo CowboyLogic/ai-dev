@@ -32,22 +32,19 @@ LANE_HARNESS = "harness/opencode-lane/opencode.jsonc"
 UPDATER = "scripts/update-references.py"
 CODEX = "skills/client-config-codex"
 OPENCODE_CREATOR = "skills/agent-creator-opencode"
+STANDARD = ".agents/skills/skill-family-standards/standard.yaml"
 
 
 def build_template(dest: Path) -> None:
     """Copy just the files the validator reads."""
     for rel in ("agents", "harness/opencode", "harness/opencode-lane", "docs/agents", "docs/skills"):
         shutil.copytree(REPO / rel, dest / rel)
-    for skill in (REPO / "skills").glob("*/SKILL.md"):
-        target = dest / "skills" / skill.parent.name / "SKILL.md"
-        target.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(skill, target)
-        if (skill.parent / "sources.json").is_file():
-            shutil.copy2(skill.parent / "sources.json", target.parent / "sources.json")
-            shutil.copytree(skill.parent / "references", target.parent / "references")
-            (target.parent / "scripts").mkdir()
-            shutil.copy2(skill.parent / UPDATER, target.parent / UPDATER)
-    for rel in ("skills/README.md", "mkdocs.yml", "cerebro-catalog.yaml"):
+    shutil.copytree(
+        REPO / "skills", dest / "skills", ignore=shutil.ignore_patterns("__pycache__", ".agent-output")
+    )
+    (dest / STANDARD).parent.mkdir(parents=True)
+    shutil.copy2(REPO / STANDARD, dest / STANDARD)
+    for rel in ("mkdocs.yml", "cerebro-catalog.yaml"):
         shutil.copy2(REPO / rel, dest / rel)
     (dest / "scripts").mkdir()
     for name in (SCRIPT_NAME, "update_references.py"):
@@ -612,6 +609,329 @@ class ValidatorTest(unittest.TestCase):
         self.assert_fails_cleanly(result)
         self.assertIn(f"{skill}/{UPDATER} differs from scripts/update_references.py", result.stdout)
         self.assertIn(f"{skill}/SKILL.md needs one self-update start marker", result.stdout)
+
+
+DEMO = "client-config-demo"
+OTHER = "client-config-other"
+TOPICS = (
+    "config-schema", "permissions", "hooks", "mcp",
+    "skills", "agents-plugins", "instructions", "cli-commands",
+)
+DEMO_SKILL_MD = """---
+name: {name}
+description: Manage Demo configuration files.
+license: MIT
+---
+
+# Demo Configuration Manager
+
+Basis: Demo 1.2.3, last verified 2026-01-02.
+
+## Config file map
+
+Demo keeps every user setting in one TOML file under the home directory of the user.
+
+## Workflow
+
+Read the file, then edit it.
+
+## Task → Reference map
+
+Load one reference.
+
+## Common quick operations
+
+```bash
+# List the configured servers
+demo mcp list
+```
+
+## Scripts
+
+Three scripts.
+
+## Self-update procedure
+
+Fetch, then reconcile.
+
+## Safety rules
+
+Ask first.
+"""
+DEMO_README = """# Demo Configuration Manager
+
+A skill for Demo settings. Its history is in [CHANGELOG.md](CHANGELOG.md).
+
+> [!NOTE]
+> **Demo version:** verified against [Demo 1.2.3](https://example.test/v1.2.3) (released 2026-01-01; last verified 2026-01-02)
+> The binary was not run.
+
+## Overview
+
+It covers Demo settings.
+
+## Scripts
+
+Three scripts.
+
+## Official Documentation
+
+<https://example.test/docs/a-page-with-a-long-address-that-is-not-a-sentence.md>
+"""
+
+
+class StandardTest(unittest.TestCase):
+    """The family checks against a small synthetic family that uses the real outlines."""
+
+    def setUp(self) -> None:
+        self._work = tempfile.TemporaryDirectory()
+        self.addCleanup(self._work.cleanup)
+        self.root = Path(self._work.name)
+        real = yaml.safe_load((REPO / STANDARD).read_text(encoding="utf-8"))
+        family = real["families"]["client-config"]
+        family.update(enforced=True, skills=[DEMO, OTHER])
+        mapping = {
+            "topics": {topic: f"references/{topic}.md" for topic in TOPICS},
+            "scripts": {role: f"scripts/{role}.py" for role in family["script_roles"]},
+        }
+        self.standard = {
+            "version": 1,
+            "common": real["common"],
+            "families": {"client-config": family},
+            "skills": {DEMO: mapping, OTHER: json.loads(json.dumps(mapping))},
+            "exceptions": [],
+        }
+        self.save_standard()
+        for name in (DEMO, OTHER):
+            files = {
+                "SKILL.md": DEMO_SKILL_MD.format(name=name),
+                "README.md": DEMO_README,
+                "CHANGELOG.md": "# Changelog\n",
+                "sources.json": "{}\n",
+                "evals/evals.json": "[]\n",
+                **{f"references/{topic}.md": f"# {topic}\n\n## Keys\n" for topic in TOPICS},
+                **{f"scripts/{role}.py": "" for role in family["script_roles"]},
+            }
+            for rel, content in files.items():
+                self.write(f"skills/{name}/{rel}", content)
+
+    # -- helpers ------------------------------------------------------------
+
+    def write(self, rel: str, text: str) -> None:
+        path = self.root / rel
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text, encoding="utf-8")
+
+    def edit(self, rel: str, old: str, new: str) -> None:
+        text = (self.root / rel).read_text(encoding="utf-8")
+        self.assertIn(old, text)
+        self.write(rel, text.replace(old, new, 1))
+
+    def save_standard(self) -> None:
+        self.write(STANDARD, yaml.safe_dump(self.standard, sort_keys=False, allow_unicode=True))
+
+    def except_for(self, skill: str, requirement: str, **kind) -> None:
+        self.standard["exceptions"].append({"skill": skill, "requirement": requirement, **kind})
+        self.save_standard()
+
+    def validate(self) -> tuple[list[str], list[str]]:
+        """(failures, notes) from the standard checks alone."""
+        driver = (
+            "import json, sys; from pathlib import Path; sys.path.insert(0, sys.argv[1]);"
+            "import validate_artifact_sync as v; v.ROOT = Path(sys.argv[2]);"
+            "v.validate_standards(); print(json.dumps([v.failures, v.notes]))"
+        )
+        result = subprocess.run(
+            [sys.executable, "-c", driver, str(REPO / "scripts"), str(self.root)],
+            capture_output=True,
+            text=True,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        failures, notes = json.loads(result.stdout)
+        return failures, notes
+
+    def assert_passes(self) -> list[str]:
+        failures, notes = self.validate()
+        self.assertEqual(failures, [])
+        return notes
+
+    def assert_fails_with(self, *fragments: str) -> None:
+        failures, _ = self.validate()
+        for fragment in fragments:
+            self.assertTrue(any(fragment in f for f in failures), f"{fragment!r} not in {failures}")
+
+    # -- outlines -----------------------------------------------------------
+
+    def test_conforming_skill_passes(self) -> None:
+        self.assertEqual(self.assert_passes(), [])
+
+    def test_missing_heading_fails(self) -> None:
+        self.edit(f"skills/{DEMO}/SKILL.md", "## Workflow\n", "Steps.\n")
+        self.assert_fails_with(f"skills/{DEMO}/SKILL.md is missing heading:Workflow")
+
+    def test_near_miss_heading_fails(self) -> None:
+        self.edit(f"skills/{DEMO}/SKILL.md", "## Config file map", "## Config files map")
+        self.assert_fails_with("is missing heading:Config [Ff]ile [Mm]ap")
+
+    def test_out_of_order_heading_fails(self) -> None:
+        self.edit(f"skills/{DEMO}/SKILL.md", "## Workflow\n", "")
+        self.edit(f"skills/{DEMO}/SKILL.md", "## Safety rules\n", "## Safety rules\n\n## Workflow\n")
+        self.assert_fails_with("out of order")
+
+    def test_extra_heading_between_required_ones_passes(self) -> None:
+        self.edit(f"skills/{DEMO}/SKILL.md", "## Workflow\n", "## Demo only step\n\nx\n\n## Workflow\n")
+        self.assert_passes()
+
+    def test_hash_line_in_a_code_fence_is_not_a_heading(self) -> None:
+        self.edit(f"skills/{DEMO}/SKILL.md", "## Safety rules\n", "```bash\n## Safety rules\n```\n")
+        self.assert_fails_with("is missing heading:Safety rules")
+
+    def test_missing_readme_section_fails(self) -> None:
+        self.edit(f"skills/{DEMO}/README.md", "## Scripts\n", "Scripts.\n")
+        self.assert_fails_with("README.md is missing readme-heading:Scripts")
+
+    # -- version basis ------------------------------------------------------
+
+    def test_malformed_banner_fails(self) -> None:
+        self.edit(f"skills/{DEMO}/README.md", "(released 2026-01-01; ", "(")
+        self.assert_fails_with(f"skills/{DEMO}/README.md version banner is malformed")
+
+    def test_banner_disagreeing_with_basis_fails(self) -> None:
+        self.edit(f"skills/{DEMO}/SKILL.md", "Basis: Demo 1.2.3", "Basis: Demo 1.2.4")
+        self.assert_fails_with("Basis lines disagree with the README banner")
+
+    def test_two_release_lines_agree(self) -> None:
+        self.edit(
+            f"skills/{DEMO}/README.md",
+            "last verified 2026-01-02)\n",
+            "last verified 2026-01-02)\n> and verified against [Demo 0.9.0](https://example.test/v0.9.0)"
+            " (released 2025-01-01; last verified 2026-01-02)\n",
+        )
+        self.assert_fails_with("Basis lines disagree")
+        self.edit(
+            f"skills/{DEMO}/SKILL.md",
+            "Basis: Demo 1.2.3, last verified 2026-01-02.\n",
+            "Basis: Demo 1.2.3, last verified 2026-01-02.\n\nBasis: Demo 0.9.0, last verified 2026-01-02.\n",
+        )
+        self.assert_passes()
+
+    def test_reference_basis_is_allowed_only_when_older(self) -> None:
+        rel = f"skills/{DEMO}/references/hooks.md"
+        self.write(rel, "# hooks\n\n> Basis: Demo 1.1.0, last verified 2026-01-02.\n\n## Keys\n")
+        self.assert_passes()
+        self.write(rel, "# hooks\n\n> Basis: Demo 1.2.3, last verified 2026-01-02.\n\n## Keys\n")
+        self.assert_fails_with("not older than the skill's")
+        self.write(rel, "# hooks\n\nBasis: Demo 1.1.0.\n\n## Keys\n")
+        self.assert_fails_with("basis line must be")
+
+    def test_verification_note_fails(self) -> None:
+        cases = {
+            "SKILL.md": ("Ask first.", "Ask first. Verified in 1.2.3."),
+            "references/hooks.md": ("# hooks\n", "# hooks\n\nChecked against the source.\n"),
+            "references/mcp.md": ("## Keys\n", "## Keys\n\n```bash\ndemo mcp  # not tested\n```\n"),
+        }
+        for rel, (old, new) in cases.items():
+            self.edit(f"skills/{DEMO}/{rel}", old, new)
+            with self.subTest(rel=rel):
+                self.assert_fails_with("verification note")
+
+    def test_claim_label_in_a_reference_body_passes(self) -> None:
+        self.edit(
+            f"skills/{DEMO}/references/hooks.md",
+            "## Keys\n",
+            "## Keys\n\nOn by default (release notes only: 1.2.0; not in the docs as of 2026-01-02).\n",
+        )
+        self.assert_passes()
+
+    def test_comment_of_121_characters_fails(self) -> None:
+        rel = f"skills/{DEMO}/SKILL.md"
+        self.edit(rel, "# List the configured servers", "# " + "a" * 118)
+        self.assert_passes()
+        self.edit(rel, "# " + "a" * 118, "# " + "a" * 119)
+        self.assert_fails_with("code comment of 121 characters")
+
+    def test_sentence_copied_into_the_readme_fails(self) -> None:
+        self.edit(
+            f"skills/{DEMO}/README.md",
+            "It covers Demo settings.",
+            "Demo keeps every user setting in **one TOML file** under the home\ndirectory of the user.",
+        )
+        self.assert_fails_with(f"skills/{DEMO}/README.md repeats SKILL.md or a reference")
+
+    # -- requirements and exceptions ----------------------------------------
+
+    def test_undeclared_missing_topic_fails(self) -> None:
+        del self.standard["skills"][DEMO]["topics"]["hooks"]
+        self.save_standard()
+        self.assert_fails_with(f"{DEMO} is missing topic:hooks")
+
+    def test_deleting_a_covered_reference_fails(self) -> None:
+        (self.root / f"skills/{DEMO}/references/hooks.md").unlink()
+        self.assert_fails_with(f"{DEMO} is missing topic:hooks")
+
+    def test_an_exception_does_not_hide_a_broken_mapping(self) -> None:
+        (self.root / f"skills/{DEMO}/references/hooks.md").unlink()
+        self.except_for(DEMO, "topic:hooks", known_gap=7)
+        self.assert_fails_with(f"{DEMO} is missing topic:hooks")
+
+    def test_known_gap_passes_and_is_reported(self) -> None:
+        del self.standard["skills"][DEMO]["scripts"]["validator"]
+        self.except_for(DEMO, "script:validator", known_gap=7)
+        self.assertEqual(self.assert_passes(), [f"KNOWN GAP {DEMO} script:validator (#7)"])
+
+    def test_not_applicable_passes_silently(self) -> None:
+        del self.standard["skills"][DEMO]["topics"]["hooks"]
+        self.except_for(DEMO, "topic:hooks", not_applicable="Demo has no hooks.")
+        self.assertEqual(self.assert_passes(), [])
+
+    def test_exception_on_a_met_requirement_is_stale(self) -> None:
+        self.except_for(DEMO, "topic:hooks", known_gap=7)
+        self.assert_fails_with(f"{DEMO} has a stale exception for topic:hooks")
+
+    def test_exception_for_one_skill_does_not_cover_another(self) -> None:
+        for name in (DEMO, OTHER):
+            del self.standard["skills"][name]["topics"]["hooks"]
+        self.except_for(DEMO, "topic:hooks", known_gap=7)
+        failures, _ = self.validate()
+        self.assertEqual(failures, [f"{OTHER} is missing topic:hooks"])
+
+    def test_malformed_exceptions_fail(self) -> None:
+        cases = {
+            "unknown skill or requirement": {"requirement": "topic:*", "known_gap": 7},
+            "needs skill, requirement": {"requirement": "topic:hooks", "not_applicable": " "},
+        }
+        for message, entry in cases.items():
+            self.standard["exceptions"] = [{"skill": DEMO, **entry}]
+            self.save_standard()
+            with self.subTest(message=message):
+                self.assert_fails_with(message)
+
+    def test_missing_file_and_license_fail(self) -> None:
+        (self.root / f"skills/{DEMO}/CHANGELOG.md").unlink()
+        self.edit(f"skills/{DEMO}/SKILL.md", "license: MIT\n", "license: Apache-2.0\n")
+        self.assert_fails_with("is missing file:CHANGELOG.md", "is missing frontmatter:license")
+
+    def test_family_skill_left_out_of_the_standard_fails(self) -> None:
+        self.write("skills/client-config-new/SKILL.md", DEMO_SKILL_MD.format(name="client-config-new"))
+        self.assert_fails_with("client-config skill list drift")
+
+    def test_required_files_of_an_enforced_family_are_checked(self) -> None:
+        family = self.standard["families"]["client-config"]
+        family["required_files"] = ["prompt-guide"]
+        self.save_standard()
+        self.assert_fails_with(f"{DEMO} is missing file:prompt-guide")
+
+    def test_unenforced_family_is_reported_not_checked(self) -> None:
+        self.standard["families"]["client-config"].update(enforced=False, tracking_issue=188)
+        self.except_for(DEMO, "file:sources.json", known_gap=183)
+        (self.root / f"skills/{DEMO}/sources.json").unlink()
+        (self.root / f"skills/{OTHER}/README.md").unlink()
+        self.assertEqual(
+            self.assert_passes(),
+            ["NOT ENFORCED client-config family (#188)", f"KNOWN GAP {DEMO} file:sources.json (#183)"],
+        )
+        self.write(f"skills/{DEMO}/sources.json", "{}\n")
+        self.assertIn(f"CLOSED GAP, delete its exception: {DEMO} file:sources.json (#183)", self.assert_passes())
 
 
 if __name__ == "__main__":

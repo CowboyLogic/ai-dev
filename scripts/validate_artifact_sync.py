@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-"""Validate documentation coverage for repository agents, harnesses, and skills, and the
-source manifests of the skills that refresh themselves from upstream documentation.
+"""Validate documentation coverage for repository agents, harnesses, and skills, the source
+manifests of the skills that refresh themselves from upstream documentation, and the skill
+family standards in .agents/skills/skill-family-standards/standard.yaml.
 
 Run with ``--write`` after changing an agent roster or client format to refresh
 the generated inventory, roster, and install blocks in the topology pages and the
@@ -68,6 +69,8 @@ CLIENT_NAMES = {
 }
 
 failures: list[str] = []
+# Printed on every run without failing it, so a pass with gaps never looks complete.
+notes: list[str] = []
 checks_run = 0
 # Regenerated documentation, held back until every validation has passed.
 # Each entry is (text as validated, regenerated text).
@@ -820,6 +823,414 @@ def validate_manifests() -> None:
             )
 
 
+STANDARD = ".agents/skills/skill-family-standards/standard.yaml"
+MAX_COMMENT = 120
+MIN_SHARED_SENTENCE = 60
+HISTORY = re.compile(r"\b(?:verified|tested|checked against)\b", re.IGNORECASE)
+BASIS = re.compile(
+    r"(?:> )?Basis: (?P<tool>.+?) (?P<version>\d+(?:\.\d+)+), "
+    r"last verified (?P<date>\d{4}-\d{2}-\d{2})\."
+)
+BANNER_ITEM = re.compile(
+    r"verified against \[(?P<label>[^\]]+)\]\(https://[^)\s]+\) "
+    r"\(released \d{4}-\d{2}-\d{2}; last verified (?P<date>\d{4}-\d{2}-\d{2})\)"
+)
+BANNER_FORMAT = (
+    "expected '**<Tool> version:** verified against [<Tool> <version>](<https url>) "
+    "(released <date>; last verified <date>)'"
+)
+SLASH_COMMENTS = {"json", "jsonc", "json5", "js", "javascript", "ts", "typescript", "jsx", "tsx"}
+HASH_COMMENTS = {
+    "bash", "sh", "shell", "zsh", "toml", "yaml", "yml", "python", "py", "ruby",
+    "starlark", "rules", "ini", "dockerfile", "powershell", "ps1", "pwsh",
+}
+
+
+def markdown_lines(text: str):
+    """Each line with its fence language, which is None outside fenced code.
+
+    The fence delimiters themselves are left out.
+    """
+    fence = language = None
+    for line in text.splitlines():
+        stripped = re.sub(r"^\s*(?:>\s?)*\s*", "", line)
+        marker = re.match(r"(`{3,}|~{3,})\s*(.*)$", stripped)
+        if fence is None and marker and not ("`" in marker[1] and "`" in marker[2]):
+            fence, language = marker[1], marker[2].split(" ")[0].lower()
+        elif fence and marker and marker[1].startswith(fence) and not marker[2]:
+            fence = language = None
+        else:
+            yield line, language
+
+
+def code_comment(line: str, language: str) -> str:
+    """The comment on one line of code, markers included, or an empty string."""
+    if language in ("markdown", "md"):
+        return ""
+    markers = ("//",) if language in SLASH_COMMENTS else ("#",) if language in HASH_COMMENTS else ("#", "//")
+    quote = ""
+    i = 0
+    while i < len(line):
+        if quote:
+            if line[i] == "\\":
+                i += 1
+            elif line[i] == quote:
+                quote = ""
+        elif line[i] in "\"'`" and line[i] in line[i + 1 :]:
+            quote = line[i]
+        elif (i == 0 or line[i - 1].isspace()) and line.startswith(markers, i):
+            return line[i:].rstrip()
+        i += 1
+    return ""
+
+
+def section_headings(text: str) -> list[str]:
+    return [
+        line[3:].strip()
+        for line, language in markdown_lines(text)
+        if language is None and line.startswith("## ")
+    ]
+
+
+def heading_spec(entry: object) -> tuple[str, bool, str | None]:
+    """(pattern, optional, path whose presence makes it required) of one outline entry."""
+    if isinstance(entry, str):
+        return entry, False, None
+    return entry["pattern"], entry.get("optional", False), entry.get("required_if")
+
+
+def requirement_ids(common: dict, family: dict) -> set[str]:
+    """Every requirement an exception may name for a skill of this family."""
+    return (
+        {f"frontmatter:{key}" for key in common["frontmatter"]}
+        | {f"file:{name}" for name in common["files"] + family.get("required_files", [])}
+        | ({"evals"} if "evals" in family else set())
+        | {f"topic:{topic}" for topic in family.get("topics", [])}
+        | {f"script:{role}" for role in family.get("script_roles", [])}
+        | {f"heading:{heading_spec(entry)[0]}" for entry in family["skill_headings"]}
+        | {f"readme-heading:{heading_spec(entry)[0]}" for entry in common["readme_headings"]}
+    )
+
+
+def load_exceptions(standard: dict, owners: dict[str, dict]) -> dict[tuple[str, str], dict]:
+    found: dict[tuple[str, str], dict] = {}
+    for entry in standard.get("exceptions") or []:
+        kind = set(entry) - {"skill", "requirement"}
+        value = entry.get("not_applicable", entry.get("known_gap"))
+        well_formed = (
+            {"skill", "requirement"} <= set(entry)
+            and (
+                (kind == {"not_applicable"} and has_text(value))
+                or (kind == {"known_gap"} and type(value) is int and value > 0)
+            )
+        )
+        if not well_formed:
+            check(
+                False,
+                f"{STANDARD}: an exception needs skill, requirement and either "
+                "a not_applicable reason or a known_gap issue number",
+                repr(entry),
+            )
+            continue
+        key = (entry["skill"], entry["requirement"])
+        family = owners.get(key[0])
+        if family is None or key[1] not in requirement_ids(standard["common"], family):
+            check(False, f"{STANDARD}: exception names an unknown skill or requirement", " ".join(key))
+        elif key in found:
+            check(False, f"{STANDARD}: duplicate exception", " ".join(key))
+        else:
+            found[key] = entry
+    return found
+
+
+def require(exceptions: dict, skill: str, requirement: str, met: bool, detail: str = "") -> None:
+    if (skill, requirement) not in exceptions:
+        check(met, f"{skill} is missing {requirement}", detail)
+    else:
+        check(
+            not met,
+            f"{skill} has a stale exception for {requirement}",
+            "the requirement is met, so delete the exception",
+        )
+
+
+def require_files(
+    exceptions: dict, skill: Path, requirement: str, mapped: object, folder: str
+) -> None:
+    """A requirement met by the file or files the standard maps it to."""
+    paths = mapped if isinstance(mapped, list) else [mapped] if mapped else []
+    broken = [p for p in paths if not (p.startswith(folder) and (skill / p).is_file())]
+    if broken:
+        check(
+            False,
+            f"{skill.name} is missing {requirement}",
+            f"mapped to {', '.join(broken)}, which is not a file under {folder}",
+        )
+        return
+    require(exceptions, skill.name, requirement, bool(paths))
+
+
+def check_outline(
+    exceptions: dict, skill: Path, file: str, entries: list, prefix: str
+) -> None:
+    """The required headings of one file, in the order the standard states them."""
+    headings = section_headings(frontmatter_free((skill / file).read_text(encoding="utf-8")))
+    position = -1
+    for entry in entries:
+        pattern, optional, required_if = heading_spec(entry)
+        if required_if:
+            optional = not (skill / required_if).exists()
+        requirement = f"{prefix}:{pattern}"
+        matches = [i for i, heading in enumerate(headings) if re.fullmatch(pattern, heading)]
+        if (skill.name, requirement) in exceptions:
+            require(exceptions, skill.name, requirement, bool(matches))
+            continue
+        later = [i for i in matches if i > position]
+        if later:
+            position = later[0]
+        if matches:
+            check(bool(later), f"skills/{skill.name}/{file} has {requirement} out of order")
+        elif not optional:
+            check(False, f"skills/{skill.name}/{file} is missing {requirement}")
+
+
+def frontmatter_free(text: str) -> str:
+    return re.sub(r"\A---\n.*?\n---\n", "", text, flags=re.DOTALL)
+
+
+def banner_releases(skill: Path) -> list[tuple[str, str, str]]:
+    """(tool, version, date) for each release line in the README banner, or none if it fails."""
+    label = f"skills/{skill.name}/README.md"
+    head: list[str] = []
+    for line, language in markdown_lines((skill / "README.md").read_text(encoding="utf-8")):
+        if language is None:
+            if line.startswith("## "):
+                break
+            head.append(line)
+    block: list[str] = []
+    if "> [!NOTE]" in head:
+        for line in head[head.index("> [!NOTE]") + 1 :]:
+            if not line.startswith(">"):
+                break
+            block.append(line[1:].strip())
+    if not block:
+        check(False, f"{label} has no version banner above its first section", BANNER_FORMAT)
+        return []
+    joined = " ".join(block)
+    items = list(BANNER_ITEM.finditer(joined))
+    first = re.match(r"\*\*(?P<tool>[^*]+) version:\*\* ", block[0])
+    ok = bool(
+        first
+        and BANNER_ITEM.match(block[0], first.end())
+        and len(items) == joined.count("verified against [")
+        and all(
+            item["label"].startswith(f"{first['tool']} ")
+            and re.fullmatch(r"\d+(?:\.\d+)+", item["label"][len(first["tool"]) + 1 :])
+            for item in items
+        )
+    )
+    check(ok, f"{label} version banner is malformed", BANNER_FORMAT)
+    if not ok:
+        return []
+    return sorted(
+        (first["tool"], item["label"][len(first["tool"]) + 1 :], item["date"]) for item in items
+    )
+
+
+def check_basis(skill: Path) -> list[tuple[str, str, str]]:
+    """The README banner, the Basis lines in SKILL.md, and their agreement."""
+    label = f"skills/{skill.name}/SKILL.md"
+    releases = banner_releases(skill)
+    basis: list[tuple[str, str, str]] = []
+    in_section = False
+    for line, language in markdown_lines(frontmatter_free((skill / "SKILL.md").read_text(encoding="utf-8"))):
+        if language is not None:
+            continue
+        in_section = in_section or line.startswith("## ")
+        if line.startswith("Basis:"):
+            match = BASIS.fullmatch(line)
+            check(
+                bool(match) and not in_section,
+                f"{label} has a malformed Basis line, or one below the first section",
+                line,
+            )
+            if match:
+                basis.append((match["tool"], match["version"], match["date"]))
+    check(bool(basis), f"{label} has no Basis line above its first section")
+    if releases and basis:
+        check(
+            sorted(basis) == releases,
+            f"{label} Basis lines disagree with the README banner",
+            f"banner {releases}, Basis {sorted(basis)}",
+        )
+    return releases
+
+
+def is_older(match: re.Match, releases: list[tuple[str, str, str]]) -> bool:
+    """Whether a reference file's basis is older than the skill's for the same line."""
+
+    def key(version: str, date: str) -> tuple:
+        return tuple(int(part) for part in version.split(".")), date
+
+    same_tool = [(v, d) for tool, v, d in releases if tool == match["tool"]]
+    major = match["version"].split(".")[0]
+    same_line = [(v, d) for v, d in same_tool if v.split(".")[0] == major] or same_tool
+    return bool(same_line) and key(match["version"], match["date"]) < max(key(v, d) for v, d in same_line)
+
+
+def check_instructions(skill: Path, releases: list[tuple[str, str, str]]) -> None:
+    """No verification history or over-long comment where an agent reads instructions."""
+    for path in [skill / "SKILL.md", *sorted((skill / "references").rglob("*.md"))]:
+        label = path.relative_to(ROOT).as_posix()
+        reference = path != skill / "SKILL.md"
+        text = path.read_text(encoding="utf-8")
+        problems: list[str] = []
+        preamble = True
+        for line, language in markdown_lines(text):
+            if language is None:
+                preamble = preamble and not line.startswith("## ")
+                if reference and re.match(r"\W*Basis:", line):
+                    match = BASIS.fullmatch(line)
+                    if not (match and line.startswith("> ") and preamble):
+                        problems.append(f"basis line must be '> Basis: ...' above the first section: {line}")
+                    elif releases and not is_older(match, releases):
+                        problems.append(f"basis line is not older than the skill's; remove it: {line}")
+                    continue
+                if reference and not preamble:
+                    continue
+            else:
+                comment = code_comment(line, language)
+                if len(comment) > MAX_COMMENT:
+                    problems.append(f"code comment of {len(comment)} characters: {comment[:60]}...")
+            if HISTORY.search(line) and not (not reference and BASIS.fullmatch(line)):
+                problems.append(f"verification note: {line.strip()[:80]}")
+        for problem in problems:
+            check(False, label, problem)
+        check(True, label)
+
+
+def prose_sentences(text: str) -> set[str]:
+    """Normalized prose sentences long enough to count as a copy of one another."""
+    blocks: list[str] = []
+    current: list[str] = []
+
+    def flush() -> None:
+        blocks.append(" ".join(current))
+        current.clear()
+
+    for line, language in markdown_lines(text):
+        stripped = re.sub(r"^\s*(?:>\s?)+", "", line).strip()
+        if language is not None or not stripped or stripped.startswith("[!"):
+            flush()
+        elif stripped.startswith("|"):
+            flush()
+            blocks.extend(stripped.strip("|").split("|"))
+        elif item := re.match(r"(?:[-*+]|\d+\.|#{1,6})\s+", stripped):
+            flush()
+            current.append(stripped[item.end() :])
+        else:
+            current.append(stripped)
+    flush()
+
+    sentences: set[str] = set()
+    for block in blocks:
+        plain = re.sub(r"[*_`<>]", "", re.sub(r"!?\[([^\]]*)\]\([^)]*\)", r"\1", block))
+        for sentence in re.split(r"(?<=[.!?])\s+", plain):
+            sentence = " ".join(sentence.split()).rstrip(".!?:").lower()
+            # A bare URL has no spaces and is a link, not a sentence.
+            if len(sentence) >= MIN_SHARED_SENTENCE and " " in sentence:
+                sentences.add(sentence)
+    return sentences
+
+
+def check_duplication(skill: Path, description: object) -> None:
+    agent_text = prose_sentences(str(description))
+    for path in [skill / "SKILL.md", *sorted((skill / "references").rglob("*.md"))]:
+        agent_text |= prose_sentences(frontmatter_free(path.read_text(encoding="utf-8")))
+    shared = prose_sentences((skill / "README.md").read_text(encoding="utf-8")) & agent_text
+    for sentence in sorted(shared):
+        check(False, f"skills/{skill.name}/README.md repeats SKILL.md or a reference", sentence)
+    check(not shared, f"skills/{skill.name}/README.md duplication")
+
+
+def check_family_skill(
+    common: dict, family: dict, skill: Path, mapping: dict, exceptions: dict
+) -> None:
+    name = skill.name
+    try:
+        metadata, _ = frontmatter(skill / "SKILL.md")
+    except ValueError as error:
+        check(False, f"skills/{name}/SKILL.md", str(error))
+        return
+    for key in common["frontmatter"]:
+        value = metadata.get(key)
+        wanted = common["license"] if key == "license" else None
+        require(
+            exceptions,
+            name,
+            f"frontmatter:{key}",
+            has_text(value) and wanted in (None, value),
+            f"must be {wanted}" if wanted else "",
+        )
+    for file in common["files"]:
+        require(exceptions, name, f"file:{file}", (skill / file).is_file())
+    if "evals" in family:
+        require(exceptions, name, "evals", (skill / family["evals"]).is_file(), family["evals"])
+
+    for key, known in (
+        ("topics", family.get("topics", [])),
+        ("scripts", family.get("script_roles", [])),
+        ("files", family.get("required_files", [])),
+    ):
+        unknown = set(mapping.get(key, {})) - set(known)
+        check(not unknown, f"{STANDARD}: {name} maps unknown {key}", ", ".join(sorted(unknown)))
+    for topic in family.get("topics", []):
+        require_files(exceptions, skill, f"topic:{topic}", mapping.get("topics", {}).get(topic), "references/")
+    for role in family.get("script_roles", []):
+        require_files(exceptions, skill, f"script:{role}", mapping.get("scripts", {}).get(role), "scripts/")
+    for role in family.get("required_files", []):
+        require_files(exceptions, skill, f"file:{role}", mapping.get("files", {}).get(role), "references/")
+
+    check_outline(exceptions, skill, "SKILL.md", family["skill_headings"], "heading")
+    if (skill / "README.md").is_file():
+        check_outline(exceptions, skill, "README.md", common["readme_headings"], "readme-heading")
+        check_instructions(skill, check_basis(skill))
+        check_duplication(skill, metadata.get("description", ""))
+
+
+def validate_standards() -> None:
+    standard = yaml.safe_load((ROOT / STANDARD).read_text(encoding="utf-8"))
+    common, families = standard["common"], standard["families"]
+    maps = standard.get("skills") or {}
+    owners = {name: family for family in families.values() for name in family["skills"]}
+    exceptions = load_exceptions(standard, owners)
+    unknown = set(maps) - set(owners)
+    check(not unknown, f"{STANDARD}: maps a skill that is in no family", ", ".join(sorted(unknown)))
+
+    for family_name, family in families.items():
+        present = {path.parent.name for path in (ROOT / "skills").glob(f"{family_name}-*/SKILL.md")}
+        check(
+            present == set(family["skills"]),
+            f"{STANDARD}: {family_name} skill list drift",
+            f"expected {sorted(present)}, listed {sorted(family['skills'])}",
+        )
+        if not family["enforced"]:
+            notes.append(f"NOT ENFORCED {family_name} family (#{family['tracking_issue']})")
+            continue
+        for name in family["skills"]:
+            if name in present:
+                check_family_skill(common, family, ROOT / "skills" / name, maps.get(name, {}), exceptions)
+
+    for (skill, requirement), entry in exceptions.items():
+        if "known_gap" not in entry:
+            continue
+        # An unenforced family is not checked, but a gap it has since closed should show.
+        closed = not owners[skill]["enforced"] and requirement.startswith("file:")
+        closed = closed and (ROOT / "skills" / skill / requirement.removeprefix("file:")).is_file()
+        state = "CLOSED GAP, delete its exception:" if closed else "KNOWN GAP"
+        notes.append(f"{state} {skill} {requirement} (#{entry['known_gap']})")
+
+
 def validate_discovery() -> None:
     discovered_topologies = {
         path.name for path in (ROOT / "agents").glob("*-topology") if path.is_dir()
@@ -870,8 +1281,14 @@ def main() -> int:
         validate_manifests()
     except (OSError, ValueError) as error:
         failures.append(f"manifests: {error}")
+    try:
+        validate_standards()
+    except (OSError, ValueError, TypeError, KeyError, AttributeError, re.error, yaml.YAMLError) as error:
+        failures.append(f"skill standards: {type(error).__name__}: {error}")
 
     print(f"artifact-sync: {checks_run} checks")
+    for note in notes:
+        print(note)
     if failures:
         print(f"\n{len(failures)} FAILED:\n")
         for failure in failures:

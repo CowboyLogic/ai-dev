@@ -1,0 +1,79 @@
+# Machine-readable standard for the published skill families. SKILL.md in this folder says
+# what each entry is for. scripts/validate_artifact_sync.py reads this file.
+#
+# Headings are regular expressions that must match a whole level-2 heading.
+# An exception names one skill and one requirement; there are no wildcards. Requirement
+# ids: frontmatter:<key>, file:<name or role>, evals, topic:<name>, script:<role>,
+# heading:<pattern as written below>, readme-heading:<pattern as written below>.
+version: 1
+
+common:
+  frontmatter: [name, description, license]
+  license: MIT
+  files: [README.md, CHANGELOG.md, sources.json]
+  readme_headings:
+    - Overview
+    - {pattern: Scripts, required_if: scripts}
+    - {pattern: Evaluation results, optional: true}
+    - Official Documentation
+
+families:
+  client-config:
+    enforced: false
+    tracking_issue: 188
+    skills:
+      - client-config-claudecode
+      - client-config-codex
+      - client-config-copilotcli
+      - client-config-opencode
+    skill_headings:
+      - "Config [Ff]ile [Mm]ap"
+      - "Workflow"
+      - "Task → Reference [Mm]ap.*"
+      - "Common quick (operations|edits).*"
+      - "Scripts"
+      - "Self-update procedure"
+      - "Safety rules"
+    topics:
+      - config-schema
+      - permissions
+      - hooks
+      - mcp
+      - skills
+      - agents-plugins
+      - instructions
+      - cli-commands
+    script_roles: [show-config, validator, fetch]
+    evals: evals/evals.json
+
+  agent-creator:
+    enforced: false
+    tracking_issue: 188
+    skills:
+      - agent-creator-claudecode
+      - agent-creator-codex
+      - agent-creator-copilot
+      - agent-creator-opencode
+    skill_headings:
+      - "When to Use This Skill"
+      - "Quick Decision Guide"
+      - ".* (File|Profile) Format"
+      - "Where .* (Live|Store.*)"
+      - "Writing the `?description`?"
+      - "Writing the Prompt.*"
+      - "Creating an Agent.*: Step-by-Step"
+      - "Troubleshooting"
+      - "Security Considerations"
+      - "Reference Files"
+      - "Official Documentation"
+    required_files: [field-reference, prompt-guide, example, troubleshooting]
+    script_roles: [validator]
+
+# Per-skill maps: topic or required file -> file(s) in the skill, script role -> script.
+skills: {}
+
+exceptions:
+  - {skill: agent-creator-claudecode, requirement: "file:sources.json", known_gap: 183}
+  - {skill: agent-creator-codex, requirement: "file:sources.json", known_gap: 183}
+  - {skill: agent-creator-copilot, requirement: "file:sources.json", known_gap: 183}
+  - {skill: agent-creator-opencode, requirement: "file:sources.json", known_gap: 183}
