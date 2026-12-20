@@ -158,8 +158,8 @@ Workflow:
 Do not write code directly. Delegate to the appropriate specialist.
 ```
 
-Subagents launched by this agent cannot launch their own subagents at the
-default nesting depth of one.
+Subagents launched by this agent cannot launch their own subagents at a
+nesting depth of one (the V2 default through 2.5.1; 2.6.0 raised it to two).
 
 ---
 

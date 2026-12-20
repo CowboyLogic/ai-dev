@@ -186,7 +186,7 @@ map; `tools` is deprecated. Built-ins: `build`, `plan`, `general`, `explore`,
   `" *"` also matches the bare command
 - For orchestrators, deny `subagent` (V1: `task`) with `"*"` first, then allow
   specific agent IDs
-- Subagents cannot launch subagents at the default nesting depth of one
+- Subagents cannot launch subagents at the default nesting depth of one (V1, and V2 through 2.5.1). V2 2.6.0 raised the default to two: a subagent such as `general` can launch its own subagents, which cannot launch more, and `explore` cannot launch any
 
 ### Step 4 — Choose the model (required unless told otherwise)
 
