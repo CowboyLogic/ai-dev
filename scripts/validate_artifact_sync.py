@@ -898,19 +898,15 @@ def outside_multiline_strings(line: str, language: str, open_string: str | None)
         end = line.find(open_string)
         if end < 0:
             return "", open_string
-        line, open_string = line[end + 3 :], None
-    kept = ""
-    while True:
-        starts = [(line.find(q), q) for q in ('"""', "'''") if line.find(q) >= 0]
-        comment = code_comment(line, language)
-        if not starts or (comment and line.find(comment) < min(starts)[0]):
-            return kept + line, None
-        start, quote = min(starts)
-        end = line.find(quote, start + 3)
-        if end < 0:
-            return kept + line[:start], quote
-        kept += line[: end + 3]
         line = line[end + 3 :]
+    # A string that opens and closes on this line is content, whatever quotes or # it holds.
+    line = re.sub(r'"""(?:.*?)"""|\'\'\'(?:.*?)\'\'\'', '""', line)
+    starts = [(line.find(q), q) for q in ('"""', "\'\'\'") if line.find(q) >= 0]
+    if starts:
+        start, quote = min(starts)
+        if not code_comment(line[:start], language):
+            return line[:start], quote
+    return line, None
 
 
 def code_comment(line: str, language: str) -> str:
