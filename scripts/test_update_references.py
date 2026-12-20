@@ -430,16 +430,27 @@ class GitHubReleasesTest(Case):
         index = (folder / "index.md").read_text()
         self.assertLess(index.index("0.2.0.md"), index.index("0.3.0.md"))
 
-    def test_pages_until_the_lower_bound_and_past_a_late_patch(self) -> None:
+    def test_pages_until_the_last_page_past_a_late_patch(self) -> None:
         with mock.patch.object(ur, "PER_PAGE", 2):
             self.releases(("rust-v0.3.0",), ("rust-v0.1.1",), page=1)
             # 0.1.1 was published after 0.2.0, so the lower bound is met before 0.2.0 is.
             self.releases(("rust-v0.2.0",), ("rust-v0.1.0",), page=2)
-            self.releases(("rust-v0.0.9",), ("rust-v0.0.8",), page=3)
+            self.releases(("rust-v0.0.9",), page=3)
             code, output = self.notes("0.1.1", "0.3.0")
         self.assertEqual(code, 0, output)
         self.assertEqual(self.versions(), ["0.2.0", "0.3.0"])
         self.assertEqual(len(self.server.requests), 3)
+
+    def test_a_page_of_old_patches_does_not_end_the_scan(self) -> None:
+        with mock.patch.object(ur, "PER_PAGE", 2):
+            # Both bounds on page 1, a full page of prereleases and older-line patches on
+            # page 2, and an in-window release on page 3.
+            self.releases(("rust-v1.21.0",), ("rust-v1.19.6",), page=1)
+            self.releases(("rust-v1.22.0-rc.1", "prerelease"), ("rust-v1.18.9",), page=2)
+            self.releases(("rust-v1.20.0",), page=3)
+            code, output = self.notes("1.19.6", "1.21.0")
+        self.assertEqual(code, 0, output)
+        self.assertEqual(self.versions(), ["1.20.0", "1.21.0"])
 
     def test_missing_bound_fails_and_names_host_and_version(self) -> None:
         self.releases(("rust-v0.2.0",), ("rust-v0.1.0",))
