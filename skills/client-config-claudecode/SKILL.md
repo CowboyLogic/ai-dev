@@ -120,7 +120,7 @@ See `assets/sources.json` for the full manifest. Key URLs:
 
 | Reference file | Source URL |
 |----------------|-----------|
-| `references/settings-schema.md` | `https://code.claude.com/docs/en/settings-reference.md` (+ `settings.md`, `managed-settings.md`, `sub-agents.md`) |
+| `references/settings-schema.md` | `https://code.claude.com/docs/en/settings-reference.md` (+ `settings.md`, `managed-settings.md`, `sub-agents.md`, `env-vars.md`) |
 | `references/permissions.md` | `https://code.claude.com/docs/en/permissions.md` (+ `permission-modes.md`, `skills.md`) |
 | `references/hooks.md` | `https://code.claude.com/docs/en/hooks.md` |
 | `references/mcp.md` | `https://code.claude.com/docs/en/mcp.md` (+ `managed-mcp.md`) |

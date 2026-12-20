@@ -7,9 +7,10 @@
       "additional_urls": [
         "https://code.claude.com/docs/en/settings.md",
         "https://code.claude.com/docs/en/managed-settings.md",
-        "https://code.claude.com/docs/en/sub-agents.md"
+        "https://code.claude.com/docs/en/sub-agents.md",
+        "https://code.claude.com/docs/en/env-vars.md"
       ],
-      "covers": "Every settings.json key with scope/type/default (settings-reference), settings files and precedence (settings), managed delivery and managed-only keys (managed-settings), subagent file locations (sub-agents)",
+      "covers": "Every settings.json key with scope/type/default (settings-reference), settings files and precedence (settings), managed delivery and managed-only keys (managed-settings), subagent file locations (sub-agents), which env variables project, local or every settings file ignore (env-vars)",
       "sections_to_extract": [
         "Settings index and per-category key entries",
         "Deprecated and removed keys (Warning blocks)",
@@ -18,7 +19,8 @@
         "Settings precedence and exceptions to managed precedence",
         "How Claude Code combines managed sources",
         "Keys only a managed source can set",
-        "Subagent scope table"
+        "Subagent scope table",
+        "Variables Claude Code ignores in env (settings-reference) and the per-variable scope notes in env-vars"
       ]
     },
     "references/permissions.md": {

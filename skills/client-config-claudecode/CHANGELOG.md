@@ -64,6 +64,8 @@ the changelog supports are labeled "changelog only".
   `CLAUDE_CODE_EXPERIMENTAL_CODE_MODE` (managed settings can only keep Code Mode off). Added for
   every file: eight launch-environment-only variables. `CLAUDE_CODE_DISABLE_ADMIN_ENV_UNION` is no
   longer named on those pages; it was kept and marked as not re-verified.
+- `assets/sources.json` and the `SKILL.md` source table add `env-vars.md` to the settings-schema
+  sources, so the next refresh fetches the page those restrictions come from.
 
 Not covered (outside the four `sources.json` pages): Code Mode, mods, plugins and `pluginRedirects`,
 the self-hosted runner, the Claude apps gateway, VS Code, terminal and accessibility items, Desktop
