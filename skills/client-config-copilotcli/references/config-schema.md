@@ -337,7 +337,7 @@ allow/deny list.
   helper.
 - `features.browserUse: false` prevents users from enabling browser use, and a local setting cannot
   override it (enterprise managed settings reference); it also applies to running sessions
-  (release notes only: v1.0.113).
+  (release notes only: v1.0.113; not in the docs as of 2026-12-20).
 - Release notes only, none in the docs as of 2026-12-20: enterprise-managed Shell, Bash and
   PowerShell permission rules accept regular expressions (v1.0.111); allow-all mode can be allowed
   only together with mandatory sandbox enforcement, and policy-restricted actions stay blocked when a
@@ -415,7 +415,7 @@ allow/deny list.
 | `COPILOT_ENABLE_INTERRUPTED_SESSION_RESTORE` | `1` enables restoring crashed sessions |
 | `COPILOT_PROMPT_FRAME` | `1`/`0` toggles the prompt frame |
 | `COPILOT_STRIP_REASONING_ON_RESUME` | `0`/`false` keeps BYOK reasoning tokens on resume |
-| `COPILOT_CHILD_OOM_SCORE_ADJ` | Linux OOM bias for shell command process trees (default `300`, range `-1000`–`1000`; `off` disables). Sandboxed shell commands honor it (release notes only: v1.0.121) |
+| `COPILOT_CHILD_OOM_SCORE_ADJ` | Linux OOM bias for shell command process trees (default `300`, range `-1000`–`1000`; `off` disables). Sandboxed shell commands honor it (release notes only: v1.0.121; not in the docs as of 2026-12-20) |
 | `COPILOT_WEB_FETCH_ALLOW_LOCALHOST` | `1` lets `web_fetch` reach `localhost` |
 | `COPILOT_HOOK_ALLOW_LOCALHOST` | `1` allows `http://localhost` HTTP hooks |
 | `COPILOT_OFFLINE` | `true` = no GitHub contact, no telemetry (BYOK only). Cached plugin marketplace catalogs can still be browsed (release notes only: v1.0.118; not in the docs as of 2026-12-20) |
