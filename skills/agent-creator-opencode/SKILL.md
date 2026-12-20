@@ -275,9 +275,8 @@ release lines to read. The script needs Python 3.10 or later and network access.
 
 ### Client-specific checks
 
-- `release_notes` is empty here. OpenCode's `v1` and `v2` release lines are in the
-  `client-config-opencode` skill's `sources.json`; apply the notes it stages to this skill
-  too.
+- `release_notes` carries the same `v1` and `v2` release lines as the `client-config-opencode`
+  skill, so this skill can refresh on its own. Each line has its own basis.
 - Keep the V1 and V2 split. V1 sources are under `opencode.ai/v1/docs/`; `opencode.ai/docs/`
   serves V2. The index lists V2 pages.
 - `https://models.dev/api.json` is several megabytes. Don't read it in full: look up the

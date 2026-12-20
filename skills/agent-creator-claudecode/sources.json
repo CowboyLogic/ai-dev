@@ -1,7 +1,13 @@
 {
   "schema_version": 1,
   "index": "https://code.claude.com/docs/llms.txt",
-  "release_notes": {},
+  "release_notes": {
+    "default": {
+      "type": "changelog",
+      "url": "https://raw.githubusercontent.com/anthropics/claude-code/main/CHANGELOG.md",
+      "heading_regex": "^## (?P<version>\\d+\\.\\d+\\.\\d+)\\s*$"
+    }
+  },
   "references": {
     "references/frontmatter-reference.md": {
       "covers": "Subagent frontmatter fields and allowed values, per-scope field support, the --agents JSON flag, running an agent file as the session",

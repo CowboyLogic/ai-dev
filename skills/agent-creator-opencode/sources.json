@@ -1,7 +1,18 @@
 {
   "schema_version": 1,
   "index": "https://opencode.ai/docs/llms.txt",
-  "release_notes": {},
+  "release_notes": {
+    "v1": {
+      "type": "github-releases",
+      "repo": "anomalyco/opencode",
+      "tag_prefix": "v"
+    },
+    "v2": {
+      "type": "changelog",
+      "url": "https://raw.githubusercontent.com/anomalyco/opencode/v{to}/CHANGELOG.md",
+      "heading_regex": "^## v(?P<version>\\d+\\.\\d+\\.\\d+) — \\d{4}-\\d{2}-\\d{2}\\s*$"
+    }
+  },
   "references": {
     "references/models.md": {
       "covers": "Model ID format, variants, GitHub Copilot model IDs, retired and extreme-cost models, recommended picks, other providers, inheritance defaults",

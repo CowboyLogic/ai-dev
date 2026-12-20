@@ -297,10 +297,9 @@ release lines to read. The script needs Python 3.10 or later and network access.
 
 ### Client-specific checks
 
-- `release_notes` is empty here. Copilot CLI's release line is in the
-  `client-config-copilotcli` skill's `sources.json`; apply the notes it stages to this skill
-  too. VS Code and cloud-agent behavior doesn't ship with CLI releases, so only the fetched
-  pages cover it.
+- `release_notes` carries the same release line as the `client-config-copilotcli` skill, so
+  this skill can refresh on its own. VS Code and cloud-agent behavior doesn't ship with CLI
+  releases, so only the fetched pages cover it.
 - In `sources.json`, keep docs.github.com page URLs as they are: the script fetches them
   through the docs article API.
 - VS Code pages are fetched as raw Markdown from `microsoft/vscode-docs`. In the reference
