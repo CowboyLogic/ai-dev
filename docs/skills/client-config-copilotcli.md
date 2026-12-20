@@ -21,8 +21,9 @@ config file the task requires, rather than loading everything at once.
 It covers the CLI's global and project-level configuration, including settings, MCP and
 LSP servers, hooks, skills, custom agents, plugins, custom instructions, bring-your-own-key
 providers, sandboxing and permissions, built-in safety checks, session management, and
-OpenTelemetry export. It also bundles a script
-that shows the current configuration.
+OpenTelemetry export. It also bundles a script that shows the current configuration, and a
+script that stages the upstream Copilot CLI documentation and release notes for a refresh and
+tracks which sources have been reconciled with the reference files.
 
 ## Where it applies
 
