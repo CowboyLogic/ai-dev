@@ -317,8 +317,8 @@ VPC endpoint: `settings.baseURL`. Bedrock API keys use `AWS_BEARER_TOKEN_BEDROCK
 
 Auth via ADC (`gcloud auth application-default login` or `GOOGLE_APPLICATION_CREDENTIALS`). Since 2.0.26 `/connect` →
 Vertex also offers **Google Cloud credentials (gcloud auth or environment)**, which uses ADC and lets you pick or
-enter the project and location (2.0.26 release notes; the V2 providers page does not mention it). ADC also works when
-`CLOUDSDK_CONFIG` points to a custom gcloud configuration directory (fixed in 2.0.27, per its release notes). Project env
+enter the project and location, and ADC also works when `CLOUDSDK_CONFIG` points to a custom gcloud configuration
+directory (release notes only: 2.0.26, 2.0.27; not in the docs as of 2026-12-20). Project env
 fallback:
 `GOOGLE_VERTEX_PROJECT`, `GOOGLE_CLOUD_PROJECT`, `GCP_PROJECT`, `GCLOUD_PROJECT`. Location fallback:
 `GOOGLE_VERTEX_LOCATION`, `GOOGLE_CLOUD_LOCATION`, `VERTEX_LOCATION`, default `global` since 2.6.x (the docs say it serves the most models; `us-central1` through 2.5.1). One `google-vertex` ID
@@ -357,7 +357,7 @@ and newer models (2.6.x docs). Direct OpenAI API keys use the 500,000-token wind
 and OpenAI's long-context API rates still apply above 272,000 input tokens. For other GPT API models and providers such as Zen and
 OpenRouter, OpenCode caps input at the first context length where the provider's catalog prices increase; models with no recorded
 price increase, such as GPT-4.1, keep their catalog limits. Claude models above 432k cap at 432,000 tokens across all providers,
-auto-compacting near 367,200 (2.6.0 release notes; a separate built-in plugin, `opencode.provider.claude-context-caps`, per the 2.6.6 source). The docs show only the OpenAI opt-out: `{ "plugins": ["-opencode.provider.openai-context-caps"] }` (2.1.4; the `-` prefix turns off a
+auto-compacting near 367,200 (release notes: 2.6.0, and the built-in plugin `opencode.provider.claude-context-caps` in the 2.6.6 source; not in the docs as of 2026-12-20). The docs show only the OpenAI opt-out: `{ "plugins": ["-opencode.provider.openai-context-caps"] }` (2.1.4; the `-` prefix turns off a
 built-in plugin). To lift the Claude cap too, also list `"-opencode.provider.claude-context-caps"`.
 
 ### Claude Agent
@@ -390,14 +390,15 @@ name one too (2.6.x docs, with Microsoft Entra and Google Workspace examples; th
 commands, and Workforce Identity Federation were not tested upstream), and `{identity:<id>}` in `headers` sends the token in another header.
 
 A `timeout` set on a provider applies to every request since 2.4.0, including image, video, speech, transcription,
-embedding, and compaction requests, which could previously hang on a stalled provider (2.4.0 release notes only).
+embedding, and compaction requests, which could previously hang on a stalled provider (release notes only: 2.4.0;
+not in the docs as of 2026-12-20; the docs say `settings.timeout` bounds the whole request).
 
 ### GitHub Copilot
 
 Device OAuth only: `/connect` → GitHub Copilot → GitHub.com or GitHub Enterprise → `/models`. Needs Copilot Chat access.
-Since 2.4.0 OpenCode no longer reads `GITHUB_TOKEN` for Copilot: set `COPILOT_GITHUB_TOKEN` or sign in with OAuth (2.4.0
-release notes only). Since 2.5.0 the Copilot model list also loads for `COPILOT_GITHUB_TOKEN` connections, and Copilot Auto
-has Efficiency, Balance, and Intelligence variants (2.5.0 release notes only).
+Since 2.4.0 OpenCode no longer reads `GITHUB_TOKEN` for Copilot: set `COPILOT_GITHUB_TOKEN` or sign in with OAuth. Since
+2.5.0 the Copilot model list also loads for `COPILOT_GITHUB_TOKEN` connections, and Copilot Auto has Efficiency, Balance,
+and Intelligence variants (release notes only: 2.4.0, 2.5.0; not in the docs as of 2026-12-20; the docs describe only device OAuth).
 
 ### LiteLLM
 
@@ -455,7 +456,7 @@ discovery and ignore `discovery`.
 `/connect` → Google offers **Google AI Ultra plan** (a pilot sign-in with a monthly allowance shared across Gemini models, under Google's Unpaid
 Services Terms: Google logs prompts, code, tool calls, and responses to improve its models, including human review) or a Gemini API key from
 Google AI Studio; use the key for Google's paid data terms (2.6.x docs). Since 2.6.5 new Google AI plan sessions default to Gemini Helium at
-`high` effort (release notes only).
+`high` effort (release notes only: 2.6.5; not in the docs as of 2026-12-20).
 
 ### OpenRouter
 

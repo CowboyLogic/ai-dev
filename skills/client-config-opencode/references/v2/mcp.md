@@ -157,8 +157,8 @@ V1 `timeout: <ms>` maps to `timeout: { catalog, execution }`; V1 `experimental.m
 
 Since 2.4.5 a dropped MCP server keeps its tools listed and reconnects on the next call, failed first starts retry, and new
 sessions start from each server's saved tool list instead of waiting for it to connect; a server that is gone (a missing
-command, or a URL answering 404 or 410) is dropped rather than retried (2.4.5 release notes only; the `mcp_resilience`
-flag that carried this in 2.4.4 was removed).
+command, or a URL answering 404 or 410) is dropped rather than retried (release notes only: 2.4.5; not in the docs as of 2026-12-20; the
+`mcp_resilience` flag that carried this in 2.4.4 was removed).
 
 ## Protocol
 
@@ -189,8 +189,8 @@ Command text fills a prompt's arguments in order; separate them with spaces and 
   `<mcp_instructions>`. They are omitted when the agent's permissions deny every one of the server's tools (see Code
   Mode below for denying `execute`). Changed entries are sent as updates, not the full list (2.1.3).
 - **Input requests:** servers can ask for input during a call (MCP elicitation). OpenCode shows a form, or a link for
-  URL requests; dismissing the form cancels the request. Forms appear instead of the call waiting until it times out
-  (2.1.4 release notes).
+  URL requests; dismissing the form cancels the request (MCP servers page). Forms appear instead of the call waiting
+  until it times out (release notes only: 2.1.4; not in the docs as of 2026-12-20).
 - **Code Mode:** by default agents reach a server's tools through `execute` under the server's namespace; set
   `codemode: false` to list them directly. Denying `execute` removes Code Mode; since 2.3.0 the server's tools are then listed directly and its instructions are
   kept (without the Code Mode line), where through 2.2.6 they were removed. Instructions are still omitted when the agent's
