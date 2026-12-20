@@ -900,6 +900,20 @@ class StandardTest(unittest.TestCase):
         self.map_skills_to_a_section("# skills\n\n## Keys\n\n```markdown\n## Skills and plugins\n```\n")
         self.assert_fails_with(f"{DEMO} is missing topic:skills")
 
+    def test_a_deeply_indented_backtick_line_does_not_close_the_fence(self) -> None:
+        # Indented four spaces, the second ``` is content of the block, so the heading after
+        # it is still inside the example and does not count.
+        self.map_skills_to_a_section(
+            "# skills\n\n## Keys\n\n```markdown\n    ```\n## Skills and plugins\n```\n"
+        )
+        self.assert_fails_with(f"{DEMO} is missing topic:skills")
+
+    def test_a_list_nested_fence_still_closes(self) -> None:
+        self.map_skills_to_a_section(
+            "# skills\n\n1. Step:\n\n    ```bash\n    echo hi\n    ```\n\n## Skills and plugins\n"
+        )
+        self.assert_passes()
+
     def test_a_mapping_without_a_heading_needs_only_the_file(self) -> None:
         self.write(f"skills/{DEMO}/references/skills.md", "")
         self.assert_passes()
