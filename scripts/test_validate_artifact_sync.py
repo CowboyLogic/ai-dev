@@ -939,6 +939,12 @@ class StandardTest(unittest.TestCase):
         )
         self.assert_passes()
 
+    def test_a_fence_opened_on_a_list_marker_line_closes(self) -> None:
+        self.map_skills_to_a_section(
+            "# skills\n\n- ```bash\n  echo hi\n  ```\n\n## Skills and plugins\n"
+        )
+        self.assert_passes()
+
     def test_a_mapping_without_a_heading_needs_only_the_file(self) -> None:
         self.write(f"skills/{DEMO}/references/skills.md", "")
         self.assert_passes()
