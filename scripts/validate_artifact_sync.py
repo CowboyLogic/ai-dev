@@ -858,8 +858,11 @@ def markdown_lines(text: str):
     opened_at = 0
     for line in text.splitlines():
         unquoted = re.sub(r"^\s{0,3}(?:>\s?)+", "", line)
-        indent = len(unquoted) - len(unquoted.lstrip(" "))
-        marker = re.match(r"(`{3,}|~{3,})\s*(.*)$", unquoted.lstrip(" "))
+        # A fence can open on the same line as a list marker, as in "- ```bash"; its content
+        # then starts where the marker ends.
+        item = re.match(r"\s{0,3}(?:[-*+]|\d{1,9}[.)])\s+(?=`{3,}|~{3,})", unquoted) if fence is None else None
+        indent = item.end() if item else len(unquoted) - len(unquoted.lstrip(" "))
+        marker = re.match(r"(`{3,}|~{3,})\s*(.*)$", unquoted[indent:])
         if fence is None and marker and not ("`" in marker[1] and "`" in marker[2]):
             fence, language = marker[1], marker[2].split(" ")[0].lower()
             opened_at = indent
