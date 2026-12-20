@@ -847,6 +847,7 @@ HASH_COMMENTS = {
 
 
 LITERAL_SINGLE_QUOTES = {"toml", "bash", "sh", "shell", "zsh"}
+ATTACHED_HASH_COMMENTS = {"toml", "python", "py", "starlark", "rules"}
 
 
 def markdown_lines(text: str):
@@ -893,10 +894,10 @@ def code_comment(line: str, language: str) -> str:
         elif line.startswith(markers, i) and (
             i == 0
             or line[i - 1].isspace()
-            # In a slash-comment language `//` needs no space before it; `://` stays a URL.
-            or (language in SLASH_COMMENTS and line[i - 1] != ":")
-            # In TOML any `#` outside a string starts a comment.
-            or language == "toml"
+            # Outside a string, `//` in a slash-comment language and `#` in TOML or Python-like
+            # code start a comment wherever they are.
+            or language in SLASH_COMMENTS
+            or language in ATTACHED_HASH_COMMENTS
         ):
             return line[i:].rstrip()
         i += 1

@@ -875,6 +875,26 @@ class StandardTest(unittest.TestCase):
         self.write(rel, with_comment(121))
         self.assert_fails_with("code comment of 121 characters")
 
+    def test_attached_python_and_jsonc_comments_count(self) -> None:
+        rel = f"skills/{DEMO}/SKILL.md"
+        text = (self.root / rel).read_text()
+        cases = {
+            "python": 'prefix_rule(pattern=["git"], decision="allow")#',
+            "jsonc": '{"snapshots"://',
+        }
+        for language, code in cases.items():
+            with self.subTest(language=language):
+                marker = "#" if language == "python" else "//"
+
+                def with_comment(length: int) -> str:
+                    body = code + "a" * (length - len(marker))
+                    return text + f"\n```{language}\n{body}\n```\n"
+
+                self.write(rel, with_comment(120))
+                self.assert_passes()
+                self.write(rel, with_comment(121))
+                self.assert_fails_with("code comment of 121 characters")
+
     def test_attached_jsonc_comment_of_121_characters_fails(self) -> None:
         rel = f"skills/{DEMO}/SKILL.md"
         text = (self.root / rel).read_text()
