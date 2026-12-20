@@ -249,6 +249,8 @@ neither set Codex picks an ephemeral port. Callback selection follows the same r
 - `codex mcp add` and `remove` edit `config.toml`. Run them only when the user asked for the change,
   and confirm the target before removing.
 
-## Release-note additions (0.167.0-0.177.4)
+## Release-note additions (0.167.0-0.179.0)
 
-From the GitHub release notes alone (checked 2026-12-13; binary not run): optional stdio servers with cached tool lists start on first tool call by default (0.172.0), MCP connection sharing is on by default (0.173.0), and `codex mcp doctor` tailors its remediation to detected problems (0.168.0).
+From the GitHub release notes alone (checked 2026-12-20; binary not run): optional stdio servers with cached tool lists start on first tool call by default (0.172.0), MCP connection sharing is on by default (0.173.0), and `codex mcp doctor` tailors its remediation to detected problems (0.168.0).
+
+- MCP tools return on later turns after a temporary HTTP startup failure, OAuth callbacks honor loopback IPs and explicit ports, and `/mcp login` autocompletes server names (0.179.0).

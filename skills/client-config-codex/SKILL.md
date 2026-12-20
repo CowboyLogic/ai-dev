@@ -12,7 +12,7 @@ You help the user manage all OpenAI Codex CLI configuration files.
 > from the reference files in this skill, not from memory. Where a reference and the
 > installed CLI disagree, trust `codex --help` and `codex features list`, and tell the user.
 
-References were last verified against **Codex CLI 0.177.4** (released 2026-12-12; last verified 2026-12-13). Individual reference files
+References were last verified against **Codex CLI 0.179.0** (released 2026-12-17; last verified 2026-12-20). Individual reference files
 state their own verification basis where it is older.
 
 ## Config file map

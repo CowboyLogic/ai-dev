@@ -2,7 +2,7 @@
 
 Covers the Codex configuration directory, `config.toml` layers, profile files, project trust,
 model providers, feature flags, telemetry and notifications, managed configuration, environment
-variables, and authentication. Verified against `codex-cli 0.163.0`; 0.164.0-0.166.0 additions are marked inline. 0.167.0-0.177.4 additions marked "release notes" come from the GitHub release notes alone (checked 2026-12-13); the binary was not run.
+variables, and authentication. Verified against `codex-cli 0.163.0`; 0.164.0-0.166.0 additions are marked inline. 0.167.0-0.179.0 additions marked "release notes" come from the GitHub release notes alone (checked 2026-12-20); the binary was not run.
 
 Permissions and sandboxing (`[permissions.<name>]`, network proxy rules) are in `permissions.md`.
 CLI commands and flags are in `cli-commands.md`. Hooks, MCP, skills, agents, and plugins have their
@@ -602,7 +602,7 @@ These tables constrain the desktop app's agent-driven browser and native-app con
 - The 0.163.0 model catalog (`codex debug models`) no longer lists `gpt-5.5`, which the earlier
   guidance said was retiring on 2026-10-14. A managed default that still pins it must move to a
   model the catalog lists (`gpt-6.1-sol`, `gpt-6.1-terra` (added to the bundled catalog in 0.165.0), `gpt-6-sol`, `gpt-6-astra`, `gpt-6-luna`, or a
-  `gpt-5.6-*` model there). Use whichever the admin has enabled. Release notes only: 0.171.0 adds GPT-6.2 Sol and Astra with Sol as the default, and 0.177.3 makes GPT-6.3 Astra the bundled-catalog default; exact model ids were not verified, so check `codex debug models`.
+  `gpt-5.6-*` model there). Use whichever the admin has enabled. Release notes only: 0.171.0 adds GPT-6.2 Sol and Astra with Sol as the default, 0.177.3 makes GPT-6.3 Astra the bundled-catalog default, and 0.178.0 makes new chats with no model set default to GPT-6.3 Astra for eligible accounts; exact model ids were not verified, so check `codex debug models`.
 
 > [!NOTE]
 > The docs present the legacy managed-defaults order separately from the main precedence list and

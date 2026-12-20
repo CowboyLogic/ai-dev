@@ -475,12 +475,14 @@ approval OnRequest"); `--summary` shortens it and `--json` emits a redacted repo
   `allowed_sandbox_modes`, `allowed_permission_profiles`). A managed constraint overrides user
   config; report it rather than working around it.
 
-## Release-note additions (0.167.0-0.177.4)
+## Release-note additions (0.167.0-0.179.0)
 
-From the GitHub release notes alone (checked 2026-12-13; binary not run, not in the published docs unless stated):
+From the GitHub release notes alone (checked 2026-12-20; binary not run, not in the published docs unless stated):
 
 - `prompt-user` command rules require fresh human approval (0.167.0).
 - In untrusted directories, non-interactive runs keep project config and MCP servers disabled unless trust is explicit. `codex exec` and `codex review` accept `--trust`, which saves project trust persistently (0.169.0); do not use it for a one-off run in an unfamiliar repository.
 - At 0.177.4, approval requests default to manual review (`approvals_reviewer = "user"`) unless a CLI or config override or managed requirements say otherwise. The 0.175.0 notes had eligible OpenAI sessions default to automatic review; 0.176.0 superseded that (see `config-schema.md`).
 - The legacy Seatbelt network policy wrapper and legacy sandbox policy helpers were removed (0.168.0, 0.169.0, 0.170.0); use permission profiles.
 - Tool approvals can be scoped to a conversation for MCP (0.175.0).
+- Retrying a sandboxed command without sandbox restrictions needs its own approval, and read-only sandbox restrictions hold when a directory is reached through a symlink (0.179.0). Sandboxes keep workspace metadata read-only (0.178.0). Switching or forking a chat keeps that chat's permissions and workspace folders (0.178.0).
+- Network proxy: a one-time HTTP request approval can go through the proxy policy socket, the Linux proxy lifetime follows a policy session, and the offline Windows sandbox enforces loopback restrictions with WFP (0.179.0).

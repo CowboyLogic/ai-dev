@@ -145,6 +145,8 @@ Custom agent files can also carry `skills.config` disables. See
   about, prints the skill list the model actually receives and makes no model call; use a throwaway
   `CODEX_HOME` for a hermetic check, because the command writes to `$CODEX_HOME`.
 
-## Release-note additions (0.167.0-0.177.4)
+## Release-note additions (0.167.0-0.179.0)
 
-From the GitHub release notes alone (checked 2026-12-13; binary not run): repository skill discovery respects filesystem permissions (0.168.0), and skill descriptions are omitted from model-facing catalogs by default (0.176.0), so the model may see only names until a skill is selected. Do not rely on a long description alone to trigger a skill; confirm with `/skills`.
+From the GitHub release notes alone (checked 2026-12-20; binary not run): repository skill discovery respects filesystem permissions (0.168.0), and skill descriptions are omitted from model-facing catalogs by default (0.176.0), so the model may see only names until a skill is selected. Do not rely on a long description alone to trigger a skill; confirm with `/skills`.
+
+- Skills are listed across enabled authorities by default, `skills.read` resolves unlisted skills by exact name, and skill-tool deferral and description length are configurable per model (0.179.0).

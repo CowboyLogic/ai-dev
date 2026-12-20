@@ -3,9 +3,9 @@
 A skill for creating and troubleshooting custom subagents for OpenAI Codex.
 
 > [!NOTE]
-> **Codex version:** verified against [Codex CLI 0.177.4](https://github.com/openai/codex/releases/tag/rust-v0.177.4)
-> (released 2026-12-12; last verified 2026-12-13). Role-file behavior comes from the Codex source at
-> tag `rust-v0.166.0`, compared with `rust-v0.163.0` (the last tag whose CLI was run), and from running 0.163.0. The 0.167.0-0.177.4 release notes list no custom-agent role-file changes; the source was not re-read at those tags and the binary was not run. Re-verify when Codex ships a new release.
+> **Codex version:** verified against [Codex CLI 0.179.0](https://github.com/openai/codex/releases/tag/rust-v0.179.0)
+> (released 2026-12-17; last verified 2026-12-20). Role-file behavior comes from the Codex source at
+> tag `rust-v0.166.0`, compared with `rust-v0.163.0` (the last tag whose CLI was run), and from running 0.163.0. The 0.167.0-0.179.0 release notes list no custom-agent role-file changes; the source was not re-read at those tags and the binary was not run. Re-verify when Codex ships a new release.
 
 ## Overview
 

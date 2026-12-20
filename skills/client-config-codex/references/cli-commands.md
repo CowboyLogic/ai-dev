@@ -1,7 +1,7 @@
 # CLI Commands, Options, and Slash Commands
 
 Run `codex --help` or `codex <command> -h` for built-in help. Run `/` in a session to open the
-slash-command popup. Flag tables below were verified against `codex-cli 0.163.0`; the `0.164.0`-`0.166.0` additions marked in the tables come from the release notes and the `rust-v0.166.0` source, and the `0.167.0`-`0.177.4` additions marked "(release notes)" come from the GitHub release notes alone (checked 2026-12-13). The binary was not run for any of them; slash commands come
+slash-command popup. Flag tables below were verified against `codex-cli 0.163.0`; the `0.164.0`-`0.166.0` additions marked in the tables come from the release notes and the `rust-v0.166.0` source, and the `0.167.0`-`0.179.0` additions marked "(release notes)" come from the GitHub release notes alone (checked 2026-12-20). The binary was not run for any of them; slash commands come
 from the Codex docs and release notes and cannot be listed from the terminal.
 
 > [!NOTE]
@@ -345,3 +345,12 @@ toggle for the current session only (Alt+R also toggles raw mode).
 - **Notifications**: the CLI notification settings and the external-program `notify` hook live in the
   advanced configuration guide, not in this page's sources. Do not invent key names; confirm them
   against the config reference before writing them.
+
+## Release-note additions (0.178.0-0.179.0)
+
+From the GitHub release notes alone (checked 2026-12-20; binary not run; not confirmed in the published pages unless stated):
+
+- `/persistent` is added alongside `/goal` (0.178.0; `/goal` itself is in the published CLI page). `/status` shows monthly spend with warnings at 70% and 85% of limits (0.178.0).
+- `codex exec --json` reports more event types, and `codex exec resume` and `fork` keep the saved model settings (0.178.0). Subagent flags apply to new local `codex exec` threads (0.179.0).
+- `codex update` also updates the managed background server, `--log-dir` is accepted for direct app-server launches, and a warning appears once per launch for deprecated `-c` overrides (0.179.0).
+- TUI: Ctrl+X then `o` hides both sidebars, Vim-style motions copy transcript text, and `/mcp login` autocompletes server names (0.179.0).

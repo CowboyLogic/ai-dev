@@ -1,7 +1,7 @@
 # Agents and Plugins Reference
 
 Plugins package reusable capabilities. Subagents delegate work to parallel agents. Verified
-against codex-cli 0.163.0. Later release-note-only additions are marked inline (checked 2026-12-13; binary not run).
+against codex-cli 0.163.0. Later release-note-only additions are marked inline (checked 2026-12-20; binary not run).
 
 ## Plugins
 
@@ -173,7 +173,7 @@ A custom agent with the same `name` overrides a built-in.
 | Key | Purpose |
 |-----|---------|
 | `agents.enabled` | Multi-agent tools on or off. Default `true` |
-| (release notes) | Multi-agent V3 adds `stop_agent`, and workers must report results with `send_message`, which also resumes idle V3 workers (0.174.0, 0.175.0). Per-session concurrency can be adjusted and saved as a default (0.176.0). No custom-role-file changes are listed for 0.167.0-0.177.4 |
+| (release notes) | Multi-agent V3 adds `stop_agent`, and workers must report results with `send_message`, which also resumes idle V3 workers (0.174.0, 0.175.0). Per-session concurrency can be adjusted and saved as a default (0.176.0). No custom-role-file changes are listed for 0.167.0-0.179.0 |
 | `agents.max_concurrent_threads_per_session` | Cap on concurrent spawned threads, excluding the primary (`agents.max_threads` is a legacy alias) |
 | `agents.default_subagent_model` | Default model for spawned agents |
 | `agents.default_subagent_reasoning_effort` | Default effort for spawned agents |
@@ -218,7 +218,7 @@ The general docs and the sibling skill differ on one point:
 
 > [!NOTE]
 > Earlier fetches of the subagents docs said a custom agent file can set `sandbox_mode`,
-> `mcp_servers`, and other `config.toml` keys. The docs re-fetched on 2026-12-13 now say
+> `mcp_servers`, and other `config.toml` keys. The docs re-fetched on 2026-12-20 now say
 > `sandbox_mode`, `approval_policy`, `model_provider`, and `mcp_servers` in a custom agent file
 > "don't override the parent configuration", which matches the live probes recorded in
 > `agent-creator-codex` (Codex applies only a bounded set of role-file keys; the child inherits
