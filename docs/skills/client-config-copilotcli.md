@@ -23,7 +23,8 @@ LSP servers, hooks, skills, custom agents, plugins, custom instructions, bring-y
 providers, sandboxing and permissions, built-in safety checks, session management, and
 OpenTelemetry export. It also bundles a script that shows the current configuration, and a
 script that stages the upstream Copilot CLI documentation and release notes for a refresh and
-tracks which sources have been reconciled with the reference files.
+tracks which sources have been reconciled with the reference files, and prints a
+refresh PR's sources table with whether coverage is complete.
 
 ## Where it applies
 
