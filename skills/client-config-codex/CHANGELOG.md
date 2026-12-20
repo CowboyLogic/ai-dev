@@ -2,6 +2,20 @@
 
 Changes to the `client-config-codex` skill, newest first.
 
+## 2026-12-20 — v1.2 (family standard: structure only; basis unchanged)
+
+Basis unchanged: Codex CLI 0.177.4. No claim was re-verified.
+
+- `SKILL.md`: added `license: MIT` and a `Basis:` line.
+- `README.md`: standard version banner; "Refreshing the references" removed, since `SKILL.md` holds
+  the procedure.
+- `references/agents-plugins.md`, `cli-commands.md`, `config-schema.md`, `hooks.md`: their basis
+  notes are now one `Basis:` line each (Codex CLI 0.163.0, docs checked 2026-12-20). What the notes
+  said: the binary was not run after 0.163.0. `cli-commands.md` flag tables were verified against
+  `codex-cli 0.163.0`, the `rust-v0.166.0` and `rust-v0.177.4` source where marked, and the
+  published CLI page including its rendered flag tables. `agents-plugins.md` and `hooks.md` were
+  verified against 0.163.0 and the published docs.
+
 ## 2026-12-20 — v1.1 (one manifest schema, fetch script and self-update procedure; basis unchanged)
 
 Basis unchanged: Codex CLI 0.177.4. No reference file changed, and no claim was re-verified.

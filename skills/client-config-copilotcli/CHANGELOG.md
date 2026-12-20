@@ -2,6 +2,17 @@
 
 Changes to the `client-config-copilotcli` skill, newest first.
 
+## 2026-12-20 — v2.11 (family standard: structure only; basis unchanged)
+
+Basis unchanged: GitHub Copilot CLI **v1.0.125**. No reference file changed, and no claim was re-verified.
+
+- `SKILL.md`: added `license: MIT` and a `Basis:` line.
+- `SKILL.md`: shortened the remote-control comment. What it recorded: the v1.0.125 signed-out
+  checks covered only flag parsing and the non-interactive `--remote` warning, and a signed-in
+  `/remote on` was not tested.
+- `README.md`: rewritten to the family outline (Overview, Scripts, Evaluation results, Official
+  Documentation) with the standard version banner.
+
 ## 2026-12-20 — v2.10 (one manifest schema, fetch script and self-update procedure; basis unchanged)
 
 Basis unchanged: GitHub Copilot CLI **v1.0.125**. No reference file changed, and no claim was re-verified.

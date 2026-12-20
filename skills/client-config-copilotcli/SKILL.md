@@ -1,11 +1,14 @@
 ---
 name: client-config-copilotcli
 description: 'Manage GitHub Copilot CLI configuration files including settings.json, config.json, permissions-config.json, mcp-config.json, lsp-config.json, hooks, skills, custom agents, plugins, and custom instructions. Use this skill whenever the user wants to view, edit, add, or understand any Copilot CLI setting: trusted folders, user or repository settings, tool permissions, sandboxing, MCP or LSP servers, hooks, skills, custom agents, plugins and marketplaces, BYOK models, authentication, session management, or custom instructions. Trigger on: "add trusted folder", "allow tool", "configure MCP", "add hook", "create skill", "create agent", "install plugin", "set model", "use my own API key", "add custom instructions", "name session", "resume session", or "show my copilot config".'
+license: MIT
 ---
 
 # Copilot Configuration Manager
 
 You help the user manage all GitHub Copilot CLI configuration files.
+
+Basis: GitHub Copilot CLI 1.0.125, last verified 2026-12-13.
 
 ## Config file map
 
@@ -105,7 +108,8 @@ copilot --resume=my-feature-work
 # Prevent system sleep during long sessions
 /keep-alive on                # on | off | busy | DURATION
 
-# Remote control: interactive sessions only, per `copilot help sessions` (v1.0.125 signed-out checks covered only flag parsing and the non-interactive --remote warning; a signed-in /remote on was not tested; account or managed remoteControl.mode may block it; remoteSessions: true makes it the default; history sync is separate: --sync-session)
+# Remote control: interactive sessions only (`copilot help sessions`); remoteControl.mode may block it
+# remoteSessions: true makes it the default; history sync is separate: --sync-session
 /remote on
 /remote off
 

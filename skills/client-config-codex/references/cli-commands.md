@@ -1,8 +1,12 @@
 # CLI Commands, Options, and Slash Commands
 
 Run `codex --help` or `codex <command> -h` for built-in help. Run `/` in a session to open the
-slash-command popup. Flag tables below were verified against `codex-cli 0.163.0`, the `rust-v0.166.0` and `rust-v0.177.4` source where marked, and the published CLI page, including its rendered flag tables (checked 2026-12-20). Claims marked "release notes only" are not in the docs as of that date. The binary was not run after 0.163.0; slash commands come
-from the Codex docs and release notes and cannot be listed from the terminal.
+slash-command popup.
+
+> Basis: Codex CLI 0.163.0, last verified 2026-12-20.
+
+Claims marked "release notes only" are not in the docs as of 2026-12-20. Slash commands come from the
+Codex docs and release notes and cannot be listed from the terminal.
 
 > [!NOTE]
 > Prefer local `-h` output over the docs when they differ. The upstream developer-commands page

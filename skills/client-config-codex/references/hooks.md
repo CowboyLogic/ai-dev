@@ -1,7 +1,11 @@
 # Hooks Reference
 
 Hooks run scripts (or MCP tools) at lifecycle points in a Codex session. They are enabled by
-default. Verified against codex-cli 0.163.0 and the published hooks page (checked 2026-12-20). Claims marked "release notes only" are not in the docs as of that date; the binary was not run after 0.163.0.
+default.
+
+> Basis: Codex CLI 0.163.0, last verified 2026-12-20.
+
+Claims marked "release notes only" are not in the docs as of 2026-12-20.
 
 ## Where hooks are loaded from
 

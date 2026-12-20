@@ -2,6 +2,15 @@
 
 Changes to the `client-config-claudecode` skill, newest first.
 
+## 2026-12-20 — v2.14 (family standard: structure only; basis unchanged)
+
+Basis unchanged: Claude Code 2.1.353. No reference file changed, and no claim was re-verified.
+
+- `SKILL.md`: added `license: MIT` and a `Basis:` line.
+- `SKILL.md`: "Settings file locations" is now "Config file map".
+- `README.md`: rewritten to the family outline (Overview, Scripts, Evaluation results, Official
+  Documentation) with the standard version banner.
+
 ## 2026-12-20 — v2.13 (one manifest schema, fetch script and self-update procedure; basis unchanged)
 
 Basis unchanged: Claude Code 2.1.353. No reference file changed, and no claim was re-verified.

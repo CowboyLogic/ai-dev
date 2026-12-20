@@ -2,8 +2,8 @@
 
 Sources: <https://opencode.ai/docs/plugins/>, <https://opencode.ai/docs/build/plugins/>,
 <https://opencode.ai/docs/build/plugins/server/>, <https://opencode.ai/docs/build/plugins/gui/>,
-<https://opencode.ai/docs/build/plugins/migrate-v1/>, <https://opencode.ai/docs/cli/plugins/>. Verified against 2.6.6;
-the build-docs index was split into `server` and `gui` pages in 2.2.x.
+<https://opencode.ai/docs/build/plugins/migrate-v1/>, <https://opencode.ai/docs/cli/plugins/>.
+The build-docs index was split into `server` and `gui` pages in 2.2.x.
 
 > [!WARNING]
 > V1 plugin **implementations do not run in V2**. Configuration is normalized automatically, but plugin code must

@@ -2,6 +2,17 @@
 
 Changes to the `client-config-opencode` skill, newest first.
 
+## 2026-12-20 — v2.14 (family standard: structure only; basis unchanged)
+
+Basis unchanged: V2 2.6.6 and V1 1.19.6. No claim was re-verified.
+
+- `SKILL.md`: added `license: MIT` and a `Basis:` line for each release line.
+- `SKILL.md`: "Workflow" now comes after "Config file map". Removed a note that `{file:}`
+  substitution in V2 agent `system` was verified on 2.0.27; earlier entries below record it.
+- `references/v2/plugins.md`: removed its basis note, which matched the skill's.
+- `README.md`: rewritten to the family outline (Overview, Scripts, Evaluation results, Official
+  Documentation) with the standard version banner.
+
 ## 2026-12-20 — v2.13 (one manifest schema, fetch script and self-update procedure; basis unchanged)
 
 Basis unchanged: V2 2.6.6 and V1 1.19.6. No reference file changed, and no claim was re-verified.

@@ -1,15 +1,39 @@
 # Claude Code Configuration Manager
 
-Evaluation results for the `client-config-claudecode` skill. The skill itself is
-[SKILL.md](SKILL.md), and its history is in [CHANGELOG.md](CHANGELOG.md).
+A skill for viewing, editing, and explaining Claude Code settings. Its history is in
+[CHANGELOG.md](CHANGELOG.md).
 
 > [!NOTE]
-> **Claude Code version:** verified against [Claude Code 2.1.353](https://github.com/anthropics/claude-code/releases/tag/v2.1.353)
-> (published to npm 2026-12-18; the npm `latest` and `next` tags on 2026-12-20, with `stable` at 2.1.352).
-> References come from the `code.claude.com/docs` pages listed in
+> **Claude Code version:** verified against [Claude Code 2.1.353](https://github.com/anthropics/claude-code/releases/tag/v2.1.353) (released 2026-12-18; last verified 2026-12-20)
+> The release date is the npm publish date. On 2026-12-20 this was the npm `latest` and `next`
+> release, with `stable` at 2.1.352. References come from the `code.claude.com/docs` pages listed in
 > [sources.json](sources.json), checked against the changelog through 2.1.353.
-> Where only the changelog supports a claim, the reference says so. Last re-verified
-> 2026-12-20. Re-verify when Claude Code ships a new release.
+> Where only the changelog supports a claim, the reference says so. Re-verify when Claude Code
+> ships a new release.
+
+## Overview
+
+Claude Code reads its settings from several files with different precedence. This skill works from
+the reference material for the area you ask about, so an answer does not rest on an agent's memory
+of an older release. It covers:
+
+- Permission rules and permission modes
+- Hooks
+- MCP servers
+- Other `settings.json` keys: model and effort, sandbox, auto mode, environment variables, and the
+  interface
+
+Edits go to your user settings, `~/.claude/settings.json`.
+
+## Scripts
+
+The scripts are in `scripts/`.
+
+| Script | What it does |
+|---|---|
+| `show-settings.py` | Prints your current settings across scopes. It changes nothing |
+| `validate-settings.py` | Reports bad JSON, bad values, unknown or deprecated keys, and keys a project file can't set. It changes nothing |
+| `update-references.py` | Stages the sources listed in `sources.json` and the release notes for a version window, reports which sources are new or changed, and records which have been reconciled with the reference files. Needs Python 3.10+ |
 
 ## Evaluation results
 
@@ -55,3 +79,15 @@ The skill closes this gap entirely.
 > **When does this skill matter most?** Any time a user asks about voice dictation
 > settings, or any other Claude Code feature that postdates the model's training cutoff.
 > The skill reference reflects the current schema; the baseline cannot.
+
+## Official Documentation
+
+| Resource | URL |
+|---|---|
+| Documentation index | <https://code.claude.com/docs/llms.txt> |
+| Settings reference | <https://code.claude.com/docs/en/settings-reference.md> |
+| Settings files and precedence | <https://code.claude.com/docs/en/settings.md> |
+| Permissions | <https://code.claude.com/docs/en/permissions.md> |
+| Hooks | <https://code.claude.com/docs/en/hooks.md> |
+| MCP | <https://code.claude.com/docs/en/mcp.md> |
+| Claude Code releases | <https://github.com/anthropics/claude-code/releases> |
