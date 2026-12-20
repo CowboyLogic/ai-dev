@@ -230,8 +230,9 @@ run:
   `add_reply_to_pull_request_comment` to reply; `resolve_review_thread` to resolve. REST via
   `gh api repos/CowboyLogic/ai-dev/pulls/<n>/...` is the fallback for reading and replying
   only; REST cannot resolve threads. Page through every result.
-  In REST and MCP results, the readiness conditions are `mergeable: true` and
-  `mergeable_state: clean`.
+  In REST and MCP results, the readiness conditions are `mergeable: true`,
+  `mergeable_state: clean` and `rebaseable: true`; read `rebaseable` from REST if the MCP
+  result omits it.
 - **First read.** Wait 2 to 3 minutes after the PR opens or after a push before reading
   reviews. This counts toward the 10-minute limit.
 - **Deferrals.** No human is present to approve an issue. Draft it in `.agent-output/`,
