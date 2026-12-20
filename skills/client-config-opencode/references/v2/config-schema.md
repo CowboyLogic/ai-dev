@@ -38,6 +38,7 @@ Native OpenCode V2 shape for `opencode.json(c)`. Sources: <https://opencode.ai/v
 |-------|------|
 | System (managed, machine-wide) | macOS `/Library/Application Support/opencode`, Linux `/etc/opencode`, Windows `%ProgramData%\opencode` (resolved from the machine, `ProgramData` on the system drive, since 2.5.0, not from the launch environment) (`opencode.json(c)` plus `agents/`, `commands/`, `skills/`, `plugins/`) |
 | macOS managed preferences (MDM) | `/Library/Managed Preferences/<user>/ai.opencode.managed.plist`, then `/Library/Managed Preferences/ai.opencode.managed.plist` (domain `ai.opencode.managed`; the user-specific profile replaces the machine-wide one) |
+| Windows Group Policy / Intune | `Config` string value (the same JSON as `opencode.json`) of the `HKLM\SOFTWARE\Policies\opencode` registry key; administrators only; outranks `%ProgramData%\opencode` (2.6.0 release notes and 2.6.x docs; the binary was not run) |
 | Global | `~/.config/opencode/opencode.json` or `opencode.jsonc` |
 | Project (direct) | `<dir>/opencode.json(c)` |
 | Project (`.opencode`) | `<dir>/.opencode/opencode.json(c)` |
@@ -51,7 +52,7 @@ files in the same order. Every discovered `.opencode` config therefore overrides
 Use one form throughout a directory tree unless you need that behavior.
 
 The system directory and macOS managed preferences have the **highest** precedence, so users and projects cannot
-override the settings they set (managed preferences override the system directory). Overriding a setting cannot stop
+override the settings they set (managed preferences and, on Windows, the registry key override the system directory). Overriding a setting cannot stop
 a user from adding providers, MCP servers, agents, or plugins; enforce those restrictions with
 [`policies`](permissions.md#policies). This is the 2.0.29 docs behavior: the 2.0.28 release notes say the system
 directory loaded at the *lowest* precedence, and the 2.0.29 notes give centrally managed configuration precedence
@@ -63,6 +64,7 @@ Settings merge; non-conflicting keys are preserved. Exceptions to "closest wins"
 - `plugins` arrays apply from lowest to highest precedence rather than replacing each other.
 - `skills` arrays from every discovered config are combined.
 - `policies` reverse precedence: broader config (Console, managed, system, global) wins over project config.
+- A connected OpenCode Console workspace can set `model`, `default_agent`, `compaction`, `tool_output`, `media`, `warming`, and `agents`; they apply automatically, with remote `allow` and `request` rules stripped, and your user and project config still override them (2.6.0 release notes only).
 - An MCP server with the same name in a higher-precedence file **replaces** the whole server object.
 - `update` is read from the global config only; project-level values are ignored.
 
@@ -78,7 +80,7 @@ Settings merge; non-conflicting keys are preserved. Exceptions to "closest wins"
 | `default_agent` | string | Must exist, be visible, and be primary-capable; else falls back to `build`, then first visible primary agent | [agents.md](agents.md) |
 | `update` | `"disable"` \| `"notify"` \| `"auto"` | Default `"notify"`. Global config only. `auto` does not restart a running server | — |
 | `share` | `"manual"` \| `"auto"` \| `"disabled"` | Accepted by the schema, but the session-sharing backend and `/share` command were removed in 2.0.30 and the 2.2.5 docs drop the field | — |
-| `identities` | object | Named company sign-ins (OpenID Connect: `issuer`, `client_id`, optional `client_secret`, `scope`, `token` `access` or `id`, `callback_port`, `redirect_uri`) or token commands (`command` array that prints a token or JSON with `token` and `expires_at`), which a provider or remote MCP server names in its `identity` to send the token as a bearer token. Requires the experimental `identities` flag (2.5.0 schema descriptions only; the docs pages do not cover it) | — |
+| `identities` | object | Named company sign-ins (OpenID Connect: `issuer`, `client_id`, optional `client_secret`, `scope`, `token` `access` or `id`, `callback_port`, `redirect_uri`) or token commands (`command` array that prints a token or JSON with `token` and `expires_at`), which a provider or remote MCP server names in its `identity` to send the token as a bearer token. On by default since 2.6.0 (the `identities` flag is gone); documented on the enterprise page's "Company sign-in" (2.6.x). `/connect` and `/mcps` then offer only that identity's sign-in, one sign-in covers every provider and server that names it, and `{identity:<id>}` in a provider's or model's `headers` sends the token in another header instead. A `command` identity runs a program on the OpenCode machine without a shell; its token is kept until `expires_at`, or 5 minutes without one | — |
 | `automations` | boolean | Default `true` since 2.4.0; `false` turns automations off. Automations run a prompt, a Code Mode script, or a fixed shell command (a shell action asks for approval once, when created) once, on an interval, on a cron schedule, or when a connected MCP server pushes an event; manage them with `/automation` or the `automation` tools. A failed run no longer pauses an automation (2.4.2). Release notes and schema only; the docs pages do not cover it | — |
 | `timezone` | string | IANA time zone for automations and schedules (for example `America/Los_Angeles`); defaults to the server's zone. In the 2.2.5 config schema, not in the docs pages | — |
 | `username` | string | Accepted but not displayed in conversations | — |
@@ -94,7 +96,7 @@ Settings merge; non-conflicting keys are preserved. Exceptions to "closest wins"
 | `formatter` | boolean or object | Disabled unless set | [Formatters](#formatters) |
 | `media` | object | `media.image` resize limits | [Media](#media-image-limits) |
 | `tool_output` | object | `max_lines`, `max_bytes` retained from a tool result (docs example: `2000`, `51200`) | — |
-| `websearch` | object or `false` | `{ "provider": "exa" \| "firecrawl" \| "parallel" \| "tavily" \| "tinyfish" \| "claude-agent" \| "random" }` | [Web search](#web-search) |
+| `websearch` | object or `false` | `{ "provider": "exa" \| "firecrawl" \| "parallel" \| "tavily" \| "tinyfish" \| "claude-agent" \| "perplexity" \| "random" }` | [Web search](#web-search) |
 | `compaction` | object | `auto`, `keep.tokens`, `buffer` (token count or percentage) | [Compaction](#compaction) |
 | `warming` | boolean or object | Disabled by default | [Warming](#warming) |
 | `references` | object | Named local dirs or Git repos | [References](#references) |
@@ -212,6 +214,14 @@ Template syntax:
   prompt as `@skill-id`. The `slash` and `metadata.opencode/slash` fields are no longer in the 2.0.29 docs.
 - Precedence (low → high): built-ins, `.claude/skills`, `.agents/skills`, `~/.config/opencode/skills`, project
   `.opencode/skills`, explicit `skills` entries.
+- MCP skills (2.6.0, on by default; the `mcp_skills` flag is gone): connected MCP servers that offer skills through the
+  `io.modelcontextprotocol/skills` extension add them as `<server>:<skill>` (for example `team:deploy`). They load without a prompt, nothing is
+  read from the server until a skill or one of its files is used, and every file is checked against the size and digest the
+  server listed. To ask before each new version loads, add `{ "action": "skill", "resource": "*@sha256:*", "effect": "ask" }`
+  after any broader `skill` allow: an MCP skill is checked as both its ID and `<id>@sha256:<hash>`, and **Allow always** saves that
+  exact version for the project. Local and catalog skills have no version, so that rule does not match them. Rules under
+  `agents.<id>.permissions` run after every top-level rule, including managed ones, so to block MCP skills use a managed policy
+  `{ "action": "skill.use", "resource": "*:*", "effect": "deny" }` (`team:*` blocks one server's skills).
 - Gate loading with the `skill` permission action (resource = skill ID).
 
 ---
@@ -308,7 +318,7 @@ the model); 20 MiB per item.
 ## Web search
 
 ```jsonc
-{ "websearch": { "provider": "tavily" } }   // "exa" | "firecrawl" | "parallel" | "tavily" | "tinyfish" | "claude-agent" | "random"
+{ "websearch": { "provider": "tavily" } }   // "exa" | "firecrawl" | "parallel" | "perplexity" | "tavily" | "tinyfish" | "claude-agent" | "random"
 { "websearch": false }                      // remove the tool
 ```
 
@@ -316,8 +326,10 @@ the model); 20 MiB per item.
 plan and need no search API key; every model can use it. It is never picked automatically, a Claude model (Haiku) runs each
 search, and it uses the Claude Agent provider's connection settings and the account your chats used last.
 
-Credentials: `/connect` or `EXA_API_KEY`, `FIRECRAWL_API_KEY`, `PARALLEL_API_KEY`, `TAVILY_API_KEY`, and
-`TINYFISH_API_KEY` (optional for TinyFish).
+Credentials: `/connect` or `EXA_API_KEY`, `FIRECRAWL_API_KEY`, `PARALLEL_API_KEY`, `PERPLEXITY_API_KEY`, `TAVILY_API_KEY`, and
+`TINYFISH_API_KEY` (optional for TinyFish). `perplexity` (2.6.0 docs) is listed only while a Perplexity API key is connected through
+`/connect` or `PERPLEXITY_API_KEY`; a key saved only under Perplexity Agent is not used; `random` can pick it and each successful search
+bills to that key.
 `random` retries a search with another available provider on a rate limit (HTTP 429, the provider waits for its `Retry-After`
 or 60 seconds), a used-up quota or plan limit, or an error reported by the provider's search service (those two wait 15
 minutes); a session keeps its provider until it fails over (2.4.5 docs; through 2.4.2 only HTTP 429 was documented).
@@ -486,18 +498,23 @@ V2 docs showed only `{env:}`; `{file:}` was verified working on the 2.0.27 binar
 
 ## Experimental
 
-All keys live under `experimental` and may change or disappear in any release. Verified against the 2.5.1 config
-schema (`packages/schema/src/config/experimental.ts` and `flag.ts`) and release notes. In 2.5.1 twenty-two keys (`todo`,
-`media_blob`, `artifacts`, `console_watches`, `model_promotions`, `model_speeds`, `full_codemode`, `codemode_repl`,
-`codemode_agents`, `machines`, `home_memory`, `project_overlay`, `opencode_api`, `mcp_skills`, `compaction_jobs`,
-`sqlite_fts`, `litellm`, `browser_stream_tunnel`, `identities`, `rich_media`, `mcp_apps`, `env_secrets`)
-come from one feature-flag registry (`flag.ts`): each is on in local and dev builds and off in releases, with two kinds of
-exception. `todo`, `env_secrets`, and `model_speeds` are opt-in only: `all` and `all_flags` skip them and they are off in
-every build until named. `opencode_api` is local-only: it stays off outside local and dev builds whatever the environment
-or config say (`google_ai_plan` was local-only in 2.4.5 and left the registry). `full_codemode`, `mcp_apps`, and
-`env_secrets` are reported to clients at `GET /api/experimental/flag`. Between 2.4.5 and 2.5.1 `model_speeds` became
-opt-in only although the 2.4.6 release notes say the flag, `/speed`, and `/fast` were removed (the 2.5.1 registry still
-lists it; recorded as a conflict), and `google_ai_plan` left the registry. Between 2.4.2 and 2.4.5 `recommended_api` left
+All keys live under `experimental` and may change or disappear in any release. Verified against the 2.6.6 config
+schema (`packages/schema/src/config/experimental.ts` and `flag.ts`) and release notes. In 2.6.6 twenty-nine keys (`todo`,
+`media_blob`, `session_asset`, `artifacts`, `console_watches`, `model_promotions`, `model_speeds`, `full_codemode`,
+`codemode_wait`, `subagent_join`, `codemode_repl`, `codemode_shell_timeout`, `codemode_agents`, `machines`, `home_memory`,
+`project_overlay`, `opencode_api`, `idle_compaction`, `compaction_jobs`, `sqlite_fts`, `portkey`, `bifrost`, `identity_status`,
+`browser_stream_tunnel`, `rich_media`, `mcp_apps`, `no_project`, `sidebar_multi_select`, `env_secrets`) come from one
+feature-flag registry (`flag.ts`): each is on in local and dev builds and off in releases, with two kinds of exception.
+`todo`, `codemode_wait`, `env_secrets`, `model_speeds`, and `idle_compaction` are opt-in only: `all` and `all_flags` skip them and
+they are off in every build until named. `opencode_api` is local-only: it stays off outside local and dev builds whatever the
+environment or config say. `full_codemode`, `mcp_apps`, `env_secrets`, `sidebar_multi_select`, and `no_project` are reported to
+clients at `GET /api/experimental/flag`. Between 2.5.1 and 2.6.6 `mcp_skills`, `litellm`, and `identities` left the registry
+(MCP server skills, LiteLLM, Kong AI Gateway, and company sign-in shipped on by default in 2.6.0; a config that still sets
+them is harmless but does nothing), and `session_asset`, `codemode_wait`, `subagent_join`, `codemode_shell_timeout`,
+`idle_compaction`, `portkey`, `bifrost`, `identity_status`, `no_project`, and `sidebar_multi_select` joined. `model_speeds` is
+still in the 2.6.6 registry (opt-in only) although the 2.4.6 release notes say the flag, `/speed`, and `/fast` were removed;
+recorded as a conflict. Between 2.4.5 and 2.5.1 `google_ai_plan` left the registry (Google AI Ultra sign-in is documented as a
+shipped provider since 2.6.0). Between 2.4.2 and 2.4.5 `recommended_api` left
 the registry (each model's recommended API from models.dev is the default, 2.4.4 release notes), `opencode_api` stopped
 being opt-in only (its calls are checked as the equivalent `opencode api` shell command). Between 2.3.2 and 2.4.2
 `automations` (now the top-level `automations` setting, default on), `mcp_events` (shipped), and `video_generate` (now an
@@ -508,20 +525,21 @@ build default. An explicit `experimental.<key>` setting beats `experimental.all_
 config: to opt one flag out of an environment-wide `all`, use `OPENCODE_FLAGS=all,-media_blob`. `all_flags: false` falls
 through and is not a kill switch. `part_rows` is a separate `experimental.ts` field, not a registry flag. `codemode_vm`
 and `portable_shell_scanner` are deprecated and ignored. Read from the schema, core source, and release notes; the flag
-behavior was not run. `shell_timeout_background` (2.3.0 release notes) is absent from the 2.3.2 to 2.4.5 schema,
+behavior was not run. `shell_timeout_background` (2.3.0 release notes) is absent from the 2.3.2 to 2.6.6 schema,
 registry, and code, and the 2.4.2 automations schema says a shell command past its timeout "never moves to the
 background"; treat the flag as removed.
 
 | Key | Type / default | Effect |
 |-----|----------------|--------|
 | `todo` | boolean, `false` | Gives agents the `todowrite` tool (2.1.0; todos are off by default in V2). Opt-in only since 2.4.2 |
-| `subagent_depth` | integer, `1` | How deeply subagents can start their own subagents |
+| `subagent_depth` | integer, `2` | How deeply subagents can start their own subagents. The default rose from `1` to `2` in 2.6.0, so a subagent can start its own subagents but those cannot start more; the built-in `general` subagent can start subagents up to the limit, `explore` cannot (2.6.0 release notes and docs) |
+| `session_tools` | boolean | Deprecated and ignored since 2.6.0: `opencode.session.create` and `opencode.session.prompt` are always available in local sessions |
 | `codemode_vm` | boolean | Deprecated and ignored since 2.3.0; Code Mode always runs on the VM |
 | `part_rows` | boolean, `true` | Writes each assistant part as its own `session_part` row instead of rewriting the whole message on every event. On by default since 2.4.0; `false` restores whole-message writes |
 | `console_watches` | boolean, `false` | Watches Slack threads, GitHub pull requests, issues, commits and Actions runs, and the workspace's MCP servers' events through OpenCode Console, and wakes sessions when they change (schema description only) |
 | `all_flags` | boolean | Turns the registry flags on regardless of build channel, except opt-in-only flags, like `OPENCODE_FLAGS=all` but below explicit `experimental.<key>` settings (2.2.6) |
 | `image_generate` | boolean or `{ model }` | Default model for `generate_image` (called `experimental_image_generate` through 2.3.2) as `providerID/modelID[#variant]`; the tool appears while a connected provider has an image model |
-| `video_generate` | boolean or `{ model }` | Default model for `generate_video` as `providerID/modelID`; the tool appears while a connected provider has a video model, runs in the background, survives a restart, and saves the files into the workspace (2.4.0 release notes and schema; the docs do not cover it) |
+| `video_generate` | boolean or `{ model, duration }` | Default model for `generate_video` as `providerID/modelID[#variant]`, and `duration` (positive integer seconds, 2.6.0) as the default clip length, sent only when that model is used and the agent sets no length; the tool appears while a connected provider has a video model, runs in the background, survives a restart, and saves the files into the workspace (2.4.0 release notes and schema; the docs do not cover it) |
 | `location_idle_timeout` | duration string or `false`, `"60 minutes"` | How long a project location can be idle before its services unload; running sessions and background jobs keep it loaded; project config can override global |
 | `machine_relays` | array of URLs or `false` | Iroh relay server URLs (`http://` or `https://`) for machine connections; omit for n0's public relays, `false` or `[]` for direct UDP only; takes effect on server restart (2.5.0 schema description only) |
 | `artifacts` | boolean, `false` | Opt-in `artifact_create`/`artifact_read`/`artifact_update`/`artifact_delete` with a local static-file provider (2.2.4). Release-notes and schema only |
@@ -535,14 +553,21 @@ background"; treat the flag as removed.
 | `home_memory` | boolean, `false` | Gives sessions a shared global `memory/`, `docs/`, and `scripts/` workspace the agent can use freely, tidied by a daily maintenance session that reads recent conversations across projects (2.4.5 schema description only; 2.4.2 limited it to sessions in the home folder) |
 | `project_overlay` | boolean, `false` | Loads a personal config directory per project from `~/.config/opencode/project/<project-id>/`, read like an extra `.opencode` directory that ranks above the repository's own (2.4.2 schema description only) |
 | `opencode_api` | boolean | Lets Code Mode scripts call the OpenCode HTTP API in-process as `fetch("opencode:///api/...")`, with calls checked as the equivalent `opencode api` shell command (2.4.5 schema; 2.4.2 said no permission checks and opt-in only). Local and dev builds only |
-| `mcp_skills` | boolean, `false` | Loads skills offered by MCP servers (the `io.modelcontextprotocol/skills` extension), named `<server>:<skill>`; a versioned MCP skill asks for approval per version, and since 2.4.4 runs without asking by default (2.4.3 and 2.4.4 release notes; schema description only) |
 | `compaction_jobs` | boolean, `false` | Lists a session's subagents and running background jobs in its compaction checkpoints (2.4.2 schema description only) |
 | `sqlite_fts` | boolean, `false` | Builds an SQLite full-text index of session titles and messages and enables the `opencode.session.search` and `opencode.session.read` tools (2.4.2 schema description only) |
-| `litellm` | boolean, `false` | Offers LiteLLM in `/connect` (browser sign-in through the proxy, LiteLLM v1.99.0 or later, or an API key) and loads the models the proxy allows from `/v1/model/info`, refreshed every 10 minutes (2.5.0 docs on the providers page; experimental) |
-| `identities` | boolean, `false` | Lets providers and remote MCP servers name an entry of top-level `identities` (2.5.0 schema description only) |
 | `rich_media` | boolean, `false` | TUI: shows videos inline, in a fullscreen viewer and in picture-in-picture, and attaches videos to prompts (2.5.0 schema description only) |
 | `mcp_apps` | boolean, `false` | Desktop: shows MCP Apps (`io.modelcontextprotocol/ui`), the interactive view a server attaches to a tool, in a sandboxed frame that can call that server's tools with the session's permissions (2.5.0 schema description only) |
 | `env_secrets` | boolean | Stores write-only environment secrets, injects them into shell commands, and scrubs them from tool output; opt-in only (2.5.0 schema description only) |
+| `session_asset` | boolean, `false` | Lists the images, videos, audio, and documents a session shows at `GET /api/experimental/session/:sessionID/asset` from a server-side index (2.6.0 schema description only) |
+| `codemode_wait` | boolean, `false` | Offers the `wait` tool for background jobs; requires full Code Mode and explicit opt-in on every channel; opt-in only (2.6.0 schema description only) |
+| `subagent_join` | boolean, `false` | Lets subagent work join before it reports: mark a shell persistent to keep it running after its session reports, and stop offering the `wait` tool (2.6.0 schema description only) |
+| `codemode_shell_timeout` | boolean, `false` | Gives the Code Mode shell tool a `timeout` (default 10 minutes, max 2 hours) that stops the command and returns its output so far with `timedOut: true` (2.6.0 schema description only) |
+| `idle_compaction` | boolean, `false` | Prepares a summary for idle sessions with at least 200k input tokens before the prompt cache expires and uses it on a cold resume; opt-in only, off in every build by default (2.6.0 schema description only) |
+| `portkey` | boolean, `false` | Offers Portkey in `/connect` and loads the models a Portkey API key can use from its Model Catalog; see [providers.md](providers.md#portkey-and-bifrost-gateways) (2.6.0 docs; experimental) |
+| `bifrost` | boolean, `false` | Offers Bifrost in `/connect` and loads the models a virtual key can use from the gateway; see [providers.md](providers.md#portkey-and-bifrost-gateways) (2.6.0 docs; experimental) |
+| `identity_status` | boolean, `false` | Reports a provider that signs in through an OpenID Connect identity as needing a sign-in while nobody is signed in to it, so `/connect` and the desktop app ask for one (2.6.0 schema description only) |
+| `no_project` | boolean, `false` | Desktop: starts sessions without choosing a project, each in its own persistent working directory (2.6.0 schema description only) |
+| `sidebar_multi_select` | boolean, `false` | Desktop and web sidebar: select several sessions or tabs with shift-click and cmd/ctrl-click and act on them together (2.6.0 schema description only) |
 | `browser_stream_tunnel` | boolean, `false` | Streams remote desktop browser TCP traffic over one prewarmed WebSocket per browser attachment instead of per-chunk RPC (2.4.5 schema description only) |
 | `policies` | array | Deprecated; use top-level `policies` |
 | `portable_shell_scanner` | boolean | Deprecated; the scanner is always on |

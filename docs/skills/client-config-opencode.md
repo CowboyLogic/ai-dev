@@ -7,7 +7,7 @@ formatters, commands, instructions, compaction, and enterprise settings.
 
 - **Skill name:** `client-config-opencode`
 - **Source:** [skills/client-config-opencode](https://github.com/CowboyLogic/ai-dev/tree/main/skills/client-config-opencode)
-- **OpenCode version:** verified against OpenCode V2 [2.5.1](https://github.com/anomalyco/opencode/tree/v2.5.1) (tagged 2026-12-09) and V1 [1.19.6](https://github.com/anomalyco/opencode/tree/v1.19.6) (tagged 2026-11-17)
+- **OpenCode version:** verified against OpenCode V2 [2.6.6](https://github.com/anomalyco/opencode/tree/v2.6.6) (tagged 2026-12-20) and V1 [1.19.6](https://github.com/anomalyco/opencode/tree/v1.19.6) (tagged 2026-11-17)
 
 ---
 

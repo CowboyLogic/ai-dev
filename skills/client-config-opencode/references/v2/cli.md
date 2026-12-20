@@ -74,7 +74,7 @@ Sources: <https://opencode.ai/v2/docs/cli/config/>, <https://opencode.ai/v2/docs
 | `attention.volume` | `0`–`1` | |
 | `attention.sound_pack` | string | e.g. `opencode.default` |
 | `attention.sounds` | object | Overrides for `default`, `question`, `permission`, `error`, `done`, `subagent_done` |
-| `highlights` | boolean | Show the release highlights once after an update (default on); `false` stops the home-screen dialog. `/highlights` reopens them. Top-level key, not under `attention` (2.0.28) |
+| `highlights` | boolean | Show the release highlights once after an update (default on); `false` stops the home-screen dialog. `/highlights` reopens them when the build has highlights (2.6.x docs: only some stable releases embed them; preview and default local builds omit the command). Top-level key, not under `attention` (2.0.28) |
 | `terminal.title` | boolean | Update window title |
 | `terminal.copy` | `manual` \| `select` | Default `manual` on Windows, `select` elsewhere |
 | `mini.*` | see docs | `thinking`, `tools`, `shell_output`, `turn_summary`, `footer`, `splash` (`show`/`hide`), `work_spinner`, `mono`, `replay`, `replay_limit` (default `200`) |
@@ -82,6 +82,8 @@ Sources: <https://opencode.ai/v2/docs/cli/config/>, <https://opencode.ai/v2/docs
 | `leader.timeout` | positive integer ms | Wait after the leader key |
 | `keybinds.session.find` | key string, default `<leader>f,super+f` | Find in session (2.4.5 docs; the feature is behind the `session-find` TUI experiment, 2.4.3 release notes) |
 | `keybinds.speed.list`, `keybinds.speed.cycle` | key strings, default `none` | List or cycle model speeds; only with `experimental.model_speeds` on (2.4.1 docs; the 2.4.6 release notes say the flag, `/speed`, and `/fast` were removed, but the 2.5.1 schema still lists the flag) |
+| `keybinds.session.message.user.next`, `keybinds.session.message.user.previous` | key strings, default `super+alt+]` and `super+alt+[` | Step between user messages (2.6.3; `none` before) |
+| `experimental.terminal-results` | boolean | Terminal result badges: lets a terminal that supports OSC 7501 show unread results; the full TUI reports `done` or `error` per session and a focused terminal clears it (2.6.x docs; also under **Experiments**) |
 | `plugins` | array | CLI-only plugins (see below) |
 | `debug.devtools` / `debug.timing` | boolean | Debug bar diagnostics |
 | `debug.turn_tokens` | boolean \| `verbose` | Per-turn token usage |
@@ -138,7 +140,7 @@ Common IDs and defaults:
 | ID | Default |
 |----|---------|
 | `app.exit` | `ctrl+c,ctrl+d,<leader>q` |
-| `command.palette.show` | `ctrl+p` |
+| `command.palette.show` | `ctrl+p,ctrl+shift+p,super+k` (the last two since 2.6.3) |
 | `opencode.settings` | `none` |
 | `session.new` | `<leader>n` |
 | `session.list` | `<leader>l` |

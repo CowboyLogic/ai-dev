@@ -2,6 +2,39 @@
 
 Changes to the `client-config-opencode` skill, newest first.
 
+## 2026-12-20 — v2.11 (verified against V2 2.6.6 and V1 1.19.6)
+
+Baselines: V2 2.5.1 → 2.6.6 (tags `v2.6.0`, `v2.6.1`, and `v2.6.3`, 2026-12-17, `v2.6.4`, 2026-12-18, `v2.6.5`, 2026-12-19, and `v2.6.6`, 2026-12-20;
+there is no `v2.6.2` tag); V1 1.19.6 is still the newest V1 tag. Sources are the tag diff `v2.5.1...v2.6.6` of the English V2 docs
+source (`services/site/src/docs/content`: config, cli/config, cli/keybinds, providers, mcp-servers, plugins, policies, skills,
+websearch, enterprise, build/plugins), the V2 config schema and flag source at `v2.6.6`, and the V2 `CHANGELOG.md` sections for 2.6.0 to
+2.6.6. The binaries were **not** run.
+
+- `references/v2/config-schema.md`: the feature-flag registry is now 29 keys. `mcp_skills`, `litellm`, and `identities` left it (shipped
+  on by default in 2.6.0); `session_asset`, `codemode_wait`, `subagent_join`, `codemode_shell_timeout`, `idle_compaction`, `portkey`,
+  `bifrost`, `identity_status`, `no_project`, and `sidebar_multi_select` joined. Opt-in only now: `todo`, `codemode_wait`, `env_secrets`,
+  `model_speeds`, `idle_compaction`. `subagent_depth` defaults to `2` (was `1`); `session_tools` is deprecated; `video_generate` takes a
+  `duration`; the Windows `HKLM\SOFTWARE\Policies\opencode` registry key is the highest managed-config source; the Perplexity web
+  search provider; MCP server skills (`<server>:<skill>`, the `*@sha256:*` ask rule, and a `skill.use` `*:*` deny); Console workspace config
+  now sets `model`, `default_agent`, `compaction`, `tool_output`, `media`, `warming`, and `agents`; the `identities` row now points at the
+  documented company sign-in.
+- `references/v2/providers.md`: Vertex `location` defaults to `global`; ChatGPT and OpenAI API context caps rewritten (272,000 and 500,000;
+  provider-price caps elsewhere; Claude 432,000); Kong AI Gateway, Portkey, Bifrost, gateway model `discovery`, and Google AI Ultra sign-in;
+  Azure and Vertex may name an `identity`; LiteLLM is no longer experimental.
+- `references/v2/mcp.md`: the 2-second tool wait that `startup` does not extend; `identity` needs no flag.
+- `references/v2/permissions.md`: the Windows registry in the policy precedence table. `references/v2/agents.md`: subagent depth two.
+  `references/v2/plugins.md`: GUI plugins move to a `plugin.toml` manifest and load from project config after approval.
+  `references/v2/cli.md`: `/highlights` is only in builds that embed highlights; command palette `ctrl+shift+p`/`super+k` and
+  `super+alt+[`/`]` user-message bindings; `experimental.terminal-results`.
+- `sources.json`: pins and `covers` text moved to `v2.6.6`; the enterprise docs page added to the providers entry.
+- Source conflicts recorded, not resolved: `model_speeds` (2.4.6 notes say removed, the 2.6.6 registry still lists it);
+  `shell_timeout_background` (still absent from the schema); the Windows registry, Entra, `gcloud`, and Workforce Identity Federation
+  paths rest on docs the vendor says it has not tested.
+- Not changed: the Rune-based Desktop and Web rewrite, GUI plugin authoring (Psychoscript), the browser engine, image, video and speech
+  generation details beyond `video_generate.duration`, realtime voice providers, Code Mode engine changes, automations `timeout`,
+  OpenCode Go notices, SDK and plugin-host API changes, installer CPU floor, Nix, and the Export Logs and performance-trace desktop
+  features, none of which have a configuration or agent-authoring surface here.
+
 ## 2026-12-13 — v2.10 (verified against V2 2.5.1 and V1 1.19.6)
 
 Baselines: V2 2.4.5 → 2.5.1 (tags `v2.4.6`, 2026-12-08, `v2.5.0` and `v2.5.1`, 2026-12-09); V1 1.19.6 is still the newest
