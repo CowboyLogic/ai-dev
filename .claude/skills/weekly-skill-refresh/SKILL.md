@@ -101,29 +101,44 @@ Skip when step 1.3 found an open PR; use the issue it closes.
 1. Read both skills in full (`SKILL.md`, everything under `references/`, `README.md`,
    `CHANGELOG.md` where present) and the sources in the client's `sources.json`.
 2. Check the vendor's release notes for the window and the published documentation for each
-   source. Use authoritative sources only.
+   source. Use authoritative sources only. Release notes are input for the window, not a
+   source: never add a release, release-tag or changelog URL to `sources.json`.
 3. Make targeted edits. Do not rewrite sections that are still accurate.
-4. Keep every change verifiable. If a claim cannot be checked against a source, do not make
-   it. Label a claim that rests on release notes alone. Record conflicts between sources
-   instead of resolving them.
-5. Update the version basis and verification date in each skill's `README.md` and
+4. Integrate each change into the section of the reference it affects, so each behavior has
+   one current statement. Never add a section that collects a version window's changes,
+   such as "Changes in v1.0.106–v1.0.125" or "Release-note additions (0.167.0-0.177.4)";
+   history belongs in `CHANGELOG.md` and the PR. Where a new behavior has no section yet,
+   add it to the section a reader would look in, or add a topic section, never a version one.
+5. Before writing a claim, search both skills (`SKILL.md`, `references/`, `README.md`) for
+   statements it contradicts or makes stale: grep for the setting, command, path, field or
+   event name and its synonyms. Fix or label each match in the same change.
+6. Keep every change verifiable. If a claim cannot be checked against a source, do not make
+   it. Record conflicts between sources instead of resolving them, naming both sources
+   inline. Label a claim that rests on release notes alone inline, with the version that
+   introduced it and the date you last checked the docs:
+   `(release notes only: v1.0.110; not in the docs as of 2026-12-20)`.
+7. Re-check every existing release-notes-only label in both skills (grep `release notes`)
+   against the current docs, not only the ones this window touches. If the docs now confirm
+   the claim, drop the label and cite the doc page. If they disagree, record the conflict
+   inline. Otherwise keep the label and update its date. List each outcome in the PR.
+8. Update the version basis and verification date in each skill's `README.md` and
    `SKILL.md`. Add a `CHANGELOG.md` entry per skill that has one; where a skill has none
    (the agent-creator skills), do not create one: record the change in the PR and the
    client-config entry. A refresh with no content change still gets the entry, saying what
    was verified and that no content changed.
-6. Update the matching `docs/` pages per `AGENTS.md` "Artifact and documentation
+9. Update the matching `docs/` pages per `AGENTS.md` "Artifact and documentation
    synchronization". Docs link to the skill folder and never copy its content.
-7. Run, with the venv active, and fix every failure:
+10. Run, with the venv active, and fix every failure:
 
-   ```bash
-   python scripts/validate_artifact_sync.py
-   mkdocs build --clean --strict
-   npx --yes markdownlint-cli2 <changed .md files>
-   ```
+    ```bash
+    python scripts/validate_artifact_sync.py
+    mkdocs build --clean --strict
+    npx --yes markdownlint-cli2 <changed .md files>
+    ```
 
-8. If `npm` blocks installing a version this new (release-age guard), do not override it.
-   Verify from the release docs and source, and say in the README and the PR that the
-   binary was not run.
+11. If `npm` blocks installing a version this new (release-age guard), do not override it.
+    Verify from the release docs and source, and say in the README and the PR that the
+    binary was not run.
 
 ## 5. Record the outcome
 
@@ -139,7 +154,8 @@ Every run produces a PR, because the verification date and basis change every ru
    The body is the maintainer's review surface, since the maintainer reads it before
    merging. It must summarize, in plain terms: what changed per skill and why (with the
    source for each claim), what was verified with no change, what was deliberately left out
-   or could not be verified, and which claims rest on release notes alone. A date-only
+   or could not be verified, which claims rest on release notes alone, and the outcome of
+   each release-notes-only label re-checked under step 4.7. A date-only
    refresh says so under "Changes made" and lists the sources checked. Begin the
    body with any attribution block the routine or session context requires.
 4. Comment on the issue with the PR link. Leave it open; it closes when the PR merges.

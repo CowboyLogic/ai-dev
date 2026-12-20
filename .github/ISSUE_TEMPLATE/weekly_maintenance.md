@@ -38,6 +38,8 @@ Add the kind label (`skill`, `agent`, or `harness`) when you file it.
 
 - [ ] Check every source in `sources.json` (or the skill's upstream docs) and the release notes for the window
 - [ ] Update `SKILL.md` and `references/` where claims changed; leave accurate sections alone
+- [ ] Integrate each change into the section it affects; add no version-window ("Changes in v…") sections
+- [ ] Re-check every existing release-notes-only label against the current docs, and date each one
 - [ ] For each skill: record each change in its `CHANGELOG.md` and update version and verification dates in its `README.md`
 - [ ] Update the documentation for every artifact type changed, per AGENTS.md "Documentation Synchronization":
   - skills: `docs/skills/<name>.md` and the `docs/skills/index.md` wording

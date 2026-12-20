@@ -22,8 +22,9 @@ Closes #
 
 <!--
 List each source and the date you checked it. Every added claim must trace to one of
-these. Say which claims rest on release notes alone, and record conflicts between
-sources instead of resolving them silently.
+these. Say which claims rest on release notes alone, give the outcome of each existing
+release-notes-only label you re-checked (promoted, conflict recorded, or kept with a new
+date), and record conflicts between sources instead of resolving them silently.
 -->
 
 -
@@ -64,6 +65,7 @@ benchmark you did not re-run). Write "None" only if it is true.
 - [ ] `mkdocs build --clean --strict` passes with no warnings
 - [ ] Topology validators pass if `agents/` or `harness/` changed
 - [ ] markdownlint reports no issues on the changed files
+- [ ] Changes edit the sections they affect; no version-window ("Changes in v…") section was added
 - [ ] Skills changed: each skill's `CHANGELOG.md` and version/verification dates in `README.md` and `SKILL.md` are updated (N/A if no skill changed)
 - [ ] Documentation updated for every artifact type changed, per AGENTS.md "Documentation Synchronization", and no artifact content is copied into it:
   - skills: `docs/skills/<name>.md` and `docs/skills/index.md`
