@@ -164,7 +164,7 @@ The `if` field holds exactly one permission rule (no `&&`/`||`/lists) and is onl
 - `asyncRewake: true` — run in background, wake Claude on exit code 2
 - `shell` — `"bash"` (default; `"powershell"` on Windows without Git Bash) or `"powershell"`; ignored when `args` is set
 - `args` — **exec form**: when present, `command` is spawned directly as an executable with `args` as argv (no shell, no quoting issues). Omit `args` for shell form (pipes, `&&`, globs)
-- `onFailure` — `"continue"` (default) or `"block"`; see [Block the action when a hook fails](#block-the-action-when-a-hook-fails) (v2.1.295+ for `command` and `http`; v2.1.328+ for `mcp_tool`)
+- `onFailure` — `"continue"` or `"block"`. Unset behaves like `"continue"` on most events, with exceptions; see [Block the action when a hook fails](#block-the-action-when-a-hook-fails) (v2.1.295+ for `command` and `http`; v2.1.328+ for `mcp_tool`)
 
 ```json
 { "type": "command", "command": "node", "args": ["${CLAUDE_PLUGIN_ROOT}/scripts/format.js", "--fix"] }
@@ -280,7 +280,7 @@ Stdout is parsed as JSON on every exit code when it starts with `{` and ends wit
 
 ### Block the action when a hook fails
 
-Requires v2.1.295+ (v2.1.328+ for `mcp_tool` hooks). By default a hook that can't start, times out, or exits with a code other than 0 or 2 is a **non-blocking** error — the action goes ahead, so a policy hook with a mistyped path lets everything through. Set `"onFailure": "block"` on a `command`, `http` or `mcp_tool` hook to make a failure do what exit code 2 does on that event (on `PermissionRequest` it denies the request).
+Requires v2.1.295+ (v2.1.328+ for `mcp_tool` hooks). By default a hook that can't start, times out, or exits with a code other than 0 or 2 is a **non-blocking** error — the action goes ahead, so a policy hook with a mistyped path lets everything through. Unset is not always the same as `"continue"`: on Windows without Git Bash, a shell-form `PreToolUse`, `PermissionRequest` or `PreSkillShellCommand` command hook that fails can block (hooks docs), and, changelog only (v2.1.353), an `mcp_tool` hook can block the action it guards in some cases when its server's connection or session is lost; neither source says which cases. Set `"onFailure": "continue"` on a hook whose action must go ahead when it fails. Set `"onFailure": "block"` on a `command`, `http` or `mcp_tool` hook to make a failure do what exit code 2 does on that event (on `PermissionRequest` it denies the request).
 
 ```json
 {
@@ -291,7 +291,7 @@ Requires v2.1.295+ (v2.1.328+ for `mcp_tool` hooks). By default a hook that can'
 }
 ```
 
-A failure is: the hook can't start; exit code other than 0 or 2 (even if it printed JSON that allows the action — exit 0 to return a JSON decision); an HTTP connection failure or non-2xx status; a timeout; or JSON output that can't be parsed or fails schema validation. Plain-text stdout from a command hook is not a failure.
+A failure is: the hook can't start; exit code other than 0 or 2 (even if it printed JSON that allows the action — exit 0 to return a JSON decision); an HTTP connection failure or non-2xx status; an `mcp_tool` hook whose server isn't connected or whose tool returns an error; a timeout; or JSON output that can't be parsed or fails schema validation. Plain-text stdout from a command hook is not a failure.
 
 `onFailure` has no effect on `Stop`, `SubagentStop`, `TaskCompleted`, and `TeammateIdle` hooks (exit 2 there sends Claude back to work, and Claude can't repair a hook that won't run) or on background command hooks (`async`/`asyncRewake`). A timed-out `command`, `http`, or `mcp_tool` hook on `PreToolUse` does **not** block the call. Set `onFailure: "block"` on a `command`, `http` or `mcp_tool` hook (`mcp_tool` from v2.1.328) to make a timeout block. Changelog only (v2.1.329): in Code Mode a `PreToolUse` hook that errors no longer refuses a script's tool call, as outside Code Mode; set `"onFailure": "block"` on a command, HTTP or MCP tool hook that must refuse.
 
