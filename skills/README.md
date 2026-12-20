@@ -53,6 +53,9 @@ Each skill directory typically contains:
 - **Templates and examples** - Code samples, configuration files, and reference implementations
 - **Supporting scripts** - Validation tools, generators, and utilities
 
+The `agent-creator-*` and `client-config-*` families also follow the
+[skill family standards](https://github.com/CowboyLogic/ai-dev/blob/main/.agents/skills/skill-family-standards/SKILL.md).
+
 ## Using Skills
 
 Skills are automatically discovered by AI agents when working in this repository. You can also:

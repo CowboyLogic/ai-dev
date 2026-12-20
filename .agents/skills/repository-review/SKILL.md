@@ -35,6 +35,8 @@ requirements for a production application or service.
   overviews with install and verify commands, not copies of the skill content.
 - Agent topologies are independent. Check each affected topology's maintenance
   rules; require synchronization only between its designated client mirrors.
+- For a change to an `agent-creator-*` or `client-config-*` skill, load
+  [skill-family-standards](../skill-family-standards/SKILL.md) and review against it.
 
 ## Findings worth raising
 

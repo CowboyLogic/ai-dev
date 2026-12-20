@@ -10,6 +10,9 @@ release. This is a repository maintenance skill, not an installable artifact. It
 fresh cloud clone: no local worktrees, no `~/projects` paths, no `.venv`, no GraphQL, and no
 way to delete remote branches.
 
+Both skills in scope belong to a skill family: load
+`.agents/skills/skill-family-standards/SKILL.md` before editing them.
+
 **Parameter:** `client`, one of `claudecode`, `codex`, `copilot`, `opencode`. Use the row
 below for everything client-specific; every other step is identical.
 
