@@ -20,7 +20,9 @@ targeted reference material only for the config area the task requires.
 
 It reads any existing config first to tell V1 from V2, uses native V2 for new configuration,
 and keeps a V1-shaped file in V1 unless asked to migrate. It also bundles a script that shows
-the current configuration.
+the current configuration, and a script that stages the upstream OpenCode documentation and
+the V1 and V2 release notes for a refresh and tracks which sources have been reconciled with
+the reference files.
 
 ## Where it applies
 
