@@ -116,16 +116,45 @@ Run with: `python scripts/<script>.py` (`show-config.py` needs Python 3.11+).
 
 ## Self-update procedure
 
-When the user asks to **update**, **refresh**, or **sync** this skill:
+<!-- self-update:start -->
 
-1. Run `python scripts/update-references.py --all` → fetches each configured reference source into a staging directory (`.agent-output/client-config-codex/_fetched/` at the repo root when the skill is in a git checkout, otherwise `_fetched/` in the skill folder; the script prints the path)
-2. If the script exits nonzero, resolve the reported failures and rerun it; the script discards what that run staged, so never use a partial set as source material
-3. Read each staged file alongside its corresponding `references/` file, and read the staged `llms-index.md` for new upstream pages that `sources.json` does not cover yet
-4. Check every command, flag, and feature you are about to write against the installed CLI (`codex --help`, `codex <subcommand> --help`, `codex features list`)
-5. Update `references/` files to reflect documentation changes
-6. Delete the staging directory and report what changed
+When the user asks you to **update**, **refresh** or **sync** this skill, work from the
+skill folder. `sources.json` lists the sources each reference file is built from and the
+release lines to read. The script needs Python 3.10 or later and network access.
 
-Source URLs are in `sources.json`.
+1. **Fetch.** Run `python scripts/update-references.py fetch`. It must exit 0. A run with
+   any failed URL keeps nothing and records nothing, so never work from a partial set. The
+   script prints the path of the coverage report, `coverage.md`.
+2. **Release notes.** For each line under `release_notes` in `sources.json` that has a
+   stable release newer than this skill's recorded basis, run
+   `python scripts/update-references.py release-notes --line <name> --from <basis> --to <version>`.
+   It must exit 0. If it fails, stop and report why. Never substitute a summarizing web fetch.
+3. **Read.** Open `coverage.md`. Read the staged body of each `new` or `changed` source in
+   full, alongside every reference file it feeds, and read the staged release notes. The
+   index feeds no reference file; use it to find pages `sources.json` doesn't cover yet.
+4. **Update.** Update each affected reference file, or decide that no change is needed. Keep
+   the existing structure and style, and change only what the sources change.
+5. **Reconcile.** Only after step 4 is done for a source, the index included, run
+   `python scripts/update-references.py reconcile --url <url>...`. A source that feeds
+   several reference files is done only when each of them has been checked.
+   `reconcile --ref references/<file>.md` reconciles every URL of that file, shared ones
+   included, so use it only when those are done too.
+6. **Label.** Label a claim that rests on release notes alone inline, in the format the
+   reference files already use, with the version that introduced it.
+7. **Record.** Update the version basis and verification date in `README.md`, and in
+   `SKILL.md` where it states them, and add a `CHANGELOG.md` entry.
+8. **Report.** Run `python scripts/update-references.py report`, delete the staging folder
+   that holds `coverage.md`, and tell the user what changed and which sources are still
+   unreconciled.
+
+<!-- self-update:end -->
+
+### Client-specific checks
+
+- Check every command, flag and feature you are about to write against the installed CLI
+  (`codex --help`, `codex <subcommand> --help`, `codex features list`).
+- Add a documentation page to `sources.json` by its Markdown twin, the `learn.chatgpt.com`
+  page URL with `.md`; `developers.openai.com/codex/...` redirects there.
 
 ## Safety rules
 

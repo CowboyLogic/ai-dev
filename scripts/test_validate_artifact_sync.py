@@ -8,6 +8,7 @@ reads, so it checks the real exit status, output, and whether any file changed.
 
 from __future__ import annotations
 
+import json
 import os
 import re
 import shutil
@@ -28,6 +29,8 @@ INDEX_DOC = "docs/agents/index.md"
 LANE_CANONICAL = "agents/lane-topology/opencode/conductor.md"
 LANE_MIRROR = "agents/lane-topology/copilot/conductor.agent.md"
 LANE_HARNESS = "harness/opencode-lane/opencode.jsonc"
+UPDATER = "scripts/update-references.py"
+CODEX = "skills/client-config-codex"
 
 
 def build_template(dest: Path) -> None:
@@ -38,10 +41,16 @@ def build_template(dest: Path) -> None:
         target = dest / "skills" / skill.parent.name / "SKILL.md"
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(skill, target)
+        if (skill.parent / "sources.json").is_file():
+            shutil.copy2(skill.parent / "sources.json", target.parent / "sources.json")
+            shutil.copytree(skill.parent / "references", target.parent / "references")
+            (target.parent / "scripts").mkdir()
+            shutil.copy2(skill.parent / UPDATER, target.parent / UPDATER)
     for rel in ("skills/README.md", "mkdocs.yml", "cerebro-catalog.yaml"):
         shutil.copy2(REPO / rel, dest / rel)
     (dest / "scripts").mkdir()
-    shutil.copy2(REPO / "scripts" / SCRIPT_NAME, dest / "scripts" / SCRIPT_NAME)
+    for name in (SCRIPT_NAME, "update_references.py"):
+        shutil.copy2(REPO / "scripts" / name, dest / "scripts" / name)
 
 
 def snapshot(root: Path) -> dict[str, bytes]:
@@ -396,6 +405,102 @@ class ValidatorTest(unittest.TestCase):
         self.assertEqual(self.run_validator("--write").returncode, 0)
         self.assertIn("| Routes work |", self.read(LANE_DOC))
         self.assertEqual(self.run_validator().returncode, 0)
+
+    # -- 7. source manifests, script copies and the self-update block ----------
+
+    def edit_manifest(self, change) -> None:
+        data = json.loads(self.read(f"{CODEX}/sources.json"))
+        change(data)
+        self.write(f"{CODEX}/sources.json", json.dumps(data, indent=2) + "\n")
+
+    def assert_fails_with(self, message: str) -> None:
+        result = self.run_validator()
+        self.assert_fails_cleanly(result)
+        self.assertIn(message, result.stdout)
+
+    def test_mismatched_script_copy_fails(self) -> None:
+        path = self.root / CODEX / UPDATER
+        path.write_bytes(path.read_bytes() + b"\n# local edit\n")
+        self.assert_fails_with("differs from scripts/update_references.py")
+
+    def test_missing_script_copy_fails(self) -> None:
+        (self.root / CODEX / UPDATER).unlink()
+        self.assert_fails_with("differs from scripts/update_references.py")
+
+    def test_unmapped_reference_fails(self) -> None:
+        self.write(f"{CODEX}/references/extra.md", "# Extra\n")
+        self.assert_fails_with("unmapped reference files: references/extra.md")
+
+    def test_authored_reference_with_a_reason_passes(self) -> None:
+        self.write(f"{CODEX}/references/extra.md", "# Extra\n")
+        self.edit_manifest(lambda d: d["authored"].update({"references/extra.md": "Written here."}))
+        result = self.run_validator()
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_reference_both_mapped_and_authored_fails(self) -> None:
+        self.edit_manifest(lambda d: d["authored"].update({"references/mcp.md": "Why."}))
+        self.assert_fails_with("both mapped and authored")
+
+    def test_mapped_reference_that_does_not_exist_fails(self) -> None:
+        (self.root / CODEX / "references/mcp.md").unlink()
+        self.assert_fails_with("do not exist: references/mcp.md")
+
+    def test_orphaned_state_fails(self) -> None:
+        record = {"sha256": "0" * 64, "on": "2026-12-20"}
+        self.edit_manifest(lambda d: d.update(state={"https://example.test/gone": {"fetched": record}}))
+        self.assert_fails_with("state for a URL it does not use")
+
+    def test_state_for_a_used_url_passes(self) -> None:
+        record = {"sha256": "0" * 64, "on": "2026-12-20"}
+        self.edit_manifest(
+            lambda d: d.update(state={d["index"]: {"fetched": record, "reconciled": record}})
+        )
+        result = self.run_validator()
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_leftover_assets_manifest_fails(self) -> None:
+        (self.root / CODEX / "assets").mkdir()
+        self.write(f"{CODEX}/assets/sources.json", "{}\n")
+        self.assert_fails_with("assets/sources.json is left over")
+
+    def test_client_config_skill_without_a_manifest_fails(self) -> None:
+        (self.root / CODEX / "sources.json").unlink()
+        self.assert_fails_with("client-config-codex has no sources.json")
+
+    def test_invalid_schema_fails(self) -> None:
+        changes = {
+            "schema_version": lambda d: d.update(schema_version=2),
+            "keys do not match": lambda d: d.update(_comment="extra"),
+            "needs a type": lambda d: d["release_notes"]["default"].update(type="rss"),
+            "'version' group": lambda d: d["release_notes"]["default"].update(heading_regex="^x$"),
+            "needs a covers text": lambda d: d["references"]["references/mcp.md"].pop("covers"),
+        }
+        original = self.read(f"{CODEX}/sources.json")
+        for message, change in changes.items():
+            with self.subTest(message=message):
+                self.write(f"{CODEX}/sources.json", original)
+                self.edit_manifest(change)
+                self.assert_fails_with(message)
+
+    def test_unparsable_manifest_is_reported_not_a_traceback(self) -> None:
+        self.write(f"{CODEX}/sources.json", "{")
+        self.assert_fails_with("cannot be read")
+
+    def test_drift_in_the_self_update_block_fails(self) -> None:
+        text = self.read(f"{CODEX}/SKILL.md")
+        self.assertIn("It must exit 0.", text)
+        self.write(f"{CODEX}/SKILL.md", text.replace("It must exit 0.", "It should exit 0.", 1))
+        self.assert_fails_with("client-config-codex/SKILL.md self-update block differs")
+
+    def test_missing_self_update_marker_fails(self) -> None:
+        text = self.read(f"{CODEX}/SKILL.md")
+        self.write(f"{CODEX}/SKILL.md", text.replace("<!-- self-update:end -->", ""))
+        self.assert_fails_with("self-update start marker")
+
+    def test_missing_client_specific_checks_fails(self) -> None:
+        text = self.read(f"{CODEX}/SKILL.md")
+        self.write(f"{CODEX}/SKILL.md", text.replace("### Client-specific checks", "### Other"))
+        self.assert_fails_with("no 'Client-specific checks' section")
 
 
 if __name__ == "__main__":

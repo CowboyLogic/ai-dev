@@ -96,27 +96,51 @@ Run with: `python scripts/<script>.py` from the skill directory, or with absolut
 
 ## Self-update procedure
 
-When the user asks you to **update**, **refresh**, or **sync** this skill with the latest Claude Code documentation, follow these steps:
+<!-- self-update:start -->
 
-1. **Fetch** — run `python scripts/update-references.py --all` (requires network access). This fetches each configured reference URL (plus its `additional_urls`) in `assets/sources.json` and saves raw content to `_fetched/`. Also scan `https://code.claude.com/docs/llms.txt` for new pages that belong in `sources.json`.
+When the user asks you to **update**, **refresh** or **sync** this skill, work from the
+skill folder. `sources.json` lists the sources each reference file is built from and the
+release lines to read. The script needs Python 3.10 or later and network access.
 
-2. **Confirm success** — if the script exits nonzero, resolve the reported failures and rerun it. Do not use a partial `_fetched/` set as source material.
+1. **Fetch.** Run `python scripts/update-references.py fetch`. It must exit 0. A run with
+   any failed URL keeps nothing and records nothing, so never work from a partial set. The
+   script prints the path of the coverage report, `coverage.md`.
+2. **Release notes.** For each line under `release_notes` in `sources.json` that has a
+   stable release newer than this skill's recorded basis, run
+   `python scripts/update-references.py release-notes --line <name> --from <basis> --to <version>`.
+   It must exit 0. If it fails, stop and report why. Never substitute a summarizing web fetch.
+3. **Read.** Open `coverage.md`. Read the staged body of each `new` or `changed` source in
+   full, alongside every reference file it feeds, and read the staged release notes. The
+   index feeds no reference file; use it to find pages `sources.json` doesn't cover yet.
+4. **Update.** Update each affected reference file, or decide that no change is needed. Keep
+   the existing structure and style, and change only what the sources change.
+5. **Reconcile.** Only after step 4 is done for a source, the index included, run
+   `python scripts/update-references.py reconcile --url <url>...`. A source that feeds
+   several reference files is done only when each of them has been checked.
+   `reconcile --ref references/<file>.md` reconciles every URL of that file, shared ones
+   included, so use it only when those are done too.
+6. **Label.** Label a claim that rests on release notes alone inline, in the format the
+   reference files already use, with the version that introduced it.
+7. **Record.** Update the version basis and verification date in `README.md`, and in
+   `SKILL.md` where it states them, and add a `CHANGELOG.md` entry.
+8. **Report.** Run `python scripts/update-references.py report`, delete the staging folder
+   that holds `coverage.md`, and tell the user what changed and which sources are still
+   unreconciled.
 
-3. **Diff** — for each file in `_fetched/`, read it alongside the corresponding file in `references/`. Identify: new fields, removed fields, changed valid values, new examples, behavioral changes.
+<!-- self-update:end -->
 
-4. **Update** — rewrite each `references/*.md` file to reflect what changed. Preserve the existing structure and token-efficient style; add/remove/correct only what differs from the source.
+### Client-specific checks
 
-5. **Sync scripts** — update the known keys, enums, hook events, and deprecated-key lists in `scripts/validate-settings.py` (and field notes in `scripts/show-settings.py`) to match, then run `python scripts/validate-settings.py <sample-file>` against a scratch sample, not the user's live settings.
-
-6. **Clean up** — delete the `_fetched/` directory.
-
-7. **Record the version** — note the Claude Code release the refresh was checked against (`claude --version`, or `npm view @anthropic-ai/claude-code version`) in `README.md` and `CHANGELOG.md`, and label any claim that only a changelog entry supports, not the docs.
-
-8. **Report** — tell the user what changed (new keys added, deprecated fields, etc.).
+- Sync the known keys, enums, hook events and deprecated-key lists in
+  `scripts/validate-settings.py`, and the field notes in `scripts/show-settings.py`, with
+  the updated references. Then run `python scripts/validate-settings.py <sample-file>`
+  against a scratch sample, not the user's live settings.
+- Take the release to record from `claude --version` or
+  `npm view @anthropic-ai/claude-code version`.
 
 ### Source URLs (for manual lookup)
 
-See `assets/sources.json` for the full manifest. Key URLs:
+See `sources.json` for the full manifest. Key URLs:
 
 | Reference file | Source URL |
 |----------------|-----------|

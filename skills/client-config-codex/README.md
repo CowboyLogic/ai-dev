@@ -40,11 +40,11 @@ Both scripts are in `scripts/` and use only the Python standard library.
 | Script | What it does |
 |---|---|
 | `show-config.py` | Displays every Codex config file that exists, with secrets redacted. Needs Python 3.11+ |
-| `update-references.py` | Fetches the upstream documentation listed in `sources.json` into a staging directory so the reference files can be refreshed |
+| `update-references.py` | Stages the sources listed in `sources.json` and the release notes for a version window, reports which sources are new or changed, and records which have been reconciled with the reference files. Needs Python 3.10+ |
 
 ## Refreshing the references
 
-Ask the agent to update the skill, or run `python scripts/update-references.py --all` and
+Ask the agent to update the skill, or run `python scripts/update-references.py fetch` and
 follow the self-update procedure in [SKILL.md](SKILL.md). Every command, flag, and feature
 written into a reference should be checked against the installed CLI (`codex --help`,
 `codex <subcommand> --help`, `codex features list`) before it is kept, and the version
