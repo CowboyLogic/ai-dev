@@ -42,7 +42,7 @@ Add the kind label (`skill`, `agent`, or `harness`) when you file it.
 - [ ] Check the upstream docs of each item without a `sources.json`
 - [ ] List the unreconciled sources (`python scripts/update-references.py report`) in the PR
 - [ ] Put the `python scripts/update-references.py report --format pr-table` table in the PR's "Sources checked" section
-- [ ] Link this issue from the PR with `Closes` only if every source was fetched and is reconciled; otherwise use `Refs`, leave this issue open and list the missing sources
+- [ ] Link this issue from the PR with `Closes` only if every source was fetched and is reconciled for each reference file it feeds and for the index; otherwise use `Refs`, leave this issue open and list the missing sources
 - [ ] Update `SKILL.md` and `references/` where claims changed; leave accurate sections alone
 - [ ] Integrate each change into the section it affects; add no version-window ("Changes in v…") sections
 - [ ] Re-check every existing release-notes-only label against the current docs, and date each one

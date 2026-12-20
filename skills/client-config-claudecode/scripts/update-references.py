@@ -310,6 +310,18 @@ def review_status(
     return ("changed" if any(key in reconciled for key in mappings) else "new"), pending
 
 
+def hash_change(state: dict, mappings: dict[str, str | None], fetched_sha: str) -> str:
+    """Whether the fetched body differs from what was last reconciled, whatever is pending.
+
+    ``fetch`` records this in the run, because ``reconcile`` overwrites the hashes it compares.
+    """
+    reconciled = state.get("reconciled", {})
+    seen = [reconciled[key]["sha256"] for key in mappings if key in reconciled]
+    if not seen:
+        return "new"
+    return "yes" if any(sha != fetched_sha for sha in seen) else "no"
+
+
 def cell(value: object) -> str:
     return str(value).replace("|", r"\|") if value not in (None, "", []) else "-"
 
@@ -432,6 +444,7 @@ def fetch(manifest_path: Path, staging: Path, ref: str | None) -> int:
                 row["status"], row["unreconciled"] = review_status(
                     state.get(row["url"], {}), mappings, row["sha256"]
                 )
+                row["hash"] = hash_change(state.get(row["url"], {}), mappings, row["sha256"])
             if failed:
                 row["staged"] = None
         if failed:
@@ -507,9 +520,10 @@ def reconcile(manifest_path: Path, urls: list[str] | None, refs: list[str] | Non
     return 0
 
 
-def render_pr_table(manifest: dict, last: dict[str, dict], heading: str) -> str:
+def render_pr_table(manifest: dict, run: dict, heading: str) -> str:
     """A PR's "Sources checked" table: only what the last fetch got counts as covered."""
     state = manifest.get("state", {})
+    last = {row["url"]: row for row in run.get("sources", [])}
     sources = references_by_url(manifest)
     lines = [
         heading,
@@ -522,21 +536,33 @@ def render_pr_table(manifest: dict, last: dict[str, dict], heading: str) -> str:
         row = last.get(url, {})
         sha = row.get("sha256")
         fetched = "yes" if sha else "FAILED" if row.get("error") else "no"
-        changed = {"new": "new", "changed": "yes", "unchanged": "no"}.get(row.get("status"))
-        accepted = state.get(url, {}).get("reconciled", {})
-        read = bool(sha) and accepted.get("sha256") == sha
-        not_fetched += not sha
-        not_reconciled += bool(sha) and not read
-        when = f"yes ({accepted.get('on')})" if read else "no"
+        read = "no"
+        if not sha:
+            not_fetched += 1
+        else:
+            mappings = mappings_of(manifest, url, feeds)
+            _, pending = review_status(state.get(url, {}), mappings, sha)
+            if not pending:
+                records = state[url]["reconciled"]
+                read = f"yes ({max(records[key]['on'] for key in mappings)})"
+            else:
+                not_reconciled += 1
+                if len(pending) < len(mappings):
+                    names = ["(index)" if key == INDEX_KEY else key for key in pending]
+                    read = f"no (pending: {', '.join(names)})"
         update = f"TODO ({', '.join(feeds)})" if feeds else "-"
         lines.append(
-            f"| {cell(url)} | {fetched} | {cell(changed)} | {cell(when)} | {cell(update)} |"
+            f"| {cell(url)} | {fetched} | {cell(row.get('hash'))} | {cell(read)} | "
+            f"{cell(update)} |"
         )
-    if not_fetched or not_reconciled:
+    failed = run.get("ok") is False
+    if failed or not_fetched or not_reconciled:
         verdict = (
             f"INCOMPLETE: of {len(sources)} source(s), {not_fetched} not fetched and "
             f"{not_reconciled} fetched but not reconciled."
         )
+        if failed:
+            verdict += " The last fetch failed."
     else:
         verdict = f"complete: all {len(sources)} source(s) fetched and reconciled."
     lines += ["", f"Coverage {verdict}"]
@@ -549,15 +575,14 @@ def report(manifest_path: Path, staging: Path, form: str = "coverage") -> int:
         run = json.loads((staging / "coverage.json").read_text(encoding="utf-8"))
         last = {row["url"]: row for row in run["sources"]}
         heading = f"Last staged run: {run['date']}, {'succeeded' if run['ok'] else 'FAILED'}."
-        scope = run.get("ref")
     except (OSError, ValueError, KeyError, TypeError):
-        last, heading, scope = {}, "No staged run; statuses come from the manifest.", None
+        run, last, heading = {}, {}, "No staged run; statuses come from the manifest."
     if form == "pr-table":
         if not last:
             heading = "No staged run, so no source counts as fetched."
-        elif scope:
-            heading += f" Limited to {scope}."
-        print(render_pr_table(manifest, last, heading), end="")
+        elif run.get("ref"):
+            heading += f" Limited to {run['ref']}."
+        print(render_pr_table(manifest, run, heading), end="")
         return 0
     state = manifest.get("state", {})
     rows = []
