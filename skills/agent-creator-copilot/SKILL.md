@@ -257,3 +257,53 @@ Follow the template above. Be specific about scope and handoff conditions.
 | Subagents in VS Code | <https://code.visualstudio.com/docs/agents/run/subagents> |
 | Supported AI models | <https://docs.github.com/en/copilot/reference/ai-models/supported-models> |
 | Awesome Copilot agents | <https://github.com/github/awesome-copilot/tree/main/agents> |
+
+---
+
+## Self-update procedure
+
+<!-- self-update:start -->
+
+When the user asks you to **update**, **refresh** or **sync** this skill, work from the
+skill folder. `sources.json` lists the sources each reference file is built from and the
+release lines to read. The script needs Python 3.10 or later and network access.
+
+1. **Fetch.** Run `python scripts/update-references.py fetch`. It must exit 0. A run with
+   any failed URL keeps nothing and records nothing, so never work from a partial set. The
+   script prints the path of the coverage report, `coverage.md`.
+2. **Release notes.** For each line under `release_notes` in `sources.json` that has a
+   stable release newer than this skill's recorded basis, run
+   `python scripts/update-references.py release-notes --line <name> --from <basis> --to <version>`.
+   It must exit 0. If it fails, stop and report why. Never substitute a summarizing web fetch.
+3. **Read.** Open `coverage.md`. Read the staged body of each `new` or `changed` source in
+   full, alongside every reference file it feeds, and read the staged release notes. The
+   index feeds no reference file; use it to find pages `sources.json` doesn't cover yet.
+4. **Update.** Update each affected reference file, or decide that no change is needed. Keep
+   the existing structure and style, and change only what the sources change.
+5. **Reconcile.** Only after step 4 is done for a source, the index included, run
+   `python scripts/update-references.py reconcile --url <url>...`. A source that feeds
+   several reference files is done only when each of them has been checked.
+   `reconcile --ref references/<file>.md` reconciles every URL of that file, shared ones
+   included, so use it only when those are done too.
+6. **Label.** Label a claim that rests on release notes alone inline, in the format the
+   reference files already use, with the version that introduced it.
+7. **Record.** Update the version basis and verification date in `README.md`, and in
+   `SKILL.md` where it states them, and add a `CHANGELOG.md` entry.
+8. **Report.** Run `python scripts/update-references.py report`, delete the staging folder
+   that holds `coverage.md`, and tell the user what changed and which sources are still
+   unreconciled.
+
+<!-- self-update:end -->
+
+### Client-specific checks
+
+- `release_notes` is empty here. Copilot CLI's release line is in the
+  `client-config-copilotcli` skill's `sources.json`; apply the notes it stages to this skill
+  too. VS Code and cloud-agent behavior doesn't ship with CLI releases, so only the fetched
+  pages cover it.
+- In `sources.json`, keep docs.github.com page URLs as they are: the script fetches them
+  through the docs article API.
+- VS Code pages are fetched as raw Markdown from `microsoft/vscode-docs`. In the reference
+  files, cite the `code.visualstudio.com/docs/...` page, not the raw file.
+- Files listed under `authored` in `sources.json` have no upstream page, so no fetch flags
+  them. Check them against every change you make to a mapped reference.

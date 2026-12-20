@@ -2,6 +2,16 @@
 
 Changes to the `agent-creator-claudecode` skill, newest first.
 
+## 2026-12-20 — v1.1 (source manifest, fetch script and self-update procedure; basis unchanged)
+
+Basis unchanged: Claude Code 2.1.353. No claim was re-verified.
+
+- `sources.json` maps the frontmatter, tools and troubleshooting references to their
+  `code.claude.com` pages and lists the prompt guide and both examples as written here.
+- `scripts/update-references.py` and the self-update procedure in `SKILL.md` are the ones the
+  client-config skills share. Python 3.10 or later.
+- No source has a reconciled baseline yet, so the first refresh reads every source.
+
 ## 2026-12-20 — v1.0 (changelog started at the current basis)
 
 Basis: Claude Code 2.1.353 (published to npm 2026-12-18; the npm `latest` and `next` tags on

@@ -11,7 +11,7 @@ but ignores in a role file. Uses only the standard library (Python 3.11+).
 Exit status is 1 when any error is found (or any warning with --strict).
 
 Field list and load rules verified October 2026 with `codex doctor` against test files on
-codex-cli 0.163.0, plus https://developers.openai.com/codex/subagents.
+codex-cli 0.163.0, plus https://learn.chatgpt.com/docs/agent-configuration/subagents.
 """
 
 from __future__ import annotations
