@@ -16,6 +16,8 @@ file can run as a delegated subagent, be @-mentioned, or run as the whole sessio
 > **skips** whole files with certain problems. A typo produces no error. Run the bundled
 > validator (see [Validate](#step-4-validate)) instead of trusting that a file loaded.
 
+Basis: Claude Code 2.1.353, last verified 2026-12-20.
+
 Official docs: <https://code.claude.com/docs/en/sub-agents> · every docs page is also
 available as Markdown by appending `.md` to its URL.
 
