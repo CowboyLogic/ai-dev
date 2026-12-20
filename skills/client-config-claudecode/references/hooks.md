@@ -53,7 +53,7 @@ A `UserPromptSubmit` hook in a skill's own frontmatter first runs on the prompt 
 | `SessionStart` | Session begins/resumes | `startup`, `resume`, `clear`, `compact`, `fork` | No |
 | `Setup` | Only with `--init-only`, or `--init`/`--maintenance` + `-p` (NOT normal startup) | `init`, `maintenance` | No |
 | `InstructionsLoaded` | CLAUDE.md/.claude/rules loaded (changelog only, v2.1.346: also when Claude reads an `AGENTS.md` directly) | `session_start`, `nested_traversal`, `path_glob_match`, `include`, `compact` | No |
-| `UserPromptSubmit` | Before Claude processes user input | none | Yes |
+| `UserPromptSubmit` | Before Claude processes user input; input adds `attachments` (v2.1.348+) | none | Yes |
 | `UserPromptExpansion` | Before a slash command expands into a prompt | command name | Yes |
 | `PreSkillShellCommand` | Before a skill's injected shell command (`` !`cmd` `` or a ` ```! ` block) runs; `PreToolUse` does not fire for these (v2.1.332+) | tool that runs it: `Bash`, `PowerShell` | Yes (block only) |
 | `MessageDisplay` | While an assistant message streams to screen (display-only, transcript/Claude keep original text) | none | No |
@@ -63,7 +63,7 @@ A `UserPromptSubmit` hook in a skill's own frontmatter first runs on the prompt 
 | `PostToolUseFailure` | After tool fails | Tool name | No (feedback only) |
 | `PostToolBatch` | After a batch of tool calls, before next model call | none | Yes (stop loop) |
 | `PermissionDenied` | Auto mode denied a tool call | Tool name | No (can signal retry) |
-| `Notification` | Notification sent | `permission_prompt`, `idle_prompt`, `auth_success`, `elicitation_dialog`, `elicitation_url_dialog`, `elicitation_complete`, `elicitation_response`, `agent_needs_input`, `agent_completed`, `quota_auto_resume_fired`, `quota_auto_resume_stale`, `quota_auto_resume_disabled` | No |
+| `Notification` | Notification sent | `permission_prompt`, `idle_prompt` (terminal or background sessions), `auth_success`, `elicitation_dialog`, `elicitation_url_dialog`, `elicitation_complete`, `elicitation_response`, `agent_needs_input`, `agent_completed`, `quota_auto_resume_fired`, `quota_auto_resume_stale`, `quota_auto_resume_disabled` | No |
 | `SubagentStart` | Subagent spawned | Agent type name | No |
 | `SubagentStop` | Subagent finished | Agent type name | Yes |
 | `TeammateIdle` | Agent-team teammate about to go idle | none | Yes |
@@ -76,7 +76,7 @@ A `UserPromptSubmit` hook in a skill's own frontmatter first runs on the prompt 
 | `PostCompact` | After compaction | `manual` (`/compact`), `auto` (reaching the auto-compact window, and idle compaction) | No |
 | `PreModelSwitch` | Before a user/client-requested model switch (`/model`, picker, `/config`, fast mode, SDK `set_model`); not for automatic fallback (v2.1.251+) | Canonical target model name (`claude-opus-5`, `.*opus.*`) | Yes |
 | `PostModelSwitch` | After the session's model changes, including automatic changes | Canonical target model name | No |
-| `ConfigChange` | Config file changed during session | `user_settings`, `project_settings`, `local_settings`, `policy_settings`, `skills` | Yes (except `policy_settings`) |
+| `ConfigChange` | Config file changed during session (`skills`: a Markdown file in your user or project `.claude/skills/`, `.claude/commands/` or `.claude/agents/` changes) | `user_settings`, `project_settings`, `local_settings`, `policy_settings`, `skills` | Yes (except `policy_settings`) |
 | `CwdChanged` | Working directory changed (e.g. after `cd`) | none | No |
 | `DirectoryAdded` | Working dir added mid-session via `/add-dir` or SDK `register_repo_root` (not `--add-dir` at startup); runs in background | `slash_command`, `register_repo_root` | No |
 | `FileChanged` | Watched file changed on disk | Literal filename(s): `.envrc\|.env` | No |
@@ -95,11 +95,21 @@ A `UserPromptSubmit` hook in a skill's own frontmatter first runs on the prompt 
   { "type": "command", "command": "jq -c '{source, reason}' >> ~/claude-interrupts.log" } ] } ] } }
 ```
 
+**`UserPromptSubmit` input** (v2.1.348+): an `attachments` array lists images and documents sent with the prompt, each with `type` (`image` or `document`), optional `media_type` and a saved image's `file_path`; files referenced by path, such as with `@`, aren't listed. In the VS Code extension `prompt` can include the open file's path or selected text before a typed command, so a check on the start of the prompt can miss it.
+
+**Plan sidebar** (v2.1.346+): when `/plan` opens a sidebar, Claude carries out the plan without calling `ExitPlanMode`, and a hook in a settings file or plugin `hooks/hooks.json` whose `matcher` contains `ExitPlanMode` at session start makes `/plan` enter plan mode instead.
+
+**`PermissionRequest` handlers**: `command`, `http`, `mcp_tool` and `prompt` hooks; an `agent` hook is skipped.
+
 **`${CLAUDE_PROJECT_DIR}` after `/cd`** (v2.1.345+): it stays the directory the session started in, except that command hooks defined only in the new directory's settings get that directory.
 
 **Hook approvals in auto mode** (v2.1.345+): an `"allow"` from a `PreToolUse` or `PermissionRequest` hook defined in a skill, command or subagent is ignored in auto mode; such hooks can still deny, and `allow` with `updatedInput` still works for `AskUserQuestion` and `ExitPlanMode`. Move a trusted hook to a settings file to lift the limit (it then runs on matching calls whether or not its skill, command or subagent is active, and an allowed call can skip the classifier).
 
 **`http` hooks and the sandbox**: with the Bash sandbox on, add the hook URL's host to `sandbox.network.allowedDomains`.
+
+**Hooks that add a secret** (permission-modes docs): from February 16, 2027 an action may not run in auto mode if a hook adds a secret to it, such as in a flag, header or URL; put the secret in a variable at the start of a Bash command instead (`GH_TOKEN=<token> gh pr list`), or use another permission mode.
+
+Changelog only: v2.1.353 lets `SubagentStop` hooks block a subagent that reports through `SubagentHandback` (up to `CLAUDE_CODE_STOP_HOOK_BLOCK_CAP` times; `last_assistant_message` holds the report) and changed `mcp_tool` hooks to block the guarded action in some cases when their server's connection or session is lost (set `"onFailure": "continue"` to let it go ahead); v2.1.348 prints a stderr warning when `claude -p` continues although a managed hook couldn't run, timed out or returned invalid JSON; v2.1.349 and v2.1.352 changed `PostToolUse` hooks to see an empty success for a command that moves to the background after a sleep, so `CLAUDE_CODE_DISABLE_BACKGROUND_TASKS=1` avoids it but turns off all background tasks.
 
 ---
 
@@ -169,7 +179,7 @@ The `if` field holds exactly one permission rule (no `&&`/`||`/lists) and is onl
 - `$CLAUDE_CODE_REMOTE` — `"true"` in remote web environments
 - `$CLAUDE_EFFORT` — the effort level in effect (same value as the `effort.level` input field)
 
-A hook process inherits Claude Code's environment, minus the `OTEL_*` exporter variables, and minus the credentials `CLAUDE_CODE_SUBPROCESS_ENV_SCRUB=1` strips when it is set.
+A hook process inherits Claude Code's environment, minus the `OTEL_*` exporter variables, `CLAUDE_CODE_OAUTH_TOKEN` (which some official Anthropic plugins' hooks can get as `ANTHROPIC_AUTH_TOKEN`), and, for most hooks, the variables `CLAUDE_CODE_SUBPROCESS_ENV_SCRUB=1` strips when it is set; a HIPAA-configured session also removes Anthropic credentials. A script reads `CLAUDE_PROJECT_DIR` in either command form; a plugin's hook scripts can also read `CLAUDE_PLUGIN_ROOT` and `CLAUDE_PLUGIN_DATA`.
 
 ### `http`
 
@@ -247,7 +257,7 @@ Command hooks receive one JSON object on stdin; `http` hooks receive the same ob
 | `hook_event_name` | Name of the event that fired |
 | `agent_id`, `agent_type` | Which subagent, teammate, or `--agent` session the hook fired in. `agent_id` appears for subagents and in-process teammates; `agent_type` is also set for `--agent` sessions |
 
-Per the hooks docs only `SessionStart` hooks can receive a `model` field, and not always (changelog only, v2.1.345: tool, permission and `Stop` hooks also receive `model` and `context_window.context_window_size`; the hooks docs page does not list them, so check for the field before reading it). `PreModelSwitch`/`PostModelSwitch` receive `from_model` and `to_model`. There is no `$CLAUDE_MODEL` environment variable.
+Per the hooks docs only `SessionStart` hooks can receive a `model` field, and not always (changelog only, v2.1.345: tool, permission and `Stop` hooks also receive `model` and `context_window.context_window_size`; the hooks docs page does not list them, so check for the field before reading it). `PreModelSwitch`/`PostModelSwitch` receive `from_model` and `to_model`. There is no `$CLAUDE_MODEL` environment variable (the hooks docs stated this through 2026-12-13 and no longer mention it).
 
 **Bash file changes:** when a Bash command changes files in a Git repository, a `PostToolUse` hook gets `tool_response.bashEditDiff` (v2.1.269+; public beta, best effort, shape may change; use it to find what to review, not to enforce policy). Recording is on in every permission mode only with `bashEditDiffEnabled`; otherwise just in auto and `bypassPermissions` modes. Fields: `changedFiles` (absolute paths, at most 200), `createdFiles` and `deletedFiles` (subsets of `changedFiles` Claude Code can tell were created or deleted; absent when empty; v2.1.335+), `files` (diffs of up to 5 files, with `created` or `deleted` set), `moreFiles` (count with no diff) and `unavailable`.
 
@@ -309,7 +319,7 @@ Return JSON on stdout (exit 0) for structured control. Key fields:
 | ------- | -------- |
 | `continue: false` | Stop Claude entirely (any event). `stopReason` shown to the user and stays in the conversation. Takes precedence over event-specific decisions |
 | `decision: "block"` | Block the action (used by `PostToolUse`, `Stop`, `UserPromptSubmit`, `UserPromptExpansion`, `PostToolUseFailure`, `PostToolBatch`, `SubagentStop`, `ConfigChange`, `PreCompact`, `TaskCreated`, `PreModelSwitch`). `TeammateIdle`/`TaskCompleted` block via exit 2 or `continue: false` |
-| `reason` | Message shown to user/Claude when blocking |
+| `reason` | Message shown to user/Claude when blocking. On `Stop`/`SubagentStop` it tells Claude why to continue (no longer documented as required with `decision: "block"`) |
 | `suppressOutput` | Accepted but has **no effect** — successful hook stdout is never shown in the transcript anyway |
 | `systemMessage` | Warning string shown to the user |
 | `terminalSequence` | Terminal escape sequence Claude Code emits on your behalf (desktop notif, title, bell). Only OSC `0`/`1`/`2`/`9`/`99`/`777` and bare BEL allowed — anything else is silently ignored. Use instead of writing to `/dev/tty` (unavailable to hooks) |
@@ -336,7 +346,7 @@ An **async** hook's JSON response must be alone on stdout or on one line of its 
 
 `permissionDecision` values: `"allow"` | `"deny"` | `"ask"` | `"defer"`. Multiple hooks disagreeing resolves as `deny` > `defer` > `ask` > `allow`. Deny/ask permission *rules* still apply regardless of what a hook returns (deny always wins). `"allow"` never skips the prompt for connector tools your org set to `ask`, or MCP tools marked `requiresUserInteraction`.
 
-`"defer"` — only honored in non-interactive mode (`-p`); ignored with a warning in interactive sessions or when Claude makes several tool calls in one turn. Exits with `stop_reason: "tool_deferred"` and the pending call in `deferred_tool_use` (id/name/input); an external process resumes with `claude -p --resume <session-id>` and the same tool call fires `PreToolUse` again so the hook can return `"allow"` with the answer in `updatedInput`. Typical use: `AskUserQuestion` answered by a host UI with no terminal.
+`"defer"` — honored in non-interactive mode (`-p`); in the main conversation of an interactive terminal session the call goes through the normal permission flow instead. With several tool calls in one response at most one stays pending: `deferred_tool_use` names the first call your hook deferred, Claude Code refuses any other deferred call and tells Claude to make it again (the hook runs again on the repeat), and if Claude Code retries the response without streaming it refuses every deferred call so none stays pending (v2.1.349+; before that it kept one and didn't run the others). Exits with `stop_reason: "tool_deferred"` and the pending call in `deferred_tool_use` (id/name/input); an external process resumes with `claude -p --resume <session-id>` and the same tool call fires `PreToolUse` again so the hook can return `"allow"` with the answer in `updatedInput`. Typical use: `AskUserQuestion` answered by a host UI with no terminal.
 
 `updatedInput` replaces the whole input object, so include the unchanged fields too. Changelog only (v2.1.300): the value from a `PreToolUse` or `PermissionRequest` hook is validated like Claude's own input: unknown keys are dropped, and input the tool rejects denies the call.
 
@@ -512,7 +522,7 @@ Changelog only (v2.1.300): plugin `WorktreeCreate` and `WorktreeRemove` hooks no
 { "disableAllHooks": true }
 ```
 
-Also turns off a custom `statusLine` and `fileSuggestion`. The value after settings precedence applies, so a project `"disableAllHooks": false` overrides a user-level `true` — pass `--settings '{"disableAllHooks": true}'` to force it for one run. Outside managed settings it can't disable managed hooks.
+Also turns off a custom `statusLine` and `fileSuggestion`. The value after settings precedence applies — pass `--settings '{"disableAllHooks": true}'` to force it for one run. Changelog only (v2.1.353): `disableAllHooks`, `disableSkillShellExecution` and `"skipWebFetchPreflight": false` in user settings now win over a project's `.claude/settings.json` (not over `settings.local.json`); before that a project `false` overrode a user `true`. Outside managed settings it can't disable managed hooks. Per the settings reference, in any non-managed file it disables project and local hooks and, in most cases, user and plugin hooks; managed hooks, Agent SDK hooks and hooks from plugins force-enabled in managed `enabledPlugins` keep running.
 
 ## View configured hooks
 

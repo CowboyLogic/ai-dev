@@ -18,8 +18,7 @@ Upstream: `https://code.claude.com/docs/en/permissions.md` and `https://code.cla
     "disableBypassPermissionsMode": "disable",
     "disableAutoMode": "disable"
   },
-  "skipDangerousModePermissionPrompt": true,
-  "skipAutoPermissionPrompt": true
+  "skipDangerousModePermissionPrompt": true
 }
 ```
 
@@ -35,7 +34,7 @@ A **bare tool name** in `deny` (e.g. `Bash`, or the equivalent `Bash(*)`) remove
 | `permissions.disableBypassPermissionsMode` | `"disable"` — rejects `--dangerously-skip-permissions` and ignores subagent `permissionMode: bypassPermissions` |
 | `permissions.disableAutoMode` | `"disable"` — same as top-level `disableAutoMode` |
 | `skipDangerousModePermissionPrompt` | *(User, local, or managed; top-level key)* Skip the bypass-mode confirmation dialog; Claude Code writes `true` when you accept it once |
-| `skipAutoPermissionPrompt` | *(User or managed; top-level key)* Skip the one-time auto mode notice |
+| `skipAutoPermissionPrompt` | *(User or managed; top-level key)* Does nothing in v2.1.353 and later; on v2.1.352 or earlier it skipped the one-time auto mode notice. Claude Code still accepts it |
 
 ---
 
@@ -173,7 +172,7 @@ One parameter per rule; `*` wildcard supported; omitted params never match. A to
 | --- | --- |
 | `default` | Prompts on first use of each tool. Labeled **Manual**; `"manual"` is accepted as an alias (v2.1.200+) |
 | `acceptEdits` | Auto-accepts file edits + common fs commands (`mkdir`, `touch`, `mv`, `cp`) in working/additional dirs |
-| `plan` | Reads and runs read-only commands; no source edits until you approve a plan |
+| `plan` | Reads, plus commands the auto mode classifier reviews and approves where auto mode is available and `useAutoModeDuringPlan` isn't `false`; no source edits until you approve a plan. With `/plan` opening a sidebar (v2.1.346+, fullscreen terminal at least 110 columns wide) you stay in your current mode and Claude can take any action it allows while it plans; start with `--permission-mode plan`, or disable the `cc-plugin-plan` built-in mod, to get plan mode back. `Shift+Tab` skips `plan` there |
 | `auto` | Auto-approves with background classifier safety checks |
 | `dontAsk` | Auto-denies anything that would prompt; reads inside working dirs and pre-approved tools still run. `AskUserQuestion` and `requiresUserInteraction` MCP tools are denied, as are reads from network paths |
 | `bypassPermissions` | Skips prompts, including writes to protected paths like `.git` and `.claude` — DANGEROUS, isolated environments only |
@@ -214,9 +213,15 @@ Changelog only (v2.1.332): terminal and VS Code sessions moved to Sonnet 5 or 5.
 
 **Files sent to a connector**: auto and `bypassPermissions` mode still prompt before the first file transfer from your computer to each connector other than Google Drive, Gmail and Microsoft 365; in `dontAsk` that transfer fails. Later transfers follow your mode and rules.
 
+**Plan-mode prompts from February 16, 2027** (permission-modes docs; v2.1.348+): in plan mode on a cloud provider, a Claude apps gateway, with feature-flag fetching turned off by an environment variable set outside the repository's settings files, or in the VS Code extension with its telemetry setting off, permission prompts can replace the classifier's review of shell commands; built-in read-only commands and commands an allow rule approves still run without a prompt. It doesn't apply when you enter plan mode from auto mode, when nothing can answer a prompt in `-p` or SDK runs, or in Desktop and cloud scheduled tasks. To keep auto mode's checks from that date, use v2.1.345 or later with server-side classifier review. Auto mode is now documented as available on all providers; on Bedrock, Agent Platform, Foundry and Claude apps gateway sessions Opus 4.6, Sonnet 4.6 and Haiku 5.5 each need a minimum Claude Code version (v2.1.328 for Opus/Sonnet 4.6, v2.1.293 for Haiku 5.5). `bypassPermissions` can also skip safety checks for Claude in Chrome and the Desktop Browser pane. Sandbox auto-allow mode can approve some removals inside inline scripts outside plan mode and, from v2.1.345, outside auto mode.
+
+**Skills**: `disallowed-tools` denies the listed tools' calls while the skill is active: without `context: fork` for calls Claude makes after the skill is invoked, for the rest of that turn; with `context: fork`, the forked subagent's calls. `${CLAUDE_PROJECT_DIR}` in a skill is usually the directory the session started in. Frontmatter fields, `!` commands, `@` references and `${CLAUDE_*}` substitution are ignored in skills from MCP servers.
+
+Changelog only (v2.1.347): Bash allow rules such as `Bash(rm *)` and `Bash(sed *)` no longer cover those commands when `xargs` runs them (they ask, or are refused in `claude -p`; the docs mention `xargs` without dating it); Agent SDK apps and Claude Code GitHub Actions need the app's permission or a `Bash` allow rule for read-only Bash commands with shell syntax such as `$` or brackets. Changelog only (v2.1.349): Claude's `git status`, `diff` and `log` ask first, except in auto mode, where you trust only a folder inside the repository. Changelog only (v2.1.352): settings files accept deny and ask rules on one parameter of an MCP tool, such as `mcp__github__create_pull_request(repo:acme*)`. Changelog only (v2.1.353): auto mode shows Claude the block rules from your settings (`permissions.deny`, `autoMode.soft_deny`, `autoMode.hard_deny`) on every provider, and the long notice shown the first time you switch to auto mode was removed.
+
 Changelog only: v2.1.340 changed accept-edits mode to ask before every `mv` (headless, background and scheduled runs there need an allow rule such as `Bash(mv *)`). v2.1.345 added managed `permissions.webFetchAllowRulesSkipAsk` (sites you allow are fetched without asking even if a rule makes Claude ask about all others) and has auto mode check edits to hook scripts. v2.1.339 removed auto mode's one-time question before its first read outside the working directories; `blockReadsOutsideWorkingDirectories` still blocks such reads.
 
-**Actions no mode auto-approves** (even `bypassPermissions`): explicit `ask` rules; org connector tools set to `ask`; `AskUserQuestion` and MCP tools marked `requiresUserInteraction`; `rm`/`rmdir` targeting a critical path (circuit breaker — no allow rule or hook `"allow"` approves it; `dontAsk` denies it, `auto` sends it to the classifier); cross-session messaging safeguards; reads outside working dirs while `blockReadsOutsideWorkingDirectories` is on.
+**Actions no mode auto-approves** (even `bypassPermissions`): explicit `ask` rules; org connector tools set to `ask`; `AskUserQuestion` and MCP tools marked `requiresUserInteraction`; `rm`/`rmdir` targeting a critical path (circuit breaker — no allow rule or hook `"allow"` approves it; `dontAsk` denies it, `auto` sends it to the classifier); cross-session messaging safeguards; subscriptions to MCP events; reads outside working dirs while `blockReadsOutsideWorkingDirectories` is on (recognized file-reading Bash commands such as `cat` prompt even in `bypassPermissions`; a command the shell parser can't trace, such as one that changes directory more than once or runs a subshell, prompts too, even when it names only paths inside the working directories, unless the sandbox enforces the block). In auto mode on a direct connection to the Anthropic API with server-side review, the classifier can review those file-reading and untraceable commands instead (also in plan mode); on a cloud provider, gateway, Claude apps gateway or without server-side review you are prompted, unless `sandbox.autoAllowBashIfSandboxed` is on.
 
 ---
 
@@ -307,7 +312,7 @@ Extend file access beyond the working directory:
 }
 ```
 
-Settings-file `additionalDirectories` grant file access only — no skills, agents, commands, settings, or CLAUDE.md load from them. Directories added with `--add-dir` / `/add-dir` additionally load skills, commands, subagents, and `enabledPlugins`/`extraKnownMarketplaces`.
+Settings-file `additionalDirectories` grant file access only — no skills, agents, commands, settings, or CLAUDE.md load from them, with one exception from v2.1.349: skills, commands and subagents load from a directory listed in the project's `.claude/settings.local.json` (outside your other working directories) once you start Claude Code in that directory and accept its trust dialog, then start it in your project and accept that dialog too (restart if it appears). If the project isn't in Git, or Git ever tracked `settings.local.json`, pass the directory with `--add-dir`. Directories added with `--add-dir` / `/add-dir` additionally load skills, commands, subagents, and `enabledPlugins`/`extraKnownMarketplaces`.
 
 ---
 
@@ -333,7 +338,7 @@ Deny always wins regardless of scope — a user-level deny blocks a project-leve
 
 ## Project allow rules require workspace trust
 
-`permissions.allow` and `permissions.additionalDirectories` from a project's `.claude/settings.json` apply only after accepting the workspace-trust dialog (`deny`/`ask` apply immediately). `.claude/settings.local.json` is exempt from trust unless it's tracked in git or `.claude` is a symlink. `claude -p` / SDK sessions never show the dialog and don't apply untrusted project allow rules.
+`permissions.allow` and `permissions.additionalDirectories` from a project's `.claude/settings.json` apply only after accepting the workspace-trust dialog (`deny`/`ask` apply immediately). `.claude/settings.local.json` is exempt from trust unless it's tracked in git or `.claude` is a symlink. `claude -p` / SDK sessions never show the dialog and don't apply untrusted project allow rules. Trusting a folder also lets its files run commands (hooks, `apiKeyHelper`), so read each `.claude/` folder and `.mcp.json` in a repository you didn't write first, subdirectories included. Plugins its settings enable load apart from ones that still need an install. Changelog only (v2.1.353): the launch trust dialog shows only the folder or repository being trusted, one warning and a docs link, not lists of its rules, hooks and settings files.
 
 ## Hooks and permissions
 
