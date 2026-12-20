@@ -953,7 +953,17 @@ class RepositoryStandardTest(unittest.TestCase):
             [sys.executable, str(REPO / "scripts" / SCRIPT_NAME)], capture_output=True, text=True
         )
         self.assertEqual(result.returncode, 0, result.stdout)
-        self.assertRegex(result.stdout, r"KNOWN GAP client-config-codex script:validator \(#\d+\)")
+        # Expect exactly the gaps the standard declares, so closing one changes nothing here.
+        standard = yaml.safe_load(
+            (REPO / ".agents/skills/skill-family-standards/standard.yaml").read_text()
+        )
+        printed = re.findall(r"^(?:KNOWN GAP|CLOSED GAP, delete its exception:) (.+)$", result.stdout, re.M)
+        expected = [
+            f"{gap['skill']} {gap['requirement']} (#{gap['known_gap']})"
+            for gap in standard.get("exceptions", [])
+            if "known_gap" in gap
+        ]
+        self.assertEqual(sorted(printed), sorted(expected))
 
 
 if __name__ == "__main__":
