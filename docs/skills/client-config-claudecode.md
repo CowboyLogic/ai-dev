@@ -23,7 +23,8 @@ It covers settings at every scope Claude Code reads, from user and project files
 command-line options and managed settings, and the subagent files that sit alongside
 them. It also bundles scripts that show and validate the current configuration, and a script
 that stages the upstream Claude Code documentation and release notes for a refresh and tracks
-which sources have been reconciled with the reference files.
+which sources have been reconciled with the reference files, and prints a
+refresh PR's sources table with whether coverage is complete.
 
 ## Where it applies
 

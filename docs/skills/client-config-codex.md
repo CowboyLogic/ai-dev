@@ -34,7 +34,8 @@ reference material for the config area involved and loads only that material.
 
 The skill also bundles a script that shows the current configuration with secrets redacted,
 and a script that stages the upstream Codex documentation and release notes for a refresh and
-tracks which sources have been reconciled with the reference files.
+tracks which sources have been reconciled with the reference files, and prints a
+refresh PR's sources table with whether coverage is complete.
 
 > [!IMPORTANT]
 > The skill never reads or prints Codex credentials, and it asks before trusting a project
