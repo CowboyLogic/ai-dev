@@ -423,24 +423,23 @@ def validate_inference_idp_oidc(oidc):
         return
     if not isinstance(oidc.get("clientId"), str) or not oidc.get("clientId"):
         err("inferenceIdpOidc.clientId: required string")
-    for fld in ("issuer", "authorizationUrl", "tokenUrl", "scopes", "resource", "redirectHost"):
+    for fld in ("issuer", "authorizationUrl", "tokenUrl", "scopes", "resource"):
         if fld in oidc and not isinstance(oidc[fld], str):
             err(f"inferenceIdpOidc.{fld}: must be a string, got {oidc[fld]!r}")
     if not oidc.get("issuer") and not (oidc.get("authorizationUrl") and oidc.get("tokenUrl")):
         err("inferenceIdpOidc: set issuer, or both authorizationUrl and tokenUrl")
+    if "bearerTokenType" in oidc and oidc["bearerTokenType"] not in ("id_token", "access_token"):
+        err(f'inferenceIdpOidc.bearerTokenType: must be "id_token" or "access_token", got {oidc["bearerTokenType"]!r}')
+    if oidc.get("bearerTokenType") == "access_token" and not oidc.get("scopes"):
+        err('inferenceIdpOidc.scopes: required when bearerTokenType is "access_token"')
     if "appendOfflineAccess" in oidc and not isinstance(oidc["appendOfflineAccess"], bool):
         err("inferenceIdpOidc.appendOfflineAccess: must be a boolean")
-    port = oidc.get("redirectPort")
-    if port is not None and (isinstance(port, bool) or not isinstance(port, int)):
-        err("inferenceIdpOidc.redirectPort: must be a number")
-    btt = oidc.get("bearerTokenType")
-    if btt is not None and btt not in ("id_token", "access_token"):
-        err('inferenceIdpOidc.bearerTokenType: must be "id_token" or "access_token"')
-    if btt == "access_token" and not oidc.get("scopes"):
-        err('inferenceIdpOidc.scopes: required when bearerTokenType is "access_token"')
-    host = oidc.get("redirectHost")
-    if host is not None and host not in ("127.0.0.1", "localhost"):
-        err('inferenceIdpOidc.redirectHost: must be "127.0.0.1" or "localhost"')
+    if "redirectHost" in oidc and oidc["redirectHost"] not in ("127.0.0.1", "localhost"):
+        err(f'inferenceIdpOidc.redirectHost: must be "127.0.0.1" or "localhost", got {oidc["redirectHost"]!r}')
+    if "redirectPort" in oidc:
+        port = oidc["redirectPort"]
+        if isinstance(port, bool) or not isinstance(port, int) or not 0 <= port <= 65535:
+            err(f"inferenceIdpOidc.redirectPort: must be an integer from 0 to 65535, got {port!r}")
 
 
 def validate_sandbox(sb, scope):
