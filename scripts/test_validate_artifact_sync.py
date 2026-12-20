@@ -919,6 +919,19 @@ class StandardTest(unittest.TestCase):
         self.write(rel, text + f"\n```toml\n{value}  #" + "a" * 120 + "\n```\n")
         self.assert_fails_with("code comment of 121 characters")
 
+    def test_quoted_examples_inside_a_comment_count_in_full(self) -> None:
+        rel = f"skills/{DEMO}/SKILL.md"
+        text = (self.root / rel).read_text()
+        comment = (
+            '# Example prompt: """Keep configuration changes targeted and ask before replacing '
+            'existing settings. """ Do not remove user preferences.'
+        )
+        self.assertEqual(len(comment), 136)
+        for language in ("python", "toml"):
+            with self.subTest(language=language):
+                self.write(rel, text + f"\n```{language}\nx = 1  {comment}\n```\n")
+                self.assert_fails_with("code comment of 136 characters")
+
     def test_attached_jsonc_comment_of_121_characters_fails(self) -> None:
         rel = f"skills/{DEMO}/SKILL.md"
         text = (self.root / rel).read_text()
