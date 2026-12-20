@@ -2,7 +2,7 @@
 
 Native V2 agent fields, file locations, defaults, and merge rules.
 
-**Sources (checked 2026-12-13, V2 2.5.1):** <https://opencode.ai/v2/docs/agents/> ·
+**Sources (checked 2026-12-20, V2 2.6.6):** <https://opencode.ai/v2/docs/agents/> ·
 <https://opencode.ai/v2/docs/config/> · <https://opencode.ai/v2/docs/models/> ·
 <https://opencode.ai/v2/docs/tools/> · <https://opencode.ai/v2/docs/migrate-v1/>
 
@@ -150,8 +150,9 @@ child uses its own configured permissions, not a subset of the parent's.
 > tool, while the agents page says `all` agents run "either as a primary agent
 > or a subagent". Use `mode: subagent` for anything an orchestrator must launch.
 
-The default subagent nesting depth is one (subagents cannot launch subagents).
-The migration guide names `experimental.subagent_depth` as the V2 location of the
+The default subagent nesting depth is two since 2.6.0 (one through 2.5.1): a subagent can launch its own subagents, those cannot launch
+more, and the built-in `general` subagent may launch subagents while `explore` may not (2.6.0 release notes and the 2.6.x config docs).
+Set `experimental.subagent_depth: 1` to keep the old behavior. The migration guide names `experimental.subagent_depth` as the V2 location of the
 V1 top-level `subagent_depth` setting.
 
 ### model

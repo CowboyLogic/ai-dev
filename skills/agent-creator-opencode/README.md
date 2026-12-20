@@ -6,13 +6,14 @@ on V1 or their existing files are V1-shaped.
 
 > [!NOTE]
 > **OpenCode version:** verified against OpenCode V2
-> [2.5.1](https://github.com/anomalyco/opencode/tree/v2.5.1) (tagged 2026-12-09) and V1
+> [2.6.6](https://github.com/anomalyco/opencode/tree/v2.6.6) (tagged 2026-12-20) and V1
 > [1.19.6](https://github.com/anomalyco/opencode/tree/v1.19.6) (tagged 2026-11-17),
-> checked 2026-12-13. Since the 2.4.5 refresh the agent-authoring surface changed in one place: the `plugin.use` policy
-> now matches Git and URL plugins by their exact source (2.5.0); the agents, permissions, and migration docs are otherwise
-> unchanged through 2.5.1. V1 1.19.6 is still the newest V1 tag. The Copilot model table in `references/models.md` was
-> re-checked against GitHub's supported-models, comparison, and retirement pages and the models.dev `github-copilot`
-> catalog on 2026-12-13: GPT-6.3 Astra was added to the gated extreme-cost list, and nothing was retired. Neither binary was
+> checked 2026-12-20. Since the 2.5.1 refresh the agent-authoring surface changed in one place: the default subagent nesting
+> depth rose from one to two (2.6.0); the agents, permissions, and migration docs are otherwise unchanged through 2.6.6. V1 1.19.6
+> is still the newest V1 tag. The Copilot model table in `references/models.md` was re-checked against GitHub's
+> supported-models, comparison, and retirement pages and the models.dev `github-copilot` catalog on 2026-12-20: Gemini Helium and
+> Kimi K3.1 Pro were added, and Gemini 3.8 Flash, Gemini 4 Argon, Grok 4.6, Claude Haiku 4.5 (annual plans excepted), Claude Fable 5,
+> Kimi K3, and MAI-Code-1.1-Flash were retired. Neither binary was
 > run for this check, so V2 notes that were verified on the 2.0.27 binary keep that basis. Re-verify when either
 > line ships a new release.
 
