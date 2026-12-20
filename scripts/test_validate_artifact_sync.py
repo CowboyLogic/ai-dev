@@ -910,6 +910,15 @@ class StandardTest(unittest.TestCase):
                 self.write(rel, text + block)
                 self.assert_fails_with("code comment of 121 characters")
 
+    def test_a_single_line_triple_quoted_value_is_not_a_comment(self) -> None:
+        rel = f"skills/{DEMO}/SKILL.md"
+        text = (self.root / rel).read_text()
+        value = "prompt = \'\'\'Don\'t use # " + "a" * 130 + "\'\'\'"
+        self.write(rel, text + f"\n```toml\n{value}\n```\n")
+        self.assert_passes()
+        self.write(rel, text + f"\n```toml\n{value}  #" + "a" * 120 + "\n```\n")
+        self.assert_fails_with("code comment of 121 characters")
+
     def test_attached_jsonc_comment_of_121_characters_fails(self) -> None:
         rel = f"skills/{DEMO}/SKILL.md"
         text = (self.root / rel).read_text()
