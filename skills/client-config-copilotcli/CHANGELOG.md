@@ -11,11 +11,12 @@ article API on 2026-12-20, and folded into the section it affects. The CLI binar
 - Removed the eight "Changes in v1.0.106–v1.0.125" sections. Each claim now sits in its topic section,
   either promoted (the docs confirm it) or labeled `release notes only: <version>; not in the docs as
   of 2026-12-20`.
-- `references/config-schema.md`: corrected `providers.json` precedence. A file selected with
-  `COPILOT_PROVIDERS_CONFIG` that declares providers or models beats the `COPILOT_PROVIDER_*`
-  variables; otherwise an active environment provider beats the default `providers.json`. The
-  section previously said any populated file won. Added the documented `providers.json` entry
-  schema and `programmaticToolCalling`; moved "Sidebar settings" under the settings keys.
+- `references/config-schema.md`: replaced the two contradictory `providers.json` precedence
+  statements with one recorded conflict. The BYOK troubleshooting section and the v1.0.109 release
+  notes give precedence over the `COPILOT_PROVIDER_*` variables only to a file selected with
+  `COPILOT_PROVIDERS_CONFIG`; the configuration directory and command references give it to any file
+  that declares a provider or model. Added the documented `providers.json` entry schema and
+  `programmaticToolCalling`; moved "Sidebar settings" under the settings keys.
 - Source conflicts recorded, not resolved: Assisted Permissions billing and enterprise `ask` rules
   (`permissions.md`), the local-network default, `oauthScopes` without `oauthClientId` (`mcp.md`),
   `/experimental` and `/theme` deprecation (`cli-commands.md`), and context from
