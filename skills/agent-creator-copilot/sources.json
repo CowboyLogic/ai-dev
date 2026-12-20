@@ -12,6 +12,7 @@
         "https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-command-reference",
         "https://docs.github.com/en/copilot/reference/hooks-reference",
         "https://docs.github.com/en/copilot/reference/ai-models/supported-models",
+        "https://code.claude.com/docs/en/sub-agents.md",
         "https://raw.githubusercontent.com/microsoft/vscode-docs/main/docs/agent-customization/custom-agents.md",
         "https://raw.githubusercontent.com/microsoft/vscode-docs/main/docs/agents/reference/custom-agent-file-reference.md",
         "https://raw.githubusercontent.com/microsoft/vscode-docs/main/docs/agents/run/subagents.md",
