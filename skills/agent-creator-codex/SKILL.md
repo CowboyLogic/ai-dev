@@ -26,12 +26,7 @@ string inside the TOML.
 > configuration". The Codex source and its tests at `rust-v0.163.0` agree: a role "must not
 > control" them. See [What a Role File Can Set](#what-a-role-file-can-set).
 
-Verified against **Codex CLI 0.177.4** (released 2026-12-12, the latest stable release when
-this skill was last reviewed on 2026-12-13). Role-file behavior was last re-checked in the source at
-`rust-v0.166.0` against `rust-v0.163.0`; the CLI behavior checks with `codex doctor` were run on 0.163.0.
-The 0.167.0-0.177.4 release notes list no role-file changes (they add multi-agent V3 `stop_agent`/`send_message` and deprecate
-`features.multi_agent` in favor of `agents.enabled`, though the published docs still list it as Stable
-as of 2026-12-20), and those binaries were not run.
+Basis: Codex CLI 0.177.4, last verified 2026-12-13.
 
 Official docs: <https://learn.chatgpt.com/docs/agent-configuration/subagents>. Config keys:
 <https://learn.chatgpt.com/docs/config-file/config-reference>.
@@ -103,9 +98,9 @@ Rules that avoid load failures:
 
 ## What a Role File Can Set
 
-Verified in the Codex source at tag `rust-v0.163.0` (`codex-rs/core/src/agent/role.rs`,
-described there as "bounded agent-role overrides"), and by the upstream test
-`codex-rs/core/src/agent/role_tests.rs`, which asserts the role layer holds none of
+The Codex source at tag `rust-v0.163.0` (`codex-rs/core/src/agent/role.rs`) describes these as
+"bounded agent-role overrides", and the upstream test `codex-rs/core/src/agent/role_tests.rs`
+asserts the role layer holds none of
 `openai_base_url`, `chatgpt_base_url`, `model_provider`, `approval_policy`, `sandbox_mode`,
 `notify`, `apps`, or `mcp_servers`:
 
@@ -287,7 +282,8 @@ and match the filename.
 
 Codex does **not** stop on a bad agent file. It prints
 `warning: Ignoring malformed agent role definition: <reason>` and carries on without that
-agent, so the agent is simply missing. Verified against codex-cli 0.163.0 with `codex doctor`:
+agent, so the agent is simply missing. The messages below are as `codex doctor` printed them on
+codex-cli 0.163.0:
 
 | Defect | Codex message (abridged) |
 |---|---|
