@@ -932,6 +932,16 @@ class StandardTest(unittest.TestCase):
                 self.write(rel, text + f"\n```{language}\nx = 1  {comment}\n```\n")
                 self.assert_fails_with("code comment of 136 characters")
 
+    def test_an_escaped_triple_quote_does_not_close_the_string(self) -> None:
+        rel = f"skills/{DEMO}/SKILL.md"
+        text = (self.root / rel).read_text()
+        long_line = "# " + "a" * 130
+        for language in ("toml", "python"):
+            with self.subTest(language=language):
+                block = f'\n```{language}\nx = """say \\""" here\n{long_line}\n"""\n```\n'
+                self.write(rel, text + block)
+                self.assert_passes()
+
     def test_attached_jsonc_comment_of_121_characters_fails(self) -> None:
         rel = f"skills/{DEMO}/SKILL.md"
         text = (self.root / rel).read_text()

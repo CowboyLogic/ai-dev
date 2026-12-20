@@ -889,6 +889,21 @@ def markdown_lines(text: str):
 MULTILINE_STRINGS = {"toml", "python", "py", "starlark"}
 
 
+def closing_delimiter(line: str, start: int, triple: str, language: str) -> int:
+    """Where a triple-quoted string closes on this line, or -1. A backslash escapes a quote
+    except in TOML's literal \'\'\' strings."""
+    escapes = not (triple == "\'\'\'" and language == "toml")
+    i = start
+    while i < len(line):
+        if escapes and line[i] == "\\":
+            i += 2
+            continue
+        if line.startswith(triple, i):
+            return i
+        i += 1
+    return -1
+
+
 def outside_multiline_strings(line: str, language: str, open_string: str | None):
     """A TOML or Python code line with every string literal emptied and any comment kept
     whole, and the delimiter of a triple-quoted string still open at its end, or None."""
@@ -897,7 +912,7 @@ def outside_multiline_strings(line: str, language: str, open_string: str | None)
     out: list[str] = []
     i = 0
     if open_string:
-        end = line.find(open_string)
+        end = closing_delimiter(line, 0, open_string, language)
         if end < 0:
             return "", open_string
         out.append('""')
@@ -909,7 +924,7 @@ def outside_multiline_strings(line: str, language: str, open_string: str | None)
             break
         triple = line[i : i + 3]
         if triple in ('"""', "\'\'\'"):
-            end = line.find(triple, i + 3)
+            end = closing_delimiter(line, i + 3, triple, language)
             if end < 0:
                 return "".join(out), triple
             out.append('""')
