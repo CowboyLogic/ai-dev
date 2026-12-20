@@ -309,17 +309,22 @@ release lines to read. The script needs Python 3.10 or later and network access.
 2. **Release notes.** For each line under `release_notes` in `sources.json` that has a
    stable release newer than this skill's recorded basis, run
    `python scripts/update-references.py release-notes --line <name> --from <basis> --to <version>`.
-   It must exit 0. If it fails, stop and report why. Never substitute a summarizing web fetch.
+   It must exit 0. It fails when a published release in the window has no notes, or when the
+   line's `inventory` of releases cannot be read. If it fails, stop and report why. Never
+   substitute a summarizing web fetch.
 3. **Read.** Open `coverage.md`. Read the staged body of each `new` or `changed` source in
    full, alongside every reference file it feeds, and read the staged release notes. The
    index feeds no reference file; use it to find pages `sources.json` doesn't cover yet.
 4. **Update.** Update each affected reference file, or decide that no change is needed. Keep
    the existing structure and style, and change only what the sources change.
-5. **Reconcile.** Only after step 4 is done for a source, the index included, run
-   `python scripts/update-references.py reconcile --url <url>...`. A source that feeds
-   several reference files is done only when each of them has been checked.
-   `reconcile --ref references/<file>.md` reconciles every URL of that file, shared ones
-   included, so use it only when those are done too.
+5. **Reconcile.** Reconciliation is recorded for each reference file a source feeds, and for
+   the index, so `coverage.md` lists what is still unreconciled for each source. A new
+   mapping, or a changed `covers` text, makes a source `changed` again. Once step 4 is done
+   for a reference file and all of its sources, run
+   `python scripts/update-references.py reconcile --ref references/<file>.md`. It marks only
+   that file's mapping, so a shared source stays unreconciled for its other files.
+   `reconcile --url <url>...` marks every mapping of a source, so use it for the index, and
+   only for a source whose mappings are all done.
 6. **Label.** Label a claim that rests on release notes alone inline, in the format the
    reference files already use, with the version that introduced it.
 7. **Record.** Update the version basis and verification date in `README.md`, and in
