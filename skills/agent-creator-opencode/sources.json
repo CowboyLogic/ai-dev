@@ -16,8 +16,10 @@
       "url": "https://raw.githubusercontent.com/anomalyco/opencode/v{to}/CHANGELOG.md",
       "heading_regex": "^## v(?P<version>\\d+\\.\\d+\\.\\d+) — \\d{4}-\\d{2}-\\d{2}\\s*$",
       "inventory": {
-        "type": "github-tags",
-        "repo": "anomalyco/opencode",
+        "type": "json-list",
+        "url": "https://opencode.ai/changelog.json",
+        "list": "releases",
+        "field": "tag",
         "tag_prefix": "v"
       }
     }
