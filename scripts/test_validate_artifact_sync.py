@@ -452,11 +452,39 @@ class ValidatorTest(unittest.TestCase):
 
     def test_state_for_a_used_url_passes(self) -> None:
         record = {"sha256": "0" * 64, "on": "2026-12-20"}
-        self.edit_manifest(
-            lambda d: d.update(state={d["index"]: {"fetched": record, "reconciled": record}})
-        )
+        mapping = {**record, "covers_sha256": "1" * 64}
+
+        def add(data) -> None:
+            url = data["references"]["references/mcp.md"]["urls"][0]
+            data["state"] = {
+                data["index"]: {"fetched": record, "reconciled": {"index": record}},
+                url: {"fetched": record, "reconciled": {"references/mcp.md": mapping}},
+            }
+
+        self.edit_manifest(add)
         result = self.run_validator()
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_reconciled_entry_for_a_removed_mapping_fails(self) -> None:
+        mapping = {"sha256": "0" * 64, "covers_sha256": "1" * 64, "on": "2026-12-20"}
+        for key in ("references/hooks.md", "index"):
+            with self.subTest(key=key):
+                record = {"sha256": "0" * 64, "on": "2026-12-20"} if key == "index" else mapping
+                self.edit_manifest(
+                    lambda d: d.update(
+                        state={
+                            d["references"]["references/mcp.md"]["urls"][0]: {
+                                "reconciled": {key: record}
+                            }
+                        }
+                    )
+                )
+                self.assert_fails_with("not a current mapping; delete it")
+
+    def test_old_reconciled_shape_fails(self) -> None:
+        record = {"sha256": "0" * 64, "on": "2026-12-20"}
+        self.edit_manifest(lambda d: d.update(state={d["index"]: {"reconciled": record}}))
+        self.assert_fails_with("is not a fetched or reconciled record")
 
     def test_leftover_assets_manifest_fails(self) -> None:
         (self.root / CODEX / "assets").mkdir()

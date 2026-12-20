@@ -161,7 +161,7 @@ class FetchTest(Case):
         self.assertEqual(self.run_script("fetch")[0], 0)
         self.assertEqual(self.rows()[url]["status"], "new")
         self.assertEqual(self.run_script("reconcile", "--url", url)[0], 0)
-        accepted = self.data()["state"][url]["reconciled"]["sha256"]
+        accepted = self.data()["state"][url]["reconciled"]["references/a.md"]["sha256"]
 
         self.server.add("/page.md", "version B\n")
         self.assertEqual(self.run_script("fetch")[0], 0)
@@ -169,7 +169,9 @@ class FetchTest(Case):
         # The review stops here. The same body B is served again.
         self.assertEqual(self.run_script("fetch")[0], 0)
         self.assertEqual(self.rows()[url]["status"], "changed")
-        self.assertEqual(self.data()["state"][url]["reconciled"]["sha256"], accepted)
+        self.assertEqual(
+            self.data()["state"][url]["reconciled"]["references/a.md"]["sha256"], accepted
+        )
         self.assertNotEqual(self.data()["state"][url]["fetched"]["sha256"], accepted)
 
         self.assertEqual(self.run_script("reconcile", "--url", url)[0], 0)
@@ -380,6 +382,72 @@ class ReconcileAndReportTest(Case):
         self.assertEqual(self.run_script("report")[0], 2)
         self.manifest.unlink()
         self.assertEqual(self.run_script("fetch")[0], 2)
+
+
+class MappingTest(Case):
+    A, B = "references/a.md", "references/b.md"
+
+    def setUp(self) -> None:
+        super().setUp()
+        self.url = self.server.add("/shared.md", "same bytes\n")
+
+    def fetch(self) -> dict:
+        code, output = self.run_script("fetch")
+        self.assertEqual(code, 0, output)
+        return self.rows()[self.url]
+
+    def keep_state(self, references) -> None:
+        """Rewrite the manifest's mappings, keeping what has been recorded."""
+        self.write_manifest(references, state=self.data()["state"], index=self.data()["index"])
+
+    def test_a_new_mapping_of_a_reconciled_url_is_unreconciled(self) -> None:
+        self.write_manifest({self.A: [self.url]})
+        self.fetch()
+        self.assertEqual(self.run_script("reconcile", "--url", self.url)[0], 0)
+        self.assertEqual(self.fetch()["status"], "unchanged")
+
+        self.keep_state({self.A: [self.url], self.B: [self.url]})
+        row = self.fetch()
+        self.assertEqual(row["status"], "changed")
+        self.assertEqual(row["unreconciled"], [self.B])
+        report = (self.staging / "coverage.md").read_text(encoding="utf-8")
+        self.assertIn(f"- {self.url} (changed): {self.B}", report)
+
+    def test_reconciling_one_reference_leaves_the_others_of_a_shared_url(self) -> None:
+        self.write_manifest({self.A: [self.url], self.B: [self.url]})
+        self.assertEqual(self.fetch()["status"], "new")
+        self.assertEqual(self.run_script("reconcile", "--ref", self.A)[0], 0)
+        self.assertEqual(list(self.data()["state"][self.url]["reconciled"]), [self.A])
+        row = self.fetch()
+        self.assertEqual(row["status"], "changed")
+        self.assertEqual(row["unreconciled"], [self.B])
+        self.assertIn(f"| {self.url} | changed |", self.run_script("report")[1])
+
+        self.assertEqual(self.run_script("reconcile", "--ref", self.B)[0], 0)
+        self.assertEqual(self.fetch()["status"], "unchanged")
+
+    def test_changing_covers_unreconciles_that_reference(self) -> None:
+        self.write_manifest({self.A: [self.url], self.B: [self.url]})
+        self.fetch()
+        self.assertEqual(self.run_script("reconcile", "--url", self.url)[0], 0)
+        data = self.data()
+        data["references"][self.A]["covers"] = "test, and a new topic"
+        self.manifest.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+        row = self.fetch()
+        self.assertEqual(row["status"], "changed")
+        self.assertEqual(row["unreconciled"], [self.A])
+
+    def test_the_index_is_its_own_mapping_without_covers(self) -> None:
+        self.write_manifest({self.A: [self.url]}, index=self.url)
+        self.assertEqual(self.fetch()["unreconciled"], ["index", self.A])
+        self.assertEqual(self.run_script("reconcile", "--ref", self.A)[0], 0)
+        self.assertEqual(self.fetch()["unreconciled"], ["index"])
+        self.assertEqual(self.run_script("reconcile", "--url", self.url)[0], 0)
+        records = self.data()["state"][self.url]["reconciled"]
+        self.assertEqual(set(records["index"]), {"sha256", "on"})
+        self.assertEqual(set(records[self.A]), {"sha256", "covers_sha256", "on"})
+        self.assertEqual(records[self.A]["covers_sha256"], ur.digest("test"))
+        self.assertEqual(self.fetch()["status"], "unchanged")
 
 
 class GitHubReleasesTest(Case):

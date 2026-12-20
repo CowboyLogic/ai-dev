@@ -18,6 +18,7 @@ Basis unchanged: V2 2.6.6 and V1 1.19.6. No reference file changed, and no claim
   removed in 2.0.30, and the references already say so. Without this, every `fetch` failed.
 - Known source problem, not fixed here (issue #184): several `opencode.ai/docs/` pages that the V1
   references list now serve the V2 text.
+- Reconciliation is recorded per reference mapping, so a new mapping or a changed `covers` is unreconciled.
 
 ## 2026-12-20 — v2.12 (release-notes-only labels re-checked; basis unchanged)
 
