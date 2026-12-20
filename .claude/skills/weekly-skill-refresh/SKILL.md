@@ -63,7 +63,7 @@ It covers only that issue and that PR. It does not cover merging, any other issu
    or reset the branch: stop and report.
    - **Open PR exists:** continue it. `git fetch origin +refs/heads/refresh/<client>:refs/remotes/origin/refresh/<client>`
      and `git checkout -B refresh/<client> origin/refresh/<client>`. Take the issue number from the
-     `Closes #<n>` line in the PR body. Open no new issue or PR this run.
+     `Closes #<n>` or `Refs #<n>` line in the PR body. Open no new issue or PR this run.
    - **No open PR:** start fresh. Cloud sessions cannot delete remote branches, so reset
      instead: `git checkout -B refresh/<client> origin/main`. If `refresh/<client>` exists on
      origin (check with `git ls-remote --heads origin refresh/<client>`; if it does, fetch it
@@ -85,7 +85,7 @@ It covers only that issue and that PR. It does not cover merging, any other issu
 
 ## 3. Open the tracking issue (every run, even if nothing changed)
 
-Skip when step 1.3 found an open PR; use the issue it closes.
+Skip when step 1.3 found an open PR; use the issue its body names.
 
 1. Read `.github/ISSUE_TEMPLATE/weekly_maintenance.md`, drop its frontmatter, and fill in
    every section from what you know now. Tick only what is true. In "Before starting", the
@@ -125,6 +125,8 @@ Skip when step 1.3 found an open PR; use the issue it closes.
    inline. Label a claim that rests on release notes alone inline, with the version that
    introduced it and the date you last checked the docs:
    `(release notes only: v1.0.110; not in the docs as of 2026-12-20)`.
+   The label marks a claim the docs do not cover yet. It never replaces checking the docs:
+   read the pages that should cover the claim before you label it.
 7. Re-check every existing release-notes-only label in both skills against the current docs, not
    only the ones this window touches. Find them case-insensitively in every spelling, for example
    `grep -rniE 'release[- ]notes?'`, so that "Release notes only", "release-note" and
@@ -154,29 +156,53 @@ Skip when step 1.3 found an open PR; use the issue it closes.
 
 Every run produces a PR, because the verification date and basis change every run.
 
+### Coverage decides `Closes` or `Refs`
+
+Coverage is **complete** only when, for every skill in scope that has a `sources.json`
+(today the client-config skill), the last `fetch` was a full one (no `--ref`), every source
+was fetched (0 `failed`) and every source is reconciled (0 `new`, 0 `changed`), the index
+included. The last line of `report --format pr-table` says whether it is.
+
+- Complete: the PR body says `Closes #<issue>`.
+- Otherwise: it says `Refs #<issue>`, the issue stays open, and the PR body and the final
+  report list every source that was not fetched or not reconciled. A partial refresh is
+  still worth a PR; it does not finish the issue.
+
+Put no other closing keyword (`close`, `fix`, `resolve` or a variant) before the issue
+number in the PR body or a commit message: GitHub acts on it even in "does not close #12".
+
+### Steps
+
 1. Commit in logical units, conventional style (`docs(skills): ...`), staging exact paths.
    Commit the `state` changes that `fetch` and `reconcile` made to the client-config skill's
-   `sources.json`. Then run `python scripts/update-references.py report` in that skill's
-   folder, keep its counts and unreconciled sources for the PR body, and delete the staging
-   folder.
+   `sources.json`. Then, in that skill's folder, run `python scripts/update-references.py report`
+   and `python scripts/update-references.py report --format pr-table`, and keep the counts, the
+   unreconciled sources and the table for the PR body. In the table, replace each `TODO` with the
+   reference files this run changed for that source, or `no`; change no other cell. Keep the
+   staging folder until section 7, so the table can be regenerated after a later `reconcile`.
 2. Push `refresh/<client>` per step 1.3. Otherwise never force-push.
-3. Continuing an open PR: the push updates it. Comment on the PR with what this run added,
-   including the coverage counts and unreconciled sources, then go to section 6. Otherwise
-   open the PR with GitHub MCP `create_pull_request`
+3. Continuing an open PR: the push updates it. With GitHub MCP `update_pull_request`, replace
+   the body's "Sources checked" table and its `Closes` or `Refs` line with this run's. Comment
+   on the PR with what this run added, including the coverage counts and unreconciled sources,
+   then go to section 6. Otherwise open the PR with GitHub MCP `create_pull_request`
    (head `refresh/<client>`, base `main`), body filled from
-   `.github/PULL_REQUEST_TEMPLATE/weekly_maintenance.md`, with `Closes #<issue>`. Title:
+   `.github/PULL_REQUEST_TEMPLATE/weekly_maintenance.md`, with `Closes #<issue>` or
+   `Refs #<issue>` as coverage decides. Title:
    `docs(skills): weekly <Tool> skills refresh against <Tool> <version> (<YYYY-MM-DD>)`.
    The body is the maintainer's review surface, since the maintainer reads it before
    merging. It must summarize, in plain terms: what changed per skill and why (with the
-   source for each claim), the coverage counts and unreconciled sources from step 1, what
-   was verified with no change, what was deliberately left out or could not be verified,
+   source for each claim), the sources table, coverage counts and unreconciled sources from
+   step 1, what was verified with no change, what was deliberately left out or could not be
+   verified,
    which claims rest on release notes alone, and the outcome of
    each release-notes-only label re-checked under step 4.7. A date-only
    refresh says so under "Changes made" and lists the sources checked. Begin the
    body with any attribution block the routine or session context requires.
-4. Comment on the issue with the PR link. Leave it open; it closes when the PR merges.
+4. Comment on the issue with the PR link and leave it open. With `Closes` it closes when the
+   PR merges; with `Refs`, say in the comment which sources are missing.
 5. Only if there is no diff at all (dates already match today), skip the PR: comment on the
-   issue with the basis and sources checked, then close it as completed.
+   issue with the basis and sources checked. Close it as completed only if coverage is
+   complete; otherwise leave it open and list the missing sources.
 
 ## 6. Answer the review and verify merge readiness
 
@@ -198,6 +224,10 @@ run:
   report it as a deferral in the final report instead of posting it, and leave its thread
   unresolved, saying so. The PR is then unfinished, not ready.
 - **Draft state.** The PR must not be a draft unless the routine said draft.
+- **Coverage.** Merge readiness also requires complete coverage (section 5). A PR with any
+  source not fetched or not reconciled is never reported ready, whatever its checks and
+  threads say: report it as unfinished and list those sources. If a review cycle reconciles
+  a source, regenerate the table and update the body's table and `Closes` or `Refs` line.
 - **Conflicts.** Check `git merge-tree --write-tree origin/main HEAD` exits 0 after
   `git fetch origin +refs/heads/main:refs/remotes/origin/main`. If it conflicts, merge
   `origin/main` into `refresh/<client>`, resolve, rerun the validators, push, and repeat
@@ -206,7 +236,9 @@ run:
 ## 7. Final report
 
 Also post this as a final comment on the PR (the maintainer reads the PR, not the session),
-and update the PR body if the review cycles changed its content.
-State: client and version, issue and PR links, whether the PR is draft or ready, review cycles
+and update the PR body if the review cycles changed its content. Then delete the staging
+folder.
+State: client and version, issue and PR links, whether the PR is draft or ready, whether it says
+`Closes` or `Refs`, every source not fetched or not reconciled (or "none"), review cycles
 used, fixes (with commits), refutations, deferrals, and the merge-readiness result with
 anything unverified.
