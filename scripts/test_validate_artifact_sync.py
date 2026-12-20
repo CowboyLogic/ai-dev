@@ -1025,6 +1025,10 @@ class StandardTest(unittest.TestCase):
         self.map_skills_to_a_section("# skills\n\n    ## Skills and plugins\n")
         self.assert_fails_with(f"{DEMO} is missing topic:skills")
 
+    def test_a_heading_with_closing_hashes_counts(self) -> None:
+        self.map_skills_to_a_section("# skills\n\n## Skills and plugins ##\n")
+        self.assert_passes()
+
     def test_a_mapping_without_a_heading_needs_only_the_file(self) -> None:
         self.write(f"skills/{DEMO}/references/skills.md", "")
         self.assert_passes()
