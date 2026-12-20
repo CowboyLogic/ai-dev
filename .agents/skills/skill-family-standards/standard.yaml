@@ -70,9 +70,75 @@ families:
     script_roles: [validator]
 
 # Per-skill maps: topic or required file -> file(s) in the skill, script role -> script.
-skills: {}
+skills:
+  client-config-claudecode:
+    topics:
+      config-schema: references/settings-schema.md
+      permissions: references/permissions.md
+      hooks: references/hooks.md
+      mcp: references/mcp.md
+    scripts:
+      show-config: scripts/show-settings.py
+      validator: scripts/validate-settings.py
+      fetch: scripts/update-references.py
+
+  client-config-codex:
+    topics:
+      config-schema: references/config-schema.md
+      permissions: references/permissions.md
+      hooks: references/hooks.md
+      mcp: references/mcp.md
+      skills: references/skills.md
+      agents-plugins: references/agents-plugins.md
+      instructions: references/instructions.md
+      cli-commands: references/cli-commands.md
+    scripts:
+      show-config: scripts/show-config.py
+      fetch: scripts/update-references.py
+
+  client-config-copilotcli:
+    topics:
+      config-schema: references/config-schema.md
+      permissions: references/permissions.md
+      hooks: references/hooks.md
+      mcp: references/mcp.md
+      skills: references/skills.md
+      agents-plugins: references/agents-plugins.md
+      instructions: references/instructions.md
+      cli-commands: references/cli-commands.md
+    scripts:
+      show-config: scripts/show-config.py
+      fetch: scripts/update-references.py
+
+  # OpenCode keeps a V1 and a V2 reference for most topics; both are listed, so losing
+  # either fails.
+  client-config-opencode:
+    topics:
+      config-schema: [references/v2/config-schema.md, references/config-schema.md]
+      permissions: [references/v2/permissions.md, references/permissions.md]
+      hooks: references/v2/plugins.md
+      mcp: [references/v2/mcp.md, references/mcp.md]
+      skills: [references/v2/config-schema.md, references/config-schema.md]
+      agents-plugins:
+        - references/v2/agents.md
+        - references/v2/plugins.md
+        - references/agents.md
+      instructions: [references/v2/config-schema.md, references/config-schema.md]
+    scripts:
+      show-config: scripts/show-config.py
+      fetch: scripts/update-references.py
 
 exceptions:
+  - {skill: client-config-claudecode, requirement: "topic:skills", known_gap: 194}
+  - {skill: client-config-claudecode, requirement: "topic:agents-plugins", known_gap: 194}
+  - {skill: client-config-claudecode, requirement: "topic:instructions", known_gap: 194}
+  - {skill: client-config-claudecode, requirement: "topic:cli-commands", known_gap: 194}
+  - {skill: client-config-codex, requirement: "script:validator", known_gap: 195}
+  - {skill: client-config-codex, requirement: "evals", known_gap: 195}
+  - {skill: client-config-copilotcli, requirement: "script:validator", known_gap: 196}
+  - {skill: client-config-copilotcli, requirement: "evals", known_gap: 196}
+  - {skill: client-config-opencode, requirement: "script:validator", known_gap: 197}
+  - {skill: client-config-opencode, requirement: "topic:cli-commands", known_gap: 197}
   - {skill: agent-creator-claudecode, requirement: "file:sources.json", known_gap: 183}
   - {skill: agent-creator-codex, requirement: "file:sources.json", known_gap: 183}
   - {skill: agent-creator-copilot, requirement: "file:sources.json", known_gap: 183}
