@@ -46,7 +46,8 @@ MANIFEST_NAME = "sources.json"
 DOCS_HOST = "docs.github.com"
 DOCS_ARTICLE_API = "https://docs.github.com/api/article/body?pathname="
 GITHUB_API = "https://api.github.com"
-PER_PAGE = 100
+# GitHub times out (HTTP 504) on 100 releases of a repository with many assets.
+PER_PAGE = 30
 TIMEOUT = 30
 USER_AGENT = "Mozilla/5.0 (compatible; client-config-updater/1.0)"
 

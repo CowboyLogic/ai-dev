@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "index": "https://code.claude.com/docs/llms.txt",
+  "release_notes": {
+    "default": {
+      "type": "changelog",
+      "url": "https://raw.githubusercontent.com/anthropics/claude-code/main/CHANGELOG.md",
+      "heading_regex": "^## (?P<version>\\d+\\.\\d+\\.\\d+)\\s*$"
+    }
+  },
+  "references": {
+    "references/settings-schema.md": {
+      "covers": "Every settings.json key with scope/type/default (settings-reference), settings files and precedence (settings), managed delivery and managed-only keys (managed-settings), subagent file locations (sub-agents), which env variables project, local or every settings file ignore (env-vars). Sections to extract: Settings index and per-category key entries; Deprecated and removed keys (Warning blocks); Global config settings; Settings files and who they affect; Settings precedence and exceptions to managed precedence; How Claude Code combines managed sources; Keys only a managed source can set; Subagent scope table; Variables Claude Code ignores in env (settings-reference) and the per-variable scope notes in env-vars",
+      "urls": [
+        "https://code.claude.com/docs/en/settings-reference.md",
+        "https://code.claude.com/docs/en/settings.md",
+        "https://code.claude.com/docs/en/managed-settings.md",
+        "https://code.claude.com/docs/en/sub-agents.md",
+        "https://code.claude.com/docs/en/env-vars.md"
+      ]
+    },
+    "references/permissions.md": {
+      "covers": "Permission rule syntax, tool-specific rules (Bash wildcards, Read/Edit paths, WebFetch domains, MCP, Agent, Skill, PowerShell, Cd), working directories, workspace trust, permission modes, actions no mode auto-approves, critical paths. Sections to extract: Manage permissions; Permission modes; Permission rule syntax; Tool-specific permission rules; Working directories; Managed settings; Project allow rules and workspace trust; Actions no mode auto-approves; Critical paths",
+      "urls": [
+        "https://code.claude.com/docs/en/permissions.md",
+        "https://code.claude.com/docs/en/permission-modes.md",
+        "https://code.claude.com/docs/en/skills.md"
+      ]
+    },
+    "references/hooks.md": {
+      "covers": "All hook events, matcher patterns, handler types (command/http/mcp_tool/prompt/agent) and fields, JSON input/output, exit codes, decision control. Sections to extract: Hook lifecycle event table; Hook locations; Matcher patterns; Hook handler fields; Exit code 2 behavior per event; JSON output and decision control; Prompt-based hooks response schema",
+      "urls": [
+        "https://code.claude.com/docs/en/hooks.md"
+      ]
+    },
+    "references/mcp.md": {
+      "covers": "MCP installation scopes and file locations, transport types (stdio/http/sse/ws), per-server fields, env var expansion, MCP-related settings, managed MCP configuration. Sections to extract: Installing MCP servers; MCP installation scopes; Environment variable expansion; Authenticate with remote MCP servers; Use MCP servers from claude.ai; Require approval for a specific tool",
+      "urls": [
+        "https://code.claude.com/docs/en/mcp.md",
+        "https://code.claude.com/docs/en/managed-mcp.md"
+      ]
+    }
+  },
+  "authored": {}
+}

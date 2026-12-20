@@ -1,41 +1,55 @@
 {
-  "_comment": "Source URLs for this skill's reference files. Run scripts/update-references.py to refresh. references/*.md cover V1; references/v2/*.md cover native V2.",
+  "schema_version": 1,
   "index": "https://opencode.ai/docs/config",
-  "schema_urls": {
-    "main": "https://opencode.ai/config.json",
-    "tui": "https://opencode.ai/tui.json",
-    "cli_v2": "https://opencode.ai/v2/cli.json"
+  "release_notes": {
+    "v1": {
+      "type": "github-releases",
+      "repo": "anomalyco/opencode",
+      "tag_prefix": "v"
+    },
+    "v2": {
+      "type": "changelog",
+      "url": "https://raw.githubusercontent.com/anomalyco/opencode/v{to}/CHANGELOG.md",
+      "heading_regex": "^## v(?P<version>\\d+\\.\\d+\\.\\d+) — \\d{4}-\\d{2}-\\d{2}\\s*$"
+    }
   },
   "references": {
     "references/providers.md": {
-      "urls": ["https://opencode.ai/docs/providers"],
-      "covers": "V1: provider config, model syntax, authentication, Anthropic/OpenAI/Bedrock/Vertex/Ollama setup, apiKey format, provider options"
+      "covers": "V1: provider config, model syntax, authentication, Anthropic/OpenAI/Bedrock/Vertex/Ollama setup, apiKey format, provider options",
+      "urls": [
+        "https://opencode.ai/docs/providers"
+      ]
     },
     "references/mcp.md": {
-      "urls": ["https://opencode.ai/docs/mcp-servers"],
-      "covers": "V1: mcp config structure, local/remote transport types, OAuth, environment variables, CLI commands"
+      "covers": "V1: mcp config structure, local/remote transport types, OAuth, environment variables, CLI commands",
+      "urls": [
+        "https://opencode.ai/docs/mcp-servers"
+      ]
     },
     "references/agents.md": {
-      "urls": ["https://opencode.ai/docs/agents"],
-      "covers": "V1: built-in agents (build/plan/general/explore/scout), custom agent fields, markdown file format, bash glob permissions"
+      "covers": "V1: built-in agents (build/plan/general/explore/scout), custom agent fields, markdown file format, bash glob permissions",
+      "urls": [
+        "https://opencode.ai/docs/agents"
+      ]
     },
     "references/permissions.md": {
+      "covers": "V1: permission actions (ask/allow/deny), all tool types, bash glob patterns, defaults, global vs per-agent permissions",
       "urls": [
         "https://opencode.ai/docs/permissions",
         "https://opencode.ai/config.json"
-      ],
-      "covers": "V1: permission actions (ask/allow/deny), all tool types, bash glob patterns, defaults, global vs per-agent permissions"
+      ]
     },
     "references/tui.md": {
+      "covers": "V1: tui.json structure, all keybind actions, theme configuration, mouse/scroll/diff/cursor/attention settings",
       "urls": [
         "https://opencode.ai/docs/tui",
         "https://opencode.ai/tui.json",
         "https://opencode.ai/docs/keybinds",
         "https://opencode.ai/docs/themes"
-      ],
-      "covers": "V1: tui.json structure, all keybind actions, theme configuration, mouse/scroll/diff/cursor/attention settings"
+      ]
     },
     "references/config-schema.md": {
+      "covers": "V1: full opencode.json schema — top-level fields, server, commands, instructions, formatters, LSP, compaction, skills, plugins, policies, watcher, managed settings",
       "urls": [
         "https://opencode.ai/docs/config",
         "https://opencode.ai/config.json",
@@ -46,10 +60,10 @@
         "https://opencode.ai/docs/skills",
         "https://opencode.ai/docs/plugins",
         "https://opencode.ai/docs/policies"
-      ],
-      "covers": "V1: full opencode.json schema — top-level fields, server, commands, instructions, formatters, LSP, compaction, skills, plugins, policies, watcher, managed settings"
+      ]
     },
     "references/v2/config-schema.md": {
+      "covers": "V2: config locations/precedence (system directory, macOS managed preferences), all top-level fields, ignored V1 fields, commands, skills, formatters, compaction (percentage buffer), media, websearch, warming, references, worktree, instructions (loaded), variable substitution, experimental settings, service env, background service and remote pairing, pinned v2.6.6 config schema source (top-level `timezone` and `automations`, `compaction.background`, experimental keys including the 29-key registry, feature-flag registry with opt-in-only and local-only flags, flag resolver, automation schema), `CLAUDE.md` instruction fallback",
       "urls": [
         "https://opencode.ai/v2/docs/config/",
         "https://opencode.ai/v2/docs/cli/",
@@ -74,30 +88,32 @@
         "https://raw.githubusercontent.com/anomalyco/opencode/v2.6.6/packages/schema/src/config/compaction.ts",
         "https://raw.githubusercontent.com/anomalyco/opencode/v2.6.6/packages/core/src/flag/resolve.ts",
         "https://raw.githubusercontent.com/anomalyco/opencode/v2.6.6/packages/schema/src/automation.ts"
-      ],
-      "covers": "V2: config locations/precedence (system directory, macOS managed preferences), all top-level fields, ignored V1 fields, commands, skills, formatters, compaction (percentage buffer), media, websearch, warming, references, worktree, instructions (loaded), variable substitution, experimental settings, service env, background service and remote pairing, pinned v2.6.6 config schema source (top-level `timezone` and `automations`, `compaction.background`, experimental keys including the 29-key registry, feature-flag registry with opt-in-only and local-only flags, flag resolver, automation schema), `CLAUDE.md` instruction fallback"
+      ]
     },
     "references/v2/permissions.md": {
+      "covers": "V2: ordered permissions rules, actions/resources, defaults (external_directory allowed), approvals, policies (provider.use, tool.use, integration.connect, integration.use, mcp.use, skill.use, plugin.use, websearch.use; experimental.policies is the deprecated location), policy precedence, pinned v2.6.6 policy schema (experimental.tool.auto, experimental.permission.save and experimental.server.pair actions; exact-source plugin.use matching), Windows registry managed config",
       "urls": [
         "https://opencode.ai/v2/docs/permissions/",
         "https://opencode.ai/v2/docs/policies/",
         "https://opencode.ai/v2/docs/tools/",
         "https://raw.githubusercontent.com/anomalyco/opencode/v2.6.6/packages/schema/src/config/policy.ts"
-      ],
-      "covers": "V2: ordered permissions rules, actions/resources, defaults (external_directory allowed), approvals, policies (provider.use, tool.use, integration.connect, integration.use, mcp.use, skill.use, plugin.use, websearch.use; experimental.policies is the deprecated location), policy precedence, pinned v2.6.6 policy schema (experimental.tool.auto, experimental.permission.save and experimental.server.pair actions; exact-source plugin.use matching), Windows registry managed config"
+      ]
     },
     "references/v2/agents.md": {
-      "urls": ["https://opencode.ai/v2/docs/agents/"],
-      "covers": "V2: built-in agents, agents map and markdown format, fields (system, permissions, request, disabled), default agent, subagent control"
+      "covers": "V2: built-in agents, agents map and markdown format, fields (system, permissions, request, disabled), default agent, subagent control",
+      "urls": [
+        "https://opencode.ai/v2/docs/agents/"
+      ]
     },
     "references/v2/mcp.md": {
+      "covers": "V2: mcp.servers, local/remote fields, snake_case OAuth and client registration (pre-registered, CIMD, DCR), timeout object, protocol (default from the pinned v2.6.6 schema), Code Mode, resources, server instructions, input requests, tool naming, CLI",
       "urls": [
         "https://opencode.ai/v2/docs/mcp-servers/",
         "https://raw.githubusercontent.com/anomalyco/opencode/v2.6.6/packages/schema/src/mcp.ts"
-      ],
-      "covers": "V2: mcp.servers, local/remote fields, snake_case OAuth and client registration (pre-registered, CIMD, DCR), timeout object, protocol (default from the pinned v2.6.6 schema), Code Mode, resources, server instructions, input requests, tool naming, CLI"
+      ]
     },
     "references/v2/providers.md": {
+      "covers": "V2: providers map, packages, settings/headers/body, models and variants array, capabilities.reasoning, compatibility and prompt caching, request encoding, model references, ChatGPT sign-in and Claude Agent, Bedrock/Vertex/Azure/Copilot/local runtimes, company sign-in identities and AI gateways (LiteLLM, Kong, Portkey, Bifrost, discovery), credential storage, pinned v2.6.6 model and compatibility schema (model type list, requireSignature, supportsSystemUpdates, `discovery` and `realtime`)",
       "urls": [
         "https://opencode.ai/v2/docs/providers/",
         "https://opencode.ai/v2/docs/models/",
@@ -107,10 +123,10 @@
         "https://raw.githubusercontent.com/anomalyco/opencode/v2.6.6/packages/schema/src/config/model.ts",
         "https://raw.githubusercontent.com/anomalyco/opencode/v2.6.6/packages/schema/src/model-compatibility.ts",
         "https://raw.githubusercontent.com/anomalyco/opencode/v2.6.6/packages/schema/src/model.ts"
-      ],
-      "covers": "V2: providers map, packages, settings/headers/body, models and variants array, capabilities.reasoning, compatibility and prompt caching, request encoding, model references, ChatGPT sign-in and Claude Agent, Bedrock/Vertex/Azure/Copilot/local runtimes, company sign-in identities and AI gateways (LiteLLM, Kong, Portkey, Bifrost, discovery), credential storage, pinned v2.6.6 model and compatibility schema (model type list, requireSignature, supportsSystemUpdates, `discovery` and `realtime`)"
+      ]
     },
     "references/v2/cli.md": {
+      "covers": "V2: global cli.json settings, keybind IDs, theme selection and V2 theme format, CLI-only plugins, tui.json migration",
       "urls": [
         "https://opencode.ai/v2/docs/cli/config/",
         "https://opencode.ai/v2/docs/cli/keybinds/",
@@ -118,10 +134,10 @@
         "https://opencode.ai/v2/docs/themes/",
         "https://opencode.ai/v2/docs/cli/plugins/",
         "https://opencode.ai/v2/cli.json"
-      ],
-      "covers": "V2: global cli.json settings, keybind IDs, theme selection and V2 theme format, CLI-only plugins, tui.json migration"
+      ]
     },
     "references/v2/plugins.md": {
+      "covers": "V2: plugins config and discovery (directory-only local paths), enable/disable directives, plugin CLI, desktop (GUI) plugins, Plugin.define API, V1 hook mapping",
       "urls": [
         "https://opencode.ai/v2/docs/plugins/",
         "https://opencode.ai/v2/docs/build/plugins/",
@@ -129,12 +145,14 @@
         "https://opencode.ai/v2/docs/build/plugins/gui/",
         "https://opencode.ai/v2/docs/build/plugins/effect/",
         "https://opencode.ai/v2/docs/build/plugins/migrate-v1/"
-      ],
-      "covers": "V2: plugins config and discovery (directory-only local paths), enable/disable directives, plugin CLI, desktop (GUI) plugins, Plugin.define API, V1 hook mapping"
+      ]
     },
     "references/v2/migration.md": {
-      "urls": ["https://opencode.ai/v2/docs/migrate-v1/"],
-      "covers": "V1 to V2: breaking changes, mixing rules, field renames for permissions/agents/commands/MCP/compaction/providers/models, file locations, server authentication"
+      "covers": "V1 to V2: breaking changes, mixing rules, field renames for permissions/agents/commands/MCP/compaction/providers/models, file locations, server authentication",
+      "urls": [
+        "https://opencode.ai/v2/docs/migrate-v1/"
+      ]
     }
-  }
+  },
+  "authored": {}
 }

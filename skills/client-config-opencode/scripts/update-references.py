@@ -1,123 +1,768 @@
 #!/usr/bin/env python3
-"""Fetch latest upstream docs for client-config-opencode skill self-update.
+"""Fetch a client-config skill's upstream sources and track what has been reconciled.
 
-Usage:
-    python scripts/update-references.py
+The canonical copy is ``scripts/update_references.py`` in CowboyLogic/ai-dev. Each
+``skills/client-config-*/scripts/update-references.py`` is a byte-identical copy of it, so
+edit the canonical file and copy it over. Standard library only, Python 3.10 or later.
 
-Fetches all URLs listed in sources.json and saves raw content to _fetched/
-staging directory. Claude then reviews diffs and rewrites reference files.
+Commands (the manifest is ``sources.json`` in the skill folder):
+
+    update-references.py fetch [--ref references/<file>.md]
+    update-references.py release-notes --line <name> --from <version> --to <version>
+    update-references.py reconcile (--url <url>... | --ref references/<file>.md...)
+    update-references.py report
+
+``fetch`` stages every source and writes a coverage report. It records only what was
+fetched: a source stays unreconciled until ``reconcile`` says its references have been
+checked against it. A fetch with any failed URL keeps nothing and records nothing.
+
+``release-notes`` stages the raw notes of every stable version after ``--from`` up to and
+including ``--to``. It fails rather than falling back to a summary.
+
+Set ``GITHUB_TOKEN`` to raise the GitHub API rate limit. Exit codes: 0 success, 1 a fetch
+or reconcile failure, 2 a usage or manifest error.
 """
 
+from __future__ import annotations
+
+import argparse
+import hashlib
+import http.client
 import json
+import os
+import re
+import shutil
 import sys
-import urllib.request
 import urllib.error
+import urllib.parse
+import urllib.request
 from datetime import datetime, timezone
-from pathlib import Path
+from html.parser import HTMLParser
+from pathlib import Path, PurePosixPath
 
-SKILL_DIR = Path(__file__).parent.parent
-SOURCES_FILE = SKILL_DIR / "sources.json"
-FETCHED_DIR = SKILL_DIR / "_fetched"
+SCHEMA_VERSION = 1
+MANIFEST_NAME = "sources.json"
 
+DOCS_HOST = "docs.github.com"
+DOCS_ARTICLE_API = "https://docs.github.com/api/article/body?pathname="
+GITHUB_API = "https://api.github.com"
+# GitHub times out (HTTP 504) on 100 releases of a repository with many assets.
+PER_PAGE = 30
+TIMEOUT = 30
+USER_AGENT = "Mozilla/5.0 (compatible; client-config-updater/1.0)"
 
-def fetch_url(url: str) -> str:
-    """Fetch a URL and return content as string."""
-    req = urllib.request.Request(
-        url,
-        headers={"User-Agent": "opencode-skill-updater/1.0"},
-    )
-    with urllib.request.urlopen(req, timeout=30) as resp:
-        raw = resp.read()
-        encoding = resp.headers.get_content_charset() or "utf-8"
-        return raw.decode(encoding, errors="replace")
-
-
-def sanitize_filename(url: str) -> str:
-    """Convert URL to safe filename."""
-    name = url.replace("https://", "").replace("http://", "")
-    for ch in "/:.?=&":
-        name = name.replace(ch, "_")
-    return name.strip("_") + ".txt"
+DOC_TYPES = ("text/markdown", "text/x-markdown", "text/plain", "application/json")
+HTML_TYPES = ("text/html",)
+STATUSES = ("failed", "new", "changed", "unchanged")
 
 
-def main():
-    if not SOURCES_FILE.exists():
-        print(f"ERROR: sources.json not found at {SOURCES_FILE}")
-        return 1
+class ManifestError(Exception):
+    """A usage or manifest problem: exit code 2."""
 
-    with open(SOURCES_FILE, encoding="utf-8") as f:
-        sources = json.load(f)
 
-    FETCHED_DIR.mkdir(exist_ok=True)
+class FetchError(Exception):
+    """A source could not be fetched or used: exit code 1."""
 
-    timestamp = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-    manifest = {"fetched_at": timestamp, "files": {}}
 
-    # Collect all unique URLs
-    urls_to_fetch: dict[str, list[str]] = {}  # url -> list of reference files that use it
+# -- HTTP ---------------------------------------------------------------------
 
-    # Index URL
-    index_url = sources.get("index")
-    if index_url:
-        urls_to_fetch.setdefault(index_url, []).append("index")
 
-    # Schema URLs
-    for key, url in sources.get("schema_urls", {}).items():
-        urls_to_fetch.setdefault(url, []).append(f"schema:{key}")
+class _Redirects(urllib.request.HTTPRedirectHandler):
+    """Also follow 308, which Python 3.10 does not."""
 
-    # Reference file URLs
-    for ref_file, ref_info in sources.get("references", {}).items():
-        for url in ref_info.get("urls", []):
-            urls_to_fetch.setdefault(url, []).append(ref_file)
+    http_error_308 = urllib.request.HTTPRedirectHandler.http_error_302
 
-    print(f"Fetching {len(urls_to_fetch)} URL(s) to {FETCHED_DIR}/")
-    print()
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return super().redirect_request(
+            req, fp, 307 if code == 308 else code, msg, headers, newurl
+        )
 
-    errors = []
-    for url, used_by in sorted(urls_to_fetch.items()):
-        fname = sanitize_filename(url)
-        out_path = FETCHED_DIR / fname
-        print(f"  Fetching: {url}")
-        print(f"    Used by: {', '.join(used_by)}")
+
+def open_url(url: str, headers: dict, secret_headers: dict | None = None) -> tuple[str, str, bytes]:
+    """GET a URL and return its final URL, Content-Type and body."""
+    request = urllib.request.Request(url, headers=headers)
+    for name, value in (secret_headers or {}).items():
+        # Unredirected headers are not copied to a redirect target.
+        request.add_unredirected_header(name, value)
+    with urllib.request.build_opener(_Redirects).open(request, timeout=TIMEOUT) as response:
+        return response.geturl(), response.headers.get("Content-Type", ""), response.read()
+
+
+def redact(text: str) -> str:
+    token = os.environ.get("GITHUB_TOKEN")
+    return text.replace(token, "***") if token else text
+
+
+def request(
+    url: str, accept: str = "text/markdown", secret_headers: dict | None = None
+) -> tuple[str, str, bytes]:
+    """``open_url`` with every failure turned into a FetchError naming the host."""
+    host = urllib.parse.urlsplit(url).netloc
+    headers = {"User-Agent": USER_AGENT, "Accept": accept}
+    try:
+        final_url, content_type, body = open_url(url, headers, secret_headers)
+    except urllib.error.HTTPError as error:
         try:
-            content = fetch_url(url)
-            out_path.write_text(content, encoding="utf-8")
-            size = len(content)
-            print(f"    Saved {size:,} chars -> {out_path.name}")
-            manifest["files"][fname] = {
-                "url": url,
-                "used_by": used_by,
-                "size": size,
-            }
-        except urllib.error.HTTPError as e:
-            msg = f"HTTP {e.code}: {url}"
-            print(f"    ERROR: {msg}")
-            if out_path.exists():
-                out_path.unlink()
-            errors.append(msg)
-        except Exception as e:
-            msg = f"{e}: {url}"
-            print(f"    ERROR: {msg}")
-            if out_path.exists():
-                out_path.unlink()
-            errors.append(msg)
-        print()
+            detail = " ".join(error.read(300).decode("utf-8", errors="replace").split())
+        except (OSError, http.client.HTTPException):
+            detail = ""
+        message = f"HTTP {error.code} {error.reason} from {host} for {url}"
+        raise FetchError(redact(f"{message}: {detail}" if detail else message)) from None
+    except (OSError, ValueError, http.client.HTTPException) as error:
+        reason = getattr(error, "reason", error)
+        raise FetchError(redact(f"cannot fetch from {host}: {url}: {reason}")) from None
+    return final_url, content_type, body
 
-    # Write manifest
-    manifest_path = FETCHED_DIR / "manifest.json"
-    manifest_path.write_text(json.dumps(manifest, indent=2), encoding="utf-8")
-    print(f"Manifest written: {manifest_path}")
 
-    if errors:
-        print(f"\n{len(errors)} error(s):")
-        for e in errors:
-            print(f"  - {e}")
-        return 1
+def media_type(content_type: str) -> str:
+    return content_type.split(";")[0].strip().lower()
+
+
+def require_type(url: str, content_type: str, accepted: tuple[str, ...]) -> str:
+    media = media_type(content_type)
+    if media not in accepted:
+        raise FetchError(
+            f"{url}: unacceptable content type {media or '(none)'!r}; "
+            f"expected one of {', '.join(accepted)}"
+        )
+    return media
+
+
+def decode(url: str, body: bytes) -> str:
+    try:
+        return body.decode("utf-8-sig")
+    except UnicodeDecodeError as error:
+        raise FetchError(f"{url}: body is not UTF-8 ({error})") from None
+
+
+def to_fetch_url(url: str) -> str:
+    """Map a docs.github.com page to the docs article API, which returns Markdown."""
+    parsed = urllib.parse.urlsplit(url)
+    if parsed.netloc == DOCS_HOST and not parsed.path.startswith("/api/"):
+        return DOCS_ARTICLE_API + urllib.parse.quote(parsed.path, safe="/")
+    return url
+
+
+# -- hashing and staging names ------------------------------------------------
+
+
+def normalize(text: str, is_json: bool = False) -> str:
+    """The form a body is hashed in, so that cosmetic differences do not count."""
+    if is_json:
+        return json.dumps(json.loads(text), sort_keys=True, separators=(",", ":"))
+    lines = [line.rstrip() for line in text.replace("\r\n", "\n").split("\n")]
+    while lines and not lines[0]:
+        lines.pop(0)
+    while lines and not lines[-1]:
+        lines.pop()
+    return "\n".join(lines)
+
+
+def digest(text: str) -> str:
+    return hashlib.sha256(text.encode("utf-8", errors="surrogatepass")).hexdigest()
+
+
+def staged_name(url: str, is_json: bool = False) -> str:
+    """A file name unique to the URL: host, path and a short hash of the whole URL."""
+    parsed = urllib.parse.urlsplit(url)
+    stem = parsed.netloc + parsed.path
+    suffix = PurePosixPath(parsed.path).suffix.lower()
+    if suffix in (".md", ".json", ".ts", ".txt"):
+        stem = stem[: -len(suffix)]
     else:
-        print(f"\nAll {len(urls_to_fetch)} URLs fetched successfully.")
-        print("\nNext step: Review diffs between _fetched/ content and references/,")
-        print("then rewrite any reference files that contain stale information.")
-        return 0
+        suffix = ".json" if is_json else ".md"
+    slug = re.sub(r"[^A-Za-z0-9._-]+", "_", stem).strip("._-")[:120] or "source"
+    return f"{slug}-{digest(url)[:8]}{suffix}"
+
+
+def staging_dir(skill_root: Path) -> Path:
+    """``<repo>/.agent-output/<skill>/_fetched`` in a checkout, else inside the skill."""
+    for folder in (skill_root, *skill_root.parents):
+        if (folder / ".git").exists():
+            return folder / ".agent-output" / skill_root.name / "_fetched"
+    return skill_root / "_fetched"
+
+
+def today() -> str:
+    return datetime.now(timezone.utc).date().isoformat()
+
+
+# -- manifest -----------------------------------------------------------------
+
+
+def _is_web_url(value: object) -> bool:
+    return isinstance(value, str) and value.startswith(("https://", "http://"))
+
+
+def load_manifest(path: Path) -> dict:
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        raise ManifestError(f"no manifest at {path}") from None
+    except (OSError, ValueError) as error:
+        raise ManifestError(f"cannot read {path}: {error}") from None
+
+    def need(ok: bool, message: str) -> None:
+        if not ok:
+            raise ManifestError(f"{path}: {message}")
+
+    need(isinstance(data, dict), "top level must be an object")
+    need(
+        data.get("schema_version") == SCHEMA_VERSION,
+        f"schema_version must be {SCHEMA_VERSION}",
+    )
+    need(_is_web_url(data.get("index")), "index must be an http(s) URL")
+    for key in ("release_notes", "references", "authored"):
+        need(isinstance(data.get(key), dict), f"{key} must be an object")
+    for name, entry in data["references"].items():
+        need(isinstance(entry, dict), f"references[{name!r}] must be an object")
+        urls = entry.get("urls")
+        need(
+            isinstance(urls, list) and bool(urls) and all(_is_web_url(u) for u in urls),
+            f"references[{name!r}].urls must be a non-empty list of http(s) URLs",
+        )
+    state = data.get("state", {})
+    need(isinstance(state, dict), "state must be an object")
+    for url, entry in state.items():
+        need(isinstance(entry, dict), f"state[{url!r}] must be an object")
+        for key, record in entry.items():
+            need(
+                key in ("fetched", "reconciled")
+                and isinstance(record, dict)
+                and isinstance(record.get("sha256"), str),
+                f"state[{url!r}].{key} is not a fetched or reconciled record",
+            )
+    return data
+
+
+def save_manifest(path: Path, data: dict) -> None:
+    if "state" in data:
+        data["state"] = dict(sorted(data["state"].items()))
+    temporary = path.with_name(path.name + ".tmp")
+    try:
+        temporary.write_text(
+            json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
+        )
+        shutil.copymode(path, temporary)
+        os.replace(temporary, path)
+    finally:
+        temporary.unlink(missing_ok=True)
+
+
+def references_by_url(manifest: dict) -> dict[str, list[str]]:
+    """Every source URL, index first, with the reference files it feeds."""
+    urls: dict[str, list[str]] = {manifest["index"]: []}
+    for name, entry in manifest["references"].items():
+        for url in entry["urls"]:
+            feeds = urls.setdefault(url, [])
+            if name not in feeds:
+                feeds.append(name)
+    return urls
+
+
+# -- coverage -----------------------------------------------------------------
+
+
+def status_of(state: dict, fetched_sha: str | None = None) -> str:
+    reconciled = state.get("reconciled", {}).get("sha256")
+    if reconciled is None:
+        return "new"
+    fetched = fetched_sha or state.get("fetched", {}).get("sha256")
+    return "unchanged" if fetched == reconciled else "changed"
+
+
+def render_coverage(skill: str, heading: str, rows: list[dict]) -> str:
+    def cell(value: object) -> str:
+        return str(value).replace("|", r"\|") if value not in (None, "", []) else "-"
+
+    lines = [
+        f"# Coverage: {skill}",
+        "",
+        heading,
+        "",
+        "| URL | Status | Reference files | Staged file | Size (bytes) | Redirected to |",
+        "|---|---|---|---|---|---|",
+    ]
+    for row in rows:
+        feeds = list(row["references"])
+        if row["index"]:
+            feeds.insert(0, "(index)")
+        lines.append(
+            f"| {cell(row['url'])} | {row['status']} | {cell(', '.join(feeds))} | "
+            f"{cell(row['staged'])} | {cell(row['size'])} | {cell(row['final_url'])} |"
+        )
+    errors = [row for row in rows if row["error"]]
+    if errors:
+        lines += ["", "## Errors", ""]
+        lines += [f"- {row['error']}" for row in errors]
+    lines += ["", "## Counts", ""]
+    lines += [f"- {name}: {sum(row['status'] == name for row in rows)}" for name in STATUSES]
+    lines.append(f"- total: {len(rows)}")
+    lines += ["", "## Unreconciled sources", ""]
+    unreconciled = [row for row in rows if row["status"] != "unchanged"]
+    lines += [f"- {row['url']} ({row['status']})" for row in unreconciled] or ["None."]
+    return "\n".join(lines) + "\n"
+
+
+# -- fetch --------------------------------------------------------------------
+
+
+def fetch_source(url: str) -> dict:
+    target = to_fetch_url(url)
+    final_url, content_type, body = request(target)
+    media = require_type(url, content_type, DOC_TYPES)
+    text = decode(url, body)
+    if not text.strip():
+        raise FetchError(f"{url}: empty body")
+    is_json = media == "application/json"
+    looks_json = is_json or urllib.parse.urlsplit(url).path.endswith(".json")
+    try:
+        normalized = normalize(text, is_json=looks_json)
+    except ValueError as error:
+        if is_json:
+            raise FetchError(f"{url}: invalid JSON ({error})") from None
+        looks_json = False
+        normalized = normalize(text)
+    return {
+        "body": body,
+        "is_json": looks_json,
+        "sha256": digest(normalized),
+        "final_url": final_url if final_url != target else None,
+    }
+
+
+def fetch(manifest_path: Path, staging: Path, ref: str | None) -> int:
+    manifest = load_manifest(manifest_path)
+    feeds = references_by_url(manifest)
+    if ref is None:
+        urls = list(feeds)
+    elif ref in manifest["references"]:
+        urls = list(dict.fromkeys(manifest["references"][ref]["urls"]))
+    else:
+        raise ManifestError(f"unknown reference: {ref}")
+
+    sources = staging / "sources"
+    rows: list[dict] = []
+    completed = False
+    try:
+        if sources.exists():
+            shutil.rmtree(sources)
+        for name in ("coverage.json", "coverage.md"):
+            (staging / name).unlink(missing_ok=True)
+        sources.mkdir(parents=True)
+        for number, url in enumerate(urls, 1):
+            print(f"[{number}/{len(urls)}] {url}", flush=True)
+            row = {
+                "url": url,
+                "references": feeds[url],
+                "index": url == manifest["index"],
+                "staged": None,
+                "size": None,
+                "final_url": None,
+                "sha256": None,
+                "error": None,
+            }
+            try:
+                result = fetch_source(url)
+                name = staged_name(url, result["is_json"])
+                (sources / name).write_bytes(result["body"])
+            except (FetchError, OSError) as error:
+                row["error"] = str(error) if isinstance(error, FetchError) else f"{url}: {error}"
+                print(f"  FAILED: {row['error']}")
+            else:
+                row.update(
+                    staged=f"sources/{name}",
+                    size=len(result["body"]),
+                    final_url=result["final_url"],
+                    sha256=result["sha256"],
+                )
+            rows.append(row)
+
+        state = manifest.get("state", {})
+        failed = sum(1 for row in rows if row["error"])
+        for row in rows:
+            row["status"] = (
+                "failed" if row["error"] else status_of(state.get(row["url"], {}), row["sha256"])
+            )
+            if failed:
+                row["staged"] = None
+        if failed:
+            shutil.rmtree(sources)
+
+        scope = ref or "all sources"
+        outcome = (
+            f"FAILED: {failed} of {len(rows)} URL(s) failed, nothing was kept or recorded"
+            if failed
+            else f"succeeded: {len(rows)} URL(s)"
+        )
+        heading = f"Fetch of {scope} on {today()} {outcome}."
+        run = {"date": today(), "ref": ref, "ok": not failed, "sources": rows}
+        (staging / "coverage.json").write_text(json.dumps(run, indent=2) + "\n", encoding="utf-8")
+        (staging / "coverage.md").write_text(
+            render_coverage(manifest_path.resolve().parent.name, heading, rows), encoding="utf-8"
+        )
+
+        if not failed:
+            state = manifest.setdefault("state", {})
+            for row in rows:
+                state.setdefault(row["url"], {})["fetched"] = {
+                    "sha256": row["sha256"],
+                    "on": today(),
+                }
+            save_manifest(manifest_path, manifest)
+        completed = not failed
+    finally:
+        # A partial set must never be usable, whatever stopped the run.
+        if not completed:
+            shutil.rmtree(sources, ignore_errors=True)
+
+    counts = ", ".join(f"{sum(r['status'] == s for r in rows)} {s}" for s in STATUSES)
+    print(f"\n{heading}\n{counts}\nCoverage report: {staging / 'coverage.md'}")
+    return 1 if failed else 0
+
+
+# -- reconcile and report -----------------------------------------------------
+
+
+def reconcile(manifest_path: Path, urls: list[str] | None, refs: list[str] | None) -> int:
+    manifest = load_manifest(manifest_path)
+    if refs:
+        unknown_refs = [ref for ref in refs if ref not in manifest["references"]]
+        if unknown_refs:
+            raise ManifestError(f"unknown reference: {', '.join(unknown_refs)}")
+        urls = [url for ref in refs for url in manifest["references"][ref]["urls"]]
+    urls = list(dict.fromkeys(urls or []))
+    known = references_by_url(manifest)
+    state = manifest.get("state", {})
+    problems = []
+    for url in urls:
+        if url not in known:
+            problems.append(f"unknown URL: {url}")
+        elif "fetched" not in state.get(url, {}):
+            problems.append(f"no successful fetch recorded, run fetch first: {url}")
+    if problems:
+        print("\n".join(f"ERROR: {problem}" for problem in problems))
+        print("nothing was reconciled")
+        return 1
+    for url in urls:
+        state[url]["reconciled"] = {"sha256": state[url]["fetched"]["sha256"], "on": today()}
+        print(f"reconciled: {url}")
+    save_manifest(manifest_path, manifest)
+    return 0
+
+
+def report(manifest_path: Path, staging: Path) -> int:
+    manifest = load_manifest(manifest_path)
+    try:
+        run = json.loads((staging / "coverage.json").read_text(encoding="utf-8"))
+        last = {row["url"]: row for row in run["sources"]}
+        heading = f"Last staged run: {run['date']}, {'succeeded' if run['ok'] else 'FAILED'}."
+    except (OSError, ValueError, KeyError, TypeError):
+        last, heading = {}, "No staged run; statuses come from the manifest."
+    state = manifest.get("state", {})
+    rows = []
+    for url, feeds in references_by_url(manifest).items():
+        previous = last.get(url, {})
+        staged = previous.get("staged")
+        rows.append(
+            {
+                "url": url,
+                "references": feeds,
+                "index": url == manifest["index"],
+                "status": "failed" if previous.get("error") else status_of(state.get(url, {})),
+                "staged": staged if staged and (staging / staged).is_file() else None,
+                "size": previous.get("size"),
+                "final_url": previous.get("final_url"),
+                "error": previous.get("error"),
+            }
+        )
+    print(render_coverage(manifest_path.resolve().parent.name, heading, rows), end="")
+    return 0
+
+
+# -- release notes ------------------------------------------------------------
+
+
+def parse_version(text: str) -> tuple[int, ...] | None:
+    """A stable version as integers, or None for a prerelease or anything else."""
+    if re.fullmatch(r"\d+(\.\d+)*", text):
+        return tuple(int(part) for part in text.split("."))
+    return None
+
+
+class _PageText(HTMLParser):
+    """Page text as lines, each with its heading level and enclosing containers."""
+
+    VOID = frozenset("area base br col embed hr img input link meta source track wbr".split())
+    BLOCK = frozenset(
+        "address article aside blockquote br dd details div dl dt figcaption figure footer "
+        "h1 h2 h3 h4 h5 h6 header hr li main nav ol p pre section summary table tr ul".split()
+    )
+    SKIP = frozenset("script style svg template noscript title".split())
+    CONTAINERS = frozenset(("li", "article", "section"))
+
+    def __init__(self) -> None:
+        super().__init__(convert_charrefs=True)
+        self.stack: list[tuple[str, int]] = []
+        self.buffer: list[str] = []
+        self.lines: list[tuple[str, int, tuple[int, ...]]] = []
+        self.count = 0
+
+    def flush(self) -> None:
+        raw, self.buffer = "".join(self.buffer), []
+        tags = [tag for tag, _ in self.stack]
+        if "pre" in tags:
+            texts = [line.rstrip() for line in raw.strip("\n").split("\n")]
+        else:
+            texts = [" ".join(raw.split())]
+        level = next((int(t[1]) for t in reversed(tags) if re.fullmatch(r"h[1-6]", t)), 0)
+        block = next((t for t in reversed(tags) if t in self.BLOCK), "")
+        containers = tuple(n for t, n in self.stack if t in self.CONTAINERS)
+        for text in texts:
+            if text:
+                self.lines.append((f"- {text}" if block == "li" else text, level, containers))
+
+    def handle_starttag(self, tag, attrs) -> None:
+        if tag in self.BLOCK:
+            self.flush()
+        if tag == "li":  # an unclosed <li> ends where the next one in the same list starts
+            for position in range(len(self.stack) - 1, -1, -1):
+                if self.stack[position][0] in ("li", "ul", "ol"):
+                    if self.stack[position][0] == "li":
+                        del self.stack[position:]
+                    break
+        if tag not in self.VOID:
+            self.count += 1
+            self.stack.append((tag, self.count))
+
+    def handle_startendtag(self, tag, attrs) -> None:
+        if tag in self.BLOCK:
+            self.flush()
+
+    def handle_endtag(self, tag) -> None:
+        for position in range(len(self.stack) - 1, -1, -1):
+            if self.stack[position][0] == tag:
+                if any(t in self.BLOCK for t, _ in self.stack[position:]):
+                    self.flush()
+                del self.stack[position:]
+                return
+
+    def handle_data(self, data) -> None:
+        if not any(tag in self.SKIP for tag, _ in self.stack):
+            self.buffer.append(data)
+
+
+def html_sections(page: str, heading: re.Pattern) -> list[tuple[str, list[str]]]:
+    """Split a page's text at each heading line; an entry also ends with its container."""
+    parser = _PageText()
+    parser.feed(page)
+    parser.close()
+    parser.flush()
+    sections: list[tuple[str, list[str]]] = []
+    current: list[str] | None = None
+    bound: int | None = None
+    for text, level, containers in parser.lines:
+        rendered = f"{'#' * level} {text}" if level else text
+        match = heading.search(text)
+        if match:
+            current = [rendered]
+            bound = containers[-1] if containers else None
+            sections.append((match.group("version"), current))
+        elif current is not None:
+            if bound is not None and bound not in containers:
+                current = None
+            else:
+                current.append(rendered)
+    return sections
+
+
+def markdown_sections(text: str, heading: re.Pattern) -> list[tuple[str, list[str]]]:
+    """Split Markdown at each matching heading, ending also at a same or higher level one."""
+    sections: list[tuple[str, list[str]]] = []
+    current: list[str] | None = None
+    level = 0
+    fenced = False
+    for line in text.replace("\r\n", "\n").split("\n"):
+        match = heading.search(line)
+        if match:
+            current = [line]
+            level = len(line) - len(line.lstrip("#"))
+            fenced = False
+            sections.append((match.group("version"), current))
+            continue
+        if current is not None:
+            if not fenced and level and re.match(rf"#{{1,{level}}}\s", line):
+                current = None
+            else:
+                current.append(line)
+        if line.lstrip().startswith(("```", "~~~")):
+            fenced = not fenced
+    return sections
+
+
+def changelog_notes(config: dict, low: tuple, high: tuple, bounds: tuple[str, str]) -> dict:
+    url = config["url"].replace("{to}", bounds[1])
+    host = urllib.parse.urlsplit(url).netloc
+    try:
+        heading = re.compile(config["heading_regex"])
+    except re.error as error:
+        raise ManifestError(f"heading_regex does not compile: {error}") from None
+    if "version" not in heading.groupindex:
+        raise ManifestError("heading_regex needs a named 'version' group")
+
+    is_html = config["type"] == "changelog-html"
+    _, content_type, body = request(url)
+    require_type(url, content_type, HTML_TYPES if is_html else DOC_TYPES)
+    split = html_sections if is_html else markdown_sections
+    sections: dict[str, list[str]] = {}
+    for version, lines in split(decode(url, body), heading):
+        sections.setdefault(version, []).extend(lines)
+
+    for bound in bounds:
+        if bound not in sections:
+            raise FetchError(f"version {bound} not found at {host} ({url})")
+    notes = {}
+    for version, lines in sections.items():
+        number = parse_version(version)
+        if number is None or not low < number <= high:
+            continue
+        if not any(line.strip() for line in lines[1:]):
+            raise FetchError(f"version {version} has no release notes at {host} ({url})")
+        notes[version] = "\n".join(lines).rstrip() + "\n"
+    return notes
+
+
+def github_notes(config: dict, low: tuple, high: tuple, bounds: tuple[str, str]) -> dict:
+    repo, prefix = config["repo"], config["tag_prefix"]
+    host = urllib.parse.urlsplit(GITHUB_API).netloc
+    token = os.environ.get("GITHUB_TOKEN")
+    secret = {"Authorization": f"Bearer {token}"} if token else None
+    releases: dict[str, str] = {}
+    page = 1
+    while True:
+        url = f"{GITHUB_API}/repos/{repo}/releases?per_page={PER_PAGE}&page={page}"
+        _, content_type, body = request(url, "application/vnd.github+json", secret)
+        require_type(url, content_type, ("application/json",))
+        try:
+            entries = json.loads(decode(url, body))
+            if not isinstance(entries, list):
+                raise ValueError("not a list")
+            newer = False
+            for entry in entries:
+                tag = entry["tag_name"]
+                if entry.get("draft") or entry.get("prerelease") or not tag.startswith(prefix):
+                    continue
+                version = tag[len(prefix):]
+                number = parse_version(version)
+                if number is None:
+                    continue
+                releases[version] = entry.get("body") or ""
+                newer = newer or number > low
+        except (ValueError, KeyError, TypeError, AttributeError) as error:
+            raise FetchError(f"unexpected response from {host} for {url}: {error}") from None
+        # Releases are listed newest first, but patches to old lines are interleaved, so
+        # read on until a page holds nothing newer than the lower bound.
+        if len(entries) < PER_PAGE or (bounds[0] in releases and not newer):
+            break
+        page += 1
+    for bound in bounds:
+        if bound not in releases:
+            raise FetchError(f"version {bound} not found in the releases of {repo} at {host}")
+    return {v: body for v, body in releases.items() if low < parse_version(v) <= high}
+
+
+def release_notes(manifest_path: Path, staging: Path, line: str, start: str, end: str) -> int:
+    manifest = load_manifest(manifest_path)
+    config = manifest["release_notes"].get(line)
+    if config is None or not re.fullmatch(r"[A-Za-z0-9_-][A-Za-z0-9._-]*", line):
+        raise ManifestError(
+            f"unknown release line: {line} (known: {', '.join(manifest['release_notes'])})"
+        )
+    needed = {
+        "github-releases": ("repo", "tag_prefix"),
+        "changelog": ("url", "heading_regex"),
+        "changelog-html": ("url", "heading_regex"),
+    }
+    kind = config.get("type") if isinstance(config, dict) else None
+    if kind not in needed or not all(isinstance(config.get(key), str) for key in needed[kind]):
+        raise ManifestError(f"release_notes[{line!r}] is not a valid release line")
+    bounds = tuple(
+        value.removeprefix(config.get("tag_prefix") or "v").removeprefix("v")
+        for value in (start, end)
+    )
+    low, high = (parse_version(value) for value in bounds)
+    if low is None or high is None:
+        raise ManifestError(f"--from and --to must be stable versions: {start}, {end}")
+    if low > high:
+        raise ManifestError(f"--from {start} is newer than --to {end}")
+
+    folder = staging / "release-notes" / line
+    if folder.exists():
+        shutil.rmtree(folder)
+    try:
+        collect = github_notes if kind == "github-releases" else changelog_notes
+        notes = collect(config, low, high, bounds)
+        folder.mkdir(parents=True)
+        versions = sorted(notes, key=parse_version)
+        for version in versions:
+            (folder / f"{version}.md").write_bytes(notes[version].encode("utf-8"))
+        index = [f"# Release notes: {line}, after {bounds[0]} up to {bounds[1]}", ""]
+        index += [f"- [{version}]({version}.md)" for version in versions] or ["None."]
+        (folder / "index.md").write_text("\n".join(index) + "\n", encoding="utf-8")
+    except (FetchError, OSError) as error:
+        shutil.rmtree(folder, ignore_errors=True)
+        print(f"ERROR: release notes for {line}, {bounds[0]} to {bounds[1]}: {error}")
+        return 1
+    print(f"{len(versions)} version(s): {', '.join(versions) or 'none'}\nStaged in {folder}")
+    return 0
+
+
+# -- command line -------------------------------------------------------------
+
+
+def main(argv: list[str] | None = None) -> int:
+    common = argparse.ArgumentParser(add_help=False)
+    common.add_argument("--manifest", type=Path, help="for tests: another manifest")
+    common.add_argument("--staging", type=Path, help="for tests: another staging folder")
+
+    parser = argparse.ArgumentParser(
+        prog="update-references.py",
+        description="Fetch a skill's upstream sources and track reconciliation.",
+    )
+    commands = parser.add_subparsers(dest="command", required=True)
+    one = commands.add_parser("fetch", parents=[common], help="stage sources and report coverage")
+    one.add_argument("--ref", help="only one reference file's URLs")
+    notes = commands.add_parser(
+        "release-notes", parents=[common], help="stage raw release notes for a version window"
+    )
+    notes.add_argument("--line", required=True)
+    notes.add_argument("--from", dest="start", required=True, help="excluded lower bound")
+    notes.add_argument("--to", dest="end", required=True, help="included upper bound")
+    accept = commands.add_parser(
+        "reconcile", parents=[common], help="record that references match the fetched sources"
+    )
+    target = accept.add_mutually_exclusive_group(required=True)
+    target.add_argument("--url", nargs="+", action="extend")
+    target.add_argument("--ref", nargs="+", action="extend")
+    commands.add_parser("report", parents=[common], help="print the coverage report")
+    args = parser.parse_args(argv)
+
+    manifest = args.manifest or Path(__file__).resolve().parents[1] / MANIFEST_NAME
+    staging = args.staging or staging_dir(manifest.resolve().parent)
+    try:
+        if args.command == "fetch":
+            return fetch(manifest, staging, args.ref)
+        if args.command == "release-notes":
+            return release_notes(manifest, staging, args.line, args.start, args.end)
+        if args.command == "reconcile":
+            return reconcile(manifest, args.url, args.ref)
+        return report(manifest, staging)
+    except ManifestError as error:
+        print(f"ERROR: {error}", file=sys.stderr)
+        return 2
+    except OSError as error:
+        print(f"ERROR: {error}", file=sys.stderr)
+        return 1
 
 
 if __name__ == "__main__":
