@@ -145,7 +145,8 @@ command hook.
   block the operation. Only a tool that returns a blocking decision does, unless the hook sets
   `onFailure = "block"` (see the `command` table).
 - Runs synchronously, requests no approval, triggers no other hooks. `SessionStart` can fire before
-  the server is ready (it then does not block). `SessionEnd` does not support MCP tool hooks.
+  the server is ready; the hook then fails, which does not block unless it sets `onFailure = "block"`,
+  in which case session start stops (`rust-v0.177.4` source). `SessionEnd` does not support MCP tool hooks.
 
 ### Background hooks (`async: true`)
 
