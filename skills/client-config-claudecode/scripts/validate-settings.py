@@ -423,8 +423,16 @@ def validate_inference_idp_oidc(oidc):
         return
     if not isinstance(oidc.get("clientId"), str) or not oidc.get("clientId"):
         err("inferenceIdpOidc.clientId: required string")
+    for fld in ("issuer", "authorizationUrl", "tokenUrl", "scopes", "resource", "redirectHost"):
+        if fld in oidc and not isinstance(oidc[fld], str):
+            err(f"inferenceIdpOidc.{fld}: must be a string, got {oidc[fld]!r}")
     if not oidc.get("issuer") and not (oidc.get("authorizationUrl") and oidc.get("tokenUrl")):
         err("inferenceIdpOidc: set issuer, or both authorizationUrl and tokenUrl")
+    if "appendOfflineAccess" in oidc and not isinstance(oidc["appendOfflineAccess"], bool):
+        err("inferenceIdpOidc.appendOfflineAccess: must be a boolean")
+    port = oidc.get("redirectPort")
+    if port is not None and (isinstance(port, bool) or not isinstance(port, int)):
+        err("inferenceIdpOidc.redirectPort: must be a number")
     btt = oidc.get("bearerTokenType")
     if btt is not None and btt not in ("id_token", "access_token"):
         err('inferenceIdpOidc.bearerTokenType: must be "id_token" or "access_token"')
