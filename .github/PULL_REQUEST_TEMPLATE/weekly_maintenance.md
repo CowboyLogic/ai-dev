@@ -7,9 +7,10 @@
 <!--
 One short paragraph: which skills or agents were refreshed and against what. Link the
 tracking issue. Write `Closes #N` only when coverage is complete: every source of every
-skill with a `sources.json` was fetched and is reconciled (the last line under "Sources
-checked" says so). Otherwise keep `Refs #N`, so the issue stays open. Use no other closing
-keyword before the issue number, here or in a commit message.
+skill with a `sources.json` was fetched and is reconciled for each reference file it feeds
+and for the index (the last line under "Sources checked" says so). Otherwise keep `Refs #N`,
+so the issue stays open. Use no other closing keyword before the issue number, here or in a
+commit message.
 -->
 
 Refs #

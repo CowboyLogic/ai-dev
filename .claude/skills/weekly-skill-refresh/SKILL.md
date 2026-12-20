@@ -160,13 +160,14 @@ Every run produces a PR, because the verification date and basis change every ru
 
 Coverage is **complete** only when, for every skill in scope that has a `sources.json`
 (today the client-config skill), the last `fetch` was a full one (no `--ref`), every source
-was fetched (0 `failed`) and every source is reconciled (0 `new`, 0 `changed`), the index
-included. The last line of `report --format pr-table` says whether it is.
+was fetched (0 `failed`) and every mapping of every source is reconciled, to each reference
+file it feeds and to the index (0 `new`, 0 `changed`). The last line of
+`report --format pr-table` says whether it is.
 
 - Complete: the PR body says `Closes #<issue>`.
 - Otherwise: it says `Refs #<issue>`, the issue stays open, and the PR body and the final
-  report list every source that was not fetched or not reconciled. A partial refresh is
-  still worth a PR; it does not finish the issue.
+  report list every source that was not fetched or not reconciled, with the mappings still
+  pending. A partial refresh is still worth a PR; it does not finish the issue.
 
 Put no other closing keyword (`close`, `fix`, `resolve` or a variant) before the issue
 number in the PR body or a commit message: GitHub acts on it even in "does not close #12".
@@ -226,8 +227,8 @@ run:
 - **Draft state.** The PR must not be a draft unless the routine said draft.
 - **Coverage.** Merge readiness also requires complete coverage (section 5). A PR with any
   source not fetched or not reconciled is never reported ready, whatever its checks and
-  threads say: report it as unfinished and list those sources. If a review cycle reconciles
-  a source, regenerate the table and update the body's table and `Closes` or `Refs` line.
+  threads say: report it as unfinished and list those sources. If a review cycle runs
+  `reconcile`, regenerate the table and update the body's table and `Closes` or `Refs` line.
 - **Conflicts.** Check `git merge-tree --write-tree origin/main HEAD` exits 0 after
   `git fetch origin +refs/heads/main:refs/remotes/origin/main`. If it conflicts, merge
   `origin/main` into `refresh/<client>`, resolve, rerun the validators, push, and repeat
