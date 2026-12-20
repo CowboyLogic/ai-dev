@@ -857,14 +857,25 @@ def markdown_lines(text: str):
     """
     fence = language = None
     opened_at = 0
+    list_column: int | None = None  # where the current list item's content starts
     for line in text.splitlines():
         unquoted = re.sub(r"^\s{0,3}(?:>\s?)+", "", line)
-        # A fence can open on the same line as a list marker, as in "- ```bash"; its content
-        # then starts where the marker ends.
-        item = re.match(r"\s{0,3}(?:[-*+]|\d{1,9}[.)])\s+(?=`{3,}|~{3,})", unquoted) if fence is None else None
-        indent = item.end() if item else len(unquoted) - len(unquoted.lstrip(" "))
+        indent = len(unquoted) - len(unquoted.lstrip(" "))
+        if fence is None and unquoted.strip():
+            item = re.match(r"\s*(?:[-*+]|\d{1,9}[.)])\s+", unquoted)
+            if item:
+                list_column = item.end()
+            elif list_column is not None and indent < 2:
+                list_column = None
+            # A fence can open on the same line as a list marker, as in "- ```bash"; its
+            # content then starts where the marker ends.
+            if item and re.match(r"`{3,}|~{3,}", unquoted[item.end():]):
+                indent = item.end()
         marker = re.match(r"(`{3,}|~{3,})\s*(.*)$", unquoted[indent:])
-        if fence is None and marker and not ("`" in marker[1] and "`" in marker[2]):
+        # Outside a list item, a line indented four spaces or more is indented code, as in
+        # GFM, so backticks there open no fence.
+        opener_ok = indent <= 3 or (list_column is not None and indent - list_column <= 3)
+        if fence is None and marker and opener_ok and not ("`" in marker[1] and "`" in marker[2]):
             fence, language = marker[1], marker[2].split(" ")[0].lower()
             opened_at = indent
         # A closing fence may sit at most three spaces deeper than its opening fence; a deeper
@@ -904,19 +915,34 @@ def code_comment(line: str, language: str) -> str:
     return ""
 
 
+def heading(line: str, levels: str = "##") -> str | None:
+    """The text of an ATX heading of one of these levels, which GFM allows to be indented up
+    to three spaces, or None."""
+    match = re.match(rf" {{0,3}}(?:{levels}) +(.*?)\s*$", line)
+    return match[1] if match else None
+
+
+def is_section_start(line: str) -> bool:
+    return heading(line) is not None
+
+
 def section_headings(text: str) -> list[str]:
     return [
-        line[3:].strip()
+        text_
         for line, language in markdown_lines(text)
-        if language is None and line.startswith("## ")
+        if language is None and (text_ := heading(line)) is not None
     ]
 
 
-def has_section(path: Path, heading: str) -> bool:
+def has_section(path: Path, title: str) -> bool:
     """Whether a file has a level-2 or level-3 heading with exactly this text."""
     text = frontmatter_free(path.read_text(encoding="utf-8"))
+
+    def heading_of(line: str) -> str | None:
+        return heading(line, "##|###")
+
     return any(
-        language is None and re.fullmatch(rf"###? {re.escape(heading)}\s*", line)
+        language is None and heading_of(line) == title
         for line, language in markdown_lines(text)
     )
 
@@ -1038,7 +1064,7 @@ def banner_releases(skill: Path) -> list[tuple[str, str, str]]:
     head: list[str] = []
     for line, language in markdown_lines((skill / "README.md").read_text(encoding="utf-8")):
         if language is None:
-            if line.startswith("## "):
+            if is_section_start(line):
                 break
             head.append(line)
     block: list[str] = []
@@ -1080,7 +1106,7 @@ def check_basis(skill: Path) -> list[tuple[str, str, str]]:
     for line, language in markdown_lines(frontmatter_free((skill / "SKILL.md").read_text(encoding="utf-8"))):
         if language is not None:
             continue
-        in_section = in_section or line.startswith("## ")
+        in_section = in_section or is_section_start(line)
         if line.startswith("Basis:"):
             match = BASIS.fullmatch(line)
             check(
@@ -1122,7 +1148,7 @@ def check_instructions(skill: Path, releases: list[tuple[str, str, str]]) -> Non
         preamble = True
         for line, language in markdown_lines(text):
             if language is None:
-                preamble = preamble and not line.startswith("## ")
+                preamble = preamble and not is_section_start(line)
                 if reference and re.match(r"\W*Basis:", line):
                     match = BASIS.fullmatch(line)
                     if not (match and line.startswith("> ") and preamble):
