@@ -89,6 +89,6 @@ non-discriminating and should be replaced in a future iteration.
 |---|---|
 | V2 configuration | <https://opencode.ai/v2/docs/config/> |
 | V2 migration from V1 | <https://opencode.ai/v2/docs/migrate-v1/> |
-| V1 configuration | <https://opencode.ai/docs/config> |
+| V1 configuration | <https://opencode.ai/v1/docs/config/> |
 | Config schema | <https://opencode.ai/config.json> |
 | OpenCode releases | <https://github.com/anomalyco/opencode/releases> |
