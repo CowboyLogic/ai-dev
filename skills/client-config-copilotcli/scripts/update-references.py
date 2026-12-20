@@ -676,7 +676,6 @@ def github_notes(config: dict, low: tuple, high: tuple, bounds: tuple[str, str])
             entries = json.loads(decode(url, body))
             if not isinstance(entries, list):
                 raise ValueError("not a list")
-            newer = False
             for entry in entries:
                 tag = entry["tag_name"]
                 if entry.get("draft") or entry.get("prerelease") or not tag.startswith(prefix):
@@ -686,12 +685,11 @@ def github_notes(config: dict, low: tuple, high: tuple, bounds: tuple[str, str])
                 if number is None:
                     continue
                 releases[version] = entry.get("body") or ""
-                newer = newer or number > low
         except (ValueError, KeyError, TypeError, AttributeError) as error:
             raise FetchError(f"unexpected response from {host} for {url}: {error}") from None
-        # Releases are listed newest first, but patches to old lines are interleaved, so
-        # read on until a page holds nothing newer than the lower bound.
-        if len(entries) < PER_PAGE or (bounds[0] in releases and not newer):
+        # Releases are listed by creation date, and a late patch to an older line can
+        # list before a release inside the window, so only the last page ends the scan.
+        if len(entries) < PER_PAGE:
             break
         page += 1
     for bound in bounds:
