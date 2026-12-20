@@ -511,6 +511,7 @@ class _PageText(HTMLParser):
         self.lines: list[tuple[str, int, tuple[int, ...], bool]] = []
         self.count = 0
         self.bodies: set[int] = set()
+        self.links: dict[int, str] = {}
 
     def flush(self) -> None:
         raw, self.buffer = "".join(self.buffer), []
@@ -542,6 +543,12 @@ class _PageText(HTMLParser):
             self.stack.append((tag, self.count))
             if any(name == self.BODY_ATTRIBUTE for name, _ in attrs):
                 self.bodies.add(self.count)
+            href = dict(attrs).get("href") or ""
+            skipped = any(t in self.SKIP for t, _ in self.stack)
+            if tag == "a" and href.startswith(("https://", "http://")) and not skipped:
+                # Keep the link target, as the release body's Markdown had it.
+                self.buffer.append("[")
+                self.links[self.count] = href
 
     def handle_startendtag(self, tag, attrs) -> None:
         if tag in self.BLOCK:
@@ -550,6 +557,9 @@ class _PageText(HTMLParser):
     def handle_endtag(self, tag) -> None:
         for position in range(len(self.stack) - 1, -1, -1):
             if self.stack[position][0] == tag:
+                for _, number in reversed(self.stack[position:]):
+                    if number in self.links:
+                        self.buffer.append(f"]({self.links.pop(number)})")
                 if any(t in self.BLOCK for t, _ in self.stack[position:]):
                     self.flush()
                 del self.stack[position:]
