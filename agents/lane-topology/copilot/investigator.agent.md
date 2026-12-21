@@ -6,7 +6,7 @@ description: >
   firewall between the codebase and the Conductor.
 tools: ["read", "search", "execute", "edit"]
 model: gpt-6.2-sol
-modelPolicy: required
+model-policy: required
 user-invocable: false
 ---
 

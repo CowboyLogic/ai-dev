@@ -6,7 +6,7 @@ description: >
   numbered requirements (BUILD lane). Does not write code.
 tools: ["read", "edit", "search"]
 model: claude-opus-5.5
-modelPolicy: required
+model-policy: required
 user-invocable: false
 ---
 

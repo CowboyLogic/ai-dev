@@ -5,7 +5,7 @@ description: >
   decide architecture, does not review its own work. Up-ramps instead of guessing.
 tools: ["read", "edit", "execute", "search"]
 model: gpt-6.2-sol
-modelPolicy: required
+model-policy: required
 user-invocable: false
 ---
 

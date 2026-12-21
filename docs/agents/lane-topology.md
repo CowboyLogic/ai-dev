@@ -142,7 +142,7 @@ after every re-point.
 The [`copilot/`](https://github.com/CowboyLogic/ai-dev/tree/main/agents/lane-topology/copilot)
 directory mirrors the same nine agents for the GitHub Copilot CLI. It shares the
 OpenCode prompts and translates `permissions` to `tools`, `mode` to
-`user-invocable`, and model pins to bare CLI model IDs with `modelPolicy: required`.
+`user-invocable`, and model pins to bare CLI model IDs with `model-policy: required`.
 See
 [`agents/lane-topology/AGENTS.md`](https://github.com/CowboyLogic/ai-dev/blob/main/agents/lane-topology/AGENTS.md#copilot-format--synchronization)
 for the full mapping.

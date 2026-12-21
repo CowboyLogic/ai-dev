@@ -5,7 +5,7 @@ description: >
   Does not decide anything and does not touch the codebase.
 tools: ["read", "search", "web", "edit"]
 model: gpt-6-luna
-modelPolicy: required
+model-policy: required
 user-invocable: false
 ---
 

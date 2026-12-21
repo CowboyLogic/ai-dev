@@ -5,7 +5,7 @@ description: >
   implementation before writing a word about it.
 tools: ["read", "edit", "search"]
 model: gpt-6-luna
-modelPolicy: required
+model-policy: required
 user-invocable: false
 ---
 
