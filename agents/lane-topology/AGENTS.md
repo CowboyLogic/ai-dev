@@ -47,12 +47,12 @@ a bug.
 
 | File | Identifier | Model | Family | Tools | Role |
 |---|---|---|---|---|---|
-| `conductor.md` | `conductor` | `claude-sonnet-5` | Claude | read, subagent, skill, edit→ledger + `AGENTS.md`/`CLAUDE.md`, shell (scoped: git/gh) | Classify, dispatch, ledger, human interface, shipping |
+| `conductor.md` | `conductor` | `claude-sonnet-5.5` | Claude | read, subagent, skill, edit→ledger + `AGENTS.md`/`CLAUDE.md`, shell (scoped: git/gh) | Classify, dispatch, ledger, human interface, shipping |
 | `planner.md` | `planner` | `claude-opus-5.5` | Claude | read, grep, edit→`.agent-output/**` | Socratic planning, design, ADs, requirements |
-| `investigator.md` | `investigator` | `gpt-6-sol` | GPT | read, grep, shell, edit→`.agent-output/**` | Read-only comprehension and root cause |
-| `builder.md` | `builder` | `gpt-6-sol` | GPT | read, edit, shell, grep | Implementation |
+| `investigator.md` | `investigator` | `gpt-6.2-sol` | GPT | read, grep, shell, edit→`.agent-output/**` | Read-only comprehension and root cause |
+| `builder.md` | `builder` | `gpt-6.2-sol` | GPT | read, edit, shell, grep | Implementation |
 | `mechanic.md` | `mechanic` | `gpt-6-luna` | GPT | read, edit, shell | Trivial mechanical edits |
-| `verifier.md` | `verifier` | `gemini-3.8-flash` | Gemini | read, grep, shell | Cross-family review + independent execution |
+| `verifier.md` | `verifier` | `gemini-4-hydrogen` | Gemini | read, grep, shell | Cross-family review + independent execution |
 | `adversary.md` | `adversary` | `claude-opus-5.5` | Claude | read, grep, shell | Security review |
 | `scribe.md` | `scribe` | `gpt-6-luna` | GPT | read, edit, grep | Documentation |
 | `researcher.md` | `researcher` | `gpt-6-luna` | GPT | read, grep, webfetch, websearch, edit→`.agent-output/**` | External research |
@@ -280,11 +280,11 @@ Only the aliases this roster actually uses:
 
 | OpenCode `model` | Copilot `model` |
 |---|---|
-| `github-copilot/claude-sonnet-5` | `Claude Sonnet 5 (copilot)` |
+| `github-copilot/claude-sonnet-5.5` | `Claude Sonnet 5.5 (copilot)` |
 | `github-copilot/claude-opus-5.5` | `Claude Opus 5.5 (copilot)` |
-| `github-copilot/gpt-6-sol` | `GPT-6 Sol (copilot)` |
+| `github-copilot/gpt-6.2-sol` | `GPT-6.2 Sol (copilot)` |
 | `github-copilot/gpt-6-luna` | `GPT-6 Luna (copilot)` |
-| `github-copilot/gemini-3.8-flash` | `Gemini 3.8 Flash (copilot)` |
+| `github-copilot/gemini-4-hydrogen` | `Gemini 4 Hydrogen (copilot)` |
 
 ### Scoped `edit` does not port
 

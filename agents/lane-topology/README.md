@@ -132,12 +132,12 @@ cognitive job or a distinct cost tier.
 
 | Agent | Model | Job |
 |---|---|---|
-| **Conductor** | `claude-sonnet-5` | Classifies, dispatches, holds the ledger, talks to you. Nothing else. |
+| **Conductor** | `claude-sonnet-5.5` | Classifies, dispatches, holds the ledger, talks to you. Nothing else. |
 | **Planner** | `claude-opus-5.5` | Socratic planning → design → Architecture Decisions → numbered requirements |
-| **Investigator** | `gpt-6-sol` | Read-only comprehension and root-cause work |
-| **Builder** | `gpt-6-sol` | Implementation |
+| **Investigator** | `gpt-6.2-sol` | Read-only comprehension and root-cause work |
+| **Builder** | `gpt-6.2-sol` | Implementation |
 | **Mechanic** | `gpt-6-luna` | Trivial mechanical edits |
-| **Verifier** | `gemini-3.8-flash` | Cross-family review **+ runs the tests itself** |
+| **Verifier** | `gemini-4-hydrogen` | Cross-family review **+ runs the tests itself** |
 | **Adversary** | `claude-opus-5.5` | Security review, dispatched by risk band |
 | **Scribe** | `gpt-6-luna` | Documentation |
 | **Researcher** | `gpt-6-luna` | External research |
@@ -339,9 +339,9 @@ Five tiers, assigned by consequence and frequency — not by seniority.
 | Tier | Model | Who | Why |
 |---|---|---|---|
 | Heavy reasoning | `claude-opus-5.5` | Planner, Adversary | Expensive to be wrong, infrequent to run; Claude is the stronger family for planning and design |
-| Balanced reasoning | `claude-sonnet-5` | Conductor | Constant use, moderate cognitive load |
-| Coding and tracing | `gpt-6-sol` | Builder, Investigator | Long tool loops and long-context tracing — both pinned off the Verifier's family |
-| Cross-family review | `gemini-3.8-flash` | Verifier | Runs on every lane — the tier is chosen for frequency, the family for independence |
+| Balanced reasoning | `claude-sonnet-5.5` | Conductor | Constant use, moderate cognitive load |
+| Coding and tracing | `gpt-6.2-sol` | Builder, Investigator | Long tool loops and long-context tracing — both pinned off the Verifier's family |
+| Cross-family review | `gemini-4-hydrogen` | Verifier | Runs on every lane — the tier is chosen for frequency, the family for independence |
 | Fast and cheap | `gpt-6-luna` | Mechanic, Scribe, Researcher | High frequency, fully specified work |
 
 Two of these are worth calling out because they invert the obvious choice:

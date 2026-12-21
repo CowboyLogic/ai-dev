@@ -71,15 +71,15 @@ findings between agents without re-deriving them.
 <!-- artifact-sync:roster:start -->
 | Agent | Model | Role | Source |
 |---|---|---|---|
-| **Conductor** | `github-copilot/claude-sonnet-5` | Primary interactive agent | [conductor.md](https://github.com/CowboyLogic/ai-dev/blob/main/agents/lane-topology/opencode/conductor.md) |
+| **Conductor** | `github-copilot/claude-sonnet-5.5` | Primary interactive agent | [conductor.md](https://github.com/CowboyLogic/ai-dev/blob/main/agents/lane-topology/opencode/conductor.md) |
 | **Adversary** | `github-copilot/claude-opus-5.5` | Security review | [adversary.md](https://github.com/CowboyLogic/ai-dev/blob/main/agents/lane-topology/opencode/adversary.md) |
-| **Builder** | `github-copilot/gpt-6-sol` | Implementation | [builder.md](https://github.com/CowboyLogic/ai-dev/blob/main/agents/lane-topology/opencode/builder.md) |
-| **Investigator** | `github-copilot/gpt-6-sol` | Codebase comprehension and root-cause analysis | [investigator.md](https://github.com/CowboyLogic/ai-dev/blob/main/agents/lane-topology/opencode/investigator.md) |
+| **Builder** | `github-copilot/gpt-6.2-sol` | Implementation | [builder.md](https://github.com/CowboyLogic/ai-dev/blob/main/agents/lane-topology/opencode/builder.md) |
+| **Investigator** | `github-copilot/gpt-6.2-sol` | Codebase comprehension and root-cause analysis | [investigator.md](https://github.com/CowboyLogic/ai-dev/blob/main/agents/lane-topology/opencode/investigator.md) |
 | **Mechanic** | `github-copilot/gpt-6-luna` | Trivial mechanical edits — typos, version bumps, config values, formatting, comments, log lines, mechanical renames | [mechanic.md](https://github.com/CowboyLogic/ai-dev/blob/main/agents/lane-topology/opencode/mechanic.md) |
 | **Planner** | `github-copilot/claude-opus-5.5` | Socratic planning, design, and specification | [planner.md](https://github.com/CowboyLogic/ai-dev/blob/main/agents/lane-topology/opencode/planner.md) |
 | **Researcher** | `github-copilot/gpt-6-luna` | External information retrieval | [researcher.md](https://github.com/CowboyLogic/ai-dev/blob/main/agents/lane-topology/opencode/researcher.md) |
 | **Scribe** | `github-copilot/gpt-6-luna` | Documentation | [scribe.md](https://github.com/CowboyLogic/ai-dev/blob/main/agents/lane-topology/opencode/scribe.md) |
-| **Verifier** | `github-copilot/gemini-3.8-flash` | Cross-family review of every artifact and diff that leaves a lane | [verifier.md](https://github.com/CowboyLogic/ai-dev/blob/main/agents/lane-topology/opencode/verifier.md) |
+| **Verifier** | `github-copilot/gemini-4-hydrogen` | Cross-family review of every artifact and diff that leaves a lane | [verifier.md](https://github.com/CowboyLogic/ai-dev/blob/main/agents/lane-topology/opencode/verifier.md) |
 <!-- artifact-sync:roster:end -->
 
 The Conductor is the only agent you talk to and the only one with dispatch

@@ -118,5 +118,5 @@ The one real risk on a light model is uncritical source acceptance, which is why
 protocol is explicit about primary sources, dates, and versions, and why `CONFIDENCE`
 is a required field.
 
-> `gemini-3.8-flash` is an alternate pin when a different family for independent
-> fact-finding matters more than cost — it costs several times more than GPT-6 Luna.
+> Keep the Researcher pinned to GPT to preserve the Verifier's independence.
+> Gemini 4 Hydrogen is an option for independent fact-finding outside this topology.
