@@ -5,7 +5,8 @@ description: >
   modifies the working tree; writes findings only to .agent-output/. The context
   firewall between the codebase and the Conductor.
 tools: ["read", "search", "execute", "edit"]
-model: GPT-6.2 Sol (copilot)
+model: gpt-6.2-sol
+modelPolicy: required
 user-invocable: false
 ---
 

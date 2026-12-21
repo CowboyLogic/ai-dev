@@ -276,12 +276,20 @@ def render_install(
         "```bash",
         f"# Install all {len(agents)} agents",
     ]
+    if topology.name == "lane-topology":
+        lines.append('mkdir -p "$HOME/.copilot/agents"')
     for identifier, _ in ordered_agents(agents):
         file_name = pattern.replace("*", identifier)
-        lines.append(
-            f"gh copilot agent install CowboyLogic/ai-dev/agents/"
-            f"{topology.name}/copilot/{file_name}"
-        )
+        if topology.name == "lane-topology":
+            lines.append(
+                f'cp "$HOME/src/ai-dev/agents/{topology.name}/copilot/{file_name}" '
+                '"$HOME/.copilot/agents/"'
+            )
+        else:
+            lines.append(
+                f"gh copilot agent install CowboyLogic/ai-dev/agents/"
+                f"{topology.name}/copilot/{file_name}"
+            )
     lines.extend(["```", "<!-- artifact-sync:install:end -->"])
     return "\n".join(lines)
 

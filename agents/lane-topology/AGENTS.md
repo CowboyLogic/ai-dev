@@ -129,12 +129,11 @@ ever trigger it. An always-on skill has to be named at session start.
 
 ## OpenCode Discovery Notes
 
-**These agents are harness-specific and not portable.** The body is shareable across
-clients; the frontmatter is not. OpenCode's `model`, `permissions`, `mode`, and
-`hidden` properties have no equivalent in the Copilot agent schema, so a file that
-runs here will not run there with its model pin or permissions intact. Do not maintain
-a naming convention for cross-client portability that the frontmatter already makes
-impossible — but the OpenCode files must be `<identifier>.md` (see below).
+**These agents are harness-specific.** The body is shareable across clients.
+OpenCode uses provider-qualified model IDs, ordered `permissions` rules, `mode`,
+and `hidden`; the Copilot CLI uses its own model IDs and tool and invocation fields.
+Translate the frontmatter for each client. OpenCode files must be `<identifier>.md`
+(see below).
 
 **Format:** the frontmatter is native OpenCode V2 — an ordered `permissions` list of
 `{ action, resource, effect }` rules, with V2 action names (`shell`, not `bash`;
@@ -162,7 +161,7 @@ replace is kept for anyone still diagnosing a V1 install.
 |---|---|
 | `.agent.md` and `.md` both load | **V2: both load, but naming is load-bearing.** `x.agent.md` gets ID `x.agent`, so dispatch by `x` fails. Use `x.md`. (V1: both loaded as `x`.) |
 | `hidden: true` blocks agent-to-agent dispatch | **V2: True** (V2 docs: `hidden` removes the agent from the subagent catalog). Subagents ship `hidden: false`. (V1: false — it only removed the agent from user selection.) |
-| Agents are portable across clients | **False.** `model`, `permissions`, `mode`, and `hidden` have no Copilot equivalent. Bodies are shareable; frontmatter is not. |
+| Agents are portable across clients | **False.** Each client requires its own model ID and frontmatter configuration. Bodies are shareable. |
 | `default_agent` may name a subagent | **False.** It must name a `primary`-mode agent. |
 | A `general` dispatch means the roster failed to load | **False.** The roster loaded and the Conductor *chose* `general`, because no single agent covered the request. See Roster Closure. |
 | An action no permission rule mentions is withheld | **False.** V2's base policy allows every action first. See Default-Allow Is The Trap. |
@@ -174,7 +173,8 @@ replace is kept for anyone still diagnosing a V1 install.
 starts every agent from a base policy whose first rule is
 `{ action: "*", resource: "*", effect: allow }`, and agent rules are appended after it
 (source: `skills/agent-creator-opencode/references/v2/permissions.md`). Only
-`external_directory` and `.env` reads fall back to `ask`. V1 had the same trap as an
+`.env` reads have an `ask` rule in the base policy (subject to later rules);
+`external_directory` defaults to `allow`. V1 had the same trap as an
 implicit default, and the history below happened under V1 — hence its `bash` and
 `task` names.
 
@@ -243,8 +243,9 @@ speed bump, and the real control is that only the Conductor is *asked* to ship.
 
 ## Copilot Format & Synchronization
 
-`opencode/` is canonical. `copilot/` is derived from it: same nine bodies, character
-for character, with frontmatter translated per the tables below. This is the same
+`opencode/` is canonical. `copilot/` targets the GitHub Copilot CLI and is derived
+from it: same nine bodies, character for character, with frontmatter translated
+per the tables below. This is the same
 rule `agents/matrix-topology/` uses for its three formats — see that directory's
 `AGENTS.md` for the fuller version of this discipline if a `claude/` mirror is ever
 added here.
@@ -255,12 +256,17 @@ added here.
 |---|---|---|
 | `name` | *(derived from filename)* | Copilot has no `name:` requirement; the filename (`<identifier>.agent.md`) carries it. |
 | `description` | `description` | Copied verbatim. |
-| `model` | `model` | See Model Name Mapping below. |
+| `model` | `model` | Use the bare Copilot CLI model ID, without the provider prefix. |
+| — | `modelPolicy: required` | All nine agents require their authored model; unavailable models cause dispatch to fail. |
 | `permissions` | `tools` | See Tool Mapping below. |
 | `mode: primary` | *(omit `user-invocable`, defaults to shown)* | Only `conductor` is primary. |
 | `mode: subagent` | `user-invocable: false` | All eight subagents. |
 | `hidden` | *(no equivalent — omit)* | OpenCode's `hidden` controls listings, `@` discovery, and (V2) the subagent catalog; subagents ship `hidden: false`. Copilot's nearest concept, `user-invocable`, is already carrying the primary/subagent distinction above. |
-| — | `agents:` | `conductor` only — the list of the eight subagent identifiers it may dispatch. Requires `"agent"` in `conductor`'s `tools`. |
+
+The Copilot CLI exposes delegation through the `task` tool (`"agent"` alias). It
+does not support the Local VS Code `agents:` allowlist. The Conductor's Routing
+Table and closed-roster instructions govern which eight agents it may dispatch.
+The eight specialists omit the delegation tool from their `tools` lists.
 
 ### Tool mapping
 
@@ -274,17 +280,22 @@ Only the aliases this roster actually uses:
 | `grep` | `"search"` |
 | `webfetch` / `websearch` | `"web"` |
 | `subagent` | `"agent"` |
-| `skill` | *(no equivalent — omit)* |
+| `skill` | `"skill"` |
 
-### Model name mapping
+### Model ID mapping
 
 | OpenCode `model` | Copilot `model` |
 |---|---|
-| `github-copilot/claude-sonnet-5.5` | `Claude Sonnet 5.5 (copilot)` |
-| `github-copilot/claude-opus-5.5` | `Claude Opus 5.5 (copilot)` |
-| `github-copilot/gpt-6.2-sol` | `GPT-6.2 Sol (copilot)` |
-| `github-copilot/gpt-6-luna` | `GPT-6 Luna (copilot)` |
-| `github-copilot/gemini-4-hydrogen` | `Gemini 4 Hydrogen (copilot)` |
+| `github-copilot/claude-sonnet-5.5` | `claude-sonnet-5.5` |
+| `github-copilot/claude-opus-5.5` | `claude-opus-5.5` |
+| `github-copilot/gpt-6.2-sol` | `gpt-6.2-sol` |
+| `github-copilot/gpt-6-luna` | `gpt-6-luna` |
+| `github-copilot/gemini-4-hydrogen` | `gemini-4-hydrogen` |
+
+Start the CLI with `copilot --agent=conductor --model=claude-sonnet-5.5`.
+Selecting Auto for the session makes subagents inherit its resolved model,
+which breaks the cross-family review invariant. See the
+[Copilot CLI custom agents reference](https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-command-reference#custom-agents-reference).
 
 ### Scoped `edit` does not port
 
@@ -553,7 +564,7 @@ unverified and does not matter to the decision.
 - **Body change** (anything after the frontmatter `---`) → update it in both
   `opencode/<name>.md` and `copilot/<name>.agent.md`, identically. A body that
   diverges between the two is a bug.
-- **Model change** → update the `model:` field in both formats (see Model Name
+- **Model change** → update the `model:` field in both formats (see Model ID
   Mapping), then update that agent's *Model Selection Rationale* section (body — so
   update it once, in both files). If the change alters the agent's model *family*,
   check invariants 3 and 4 before proceeding.
@@ -580,7 +591,7 @@ every agent is a dispatch, a handoff, and a place for context to be lost.
    the dispatch identifier, and there is no `name:` property. Ship `hidden: false`
    (see OpenCode Discovery Notes)
 2. Copy the body verbatim to `copilot/<identifier>.agent.md`, applying the Copilot
-   frontmatter mapping above. Add it to `conductor.agent.md`'s `agents:` list
+   CLI frontmatter mapping above, including `modelPolicy: required`.
 3. Add it to the roster table above, with its model family
 4. Check invariants 3 and 4 against its model family
 5. Add it to the Conductor's routing table (body — covers both formats once synced)

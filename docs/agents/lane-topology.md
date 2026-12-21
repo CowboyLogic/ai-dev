@@ -140,31 +140,47 @@ after every re-point.
 ## Installing It: GitHub Copilot
 
 The [`copilot/`](https://github.com/CowboyLogic/ai-dev/tree/main/agents/lane-topology/copilot)
-directory mirrors the same nine agents for GitHub Copilot (VS Code and the cloud
-agent). Same prompts as the OpenCode originals — only the frontmatter is translated
-(`permission` → `tools`, `mode` → `user-invocable`, model IDs → Copilot display
-names). See
+directory mirrors the same nine agents for the GitHub Copilot CLI. It shares the
+OpenCode prompts and translates `permissions` to `tools`, `mode` to
+`user-invocable`, and model pins to bare CLI model IDs with `modelPolicy: required`.
+See
 [`agents/lane-topology/AGENTS.md`](https://github.com/CowboyLogic/ai-dev/blob/main/agents/lane-topology/AGENTS.md#copilot-format--synchronization)
 for the full mapping.
+
+From a local clone at `~/src/ai-dev`, copy the profiles into the CLI's user-level
+agent directory. For repository-specific installation, use `.github/agents/` in
+the target repository.
 
 <!-- artifact-sync:install:start -->
 ```bash
 # Install all 9 agents
-gh copilot agent install CowboyLogic/ai-dev/agents/lane-topology/copilot/conductor.agent.md
-gh copilot agent install CowboyLogic/ai-dev/agents/lane-topology/copilot/adversary.agent.md
-gh copilot agent install CowboyLogic/ai-dev/agents/lane-topology/copilot/builder.agent.md
-gh copilot agent install CowboyLogic/ai-dev/agents/lane-topology/copilot/investigator.agent.md
-gh copilot agent install CowboyLogic/ai-dev/agents/lane-topology/copilot/mechanic.agent.md
-gh copilot agent install CowboyLogic/ai-dev/agents/lane-topology/copilot/planner.agent.md
-gh copilot agent install CowboyLogic/ai-dev/agents/lane-topology/copilot/researcher.agent.md
-gh copilot agent install CowboyLogic/ai-dev/agents/lane-topology/copilot/scribe.agent.md
-gh copilot agent install CowboyLogic/ai-dev/agents/lane-topology/copilot/verifier.agent.md
+mkdir -p "$HOME/.copilot/agents"
+cp "$HOME/src/ai-dev/agents/lane-topology/copilot/conductor.agent.md" "$HOME/.copilot/agents/"
+cp "$HOME/src/ai-dev/agents/lane-topology/copilot/adversary.agent.md" "$HOME/.copilot/agents/"
+cp "$HOME/src/ai-dev/agents/lane-topology/copilot/builder.agent.md" "$HOME/.copilot/agents/"
+cp "$HOME/src/ai-dev/agents/lane-topology/copilot/investigator.agent.md" "$HOME/.copilot/agents/"
+cp "$HOME/src/ai-dev/agents/lane-topology/copilot/mechanic.agent.md" "$HOME/.copilot/agents/"
+cp "$HOME/src/ai-dev/agents/lane-topology/copilot/planner.agent.md" "$HOME/.copilot/agents/"
+cp "$HOME/src/ai-dev/agents/lane-topology/copilot/researcher.agent.md" "$HOME/.copilot/agents/"
+cp "$HOME/src/ai-dev/agents/lane-topology/copilot/scribe.agent.md" "$HOME/.copilot/agents/"
+cp "$HOME/src/ai-dev/agents/lane-topology/copilot/verifier.agent.md" "$HOME/.copilot/agents/"
 ```
 <!-- artifact-sync:install:end -->
+
+Start a session with the Conductor and its explicit model:
+
+```bash
+copilot --agent=conductor --model=claude-sonnet-5.5
+```
+
+Auto model selection makes subagents inherit the session model, so use an explicit
+model to maintain cross-family review. The CLI's `task` tool supports custom agent
+dispatch. The Conductor's prompt restricts dispatch to the Lane roster.
+See the [Copilot CLI custom agents reference](https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-command-reference#custom-agents-reference).
 
 > [!NOTE]
 > Model pins and tool permissions are per-format frontmatter, not portable prompt
 > content — installing the Copilot mirror gets you the same lane discipline and
 > review loop, translated to what Copilot's agent schema can express. Path-scoped
-> `edit` grants (Investigator and Researcher, scoped to `.agent-output/**` in
+> `edit` grants (Planner, Investigator, and Researcher, scoped to `.agent-output/**` in
 > OpenCode) do not port; see the AGENTS.md mapping linked above for the tradeoff.

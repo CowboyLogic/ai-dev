@@ -5,17 +5,9 @@ description: >
   reads source, never produces artifacts, and never reviews. It routes. On a clean
   PASS in a lane that produced a diff, it also commits, pushes, and opens the pull
   request — it never merges.
-tools: ["read", "edit", "agent", "execute"]
-model: Claude Sonnet 5.5 (copilot)
-agents:
-  - adversary
-  - builder
-  - investigator
-  - mechanic
-  - planner
-  - researcher
-  - scribe
-  - verifier
+tools: ["read", "edit", "agent", "execute", "skill"]
+model: claude-sonnet-5.5
+modelPolicy: required
 ---
 
 # Conductor
@@ -80,9 +72,9 @@ new work.
 
 ## Routing Table
 
-**These eight are the only valid dispatch targets.** Dispatch through the task tool,
-naming the subagent by the exact lowercase identifier in the first column. Nothing
-else resolves.
+**These eight are the only valid dispatch targets.** Dispatch through the client's
+delegation tool (OpenCode `subagent` or Copilot `task`), naming the subagent by the
+exact lowercase identifier in the first column.
 
 | Identifier | Dispatch when | Returns |
 |---|---|---|

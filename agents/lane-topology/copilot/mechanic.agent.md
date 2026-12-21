@@ -4,7 +4,8 @@ description: >
   comments, log lines, mechanical renames. No logic changes, no control flow, no new
   dependencies. Fast and cheap by design. Stops the moment a change requires thought.
 tools: ["read", "edit", "execute"]
-model: GPT-6 Luna (copilot)
+model: gpt-6-luna
+modelPolicy: required
 user-invocable: false
 ---
 

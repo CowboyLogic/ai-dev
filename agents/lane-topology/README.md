@@ -453,17 +453,18 @@ question. Not a status dump — a decision request.
 ## Deploying It
 
 This section covers the OpenCode deployment — the canonical format and the one the
-rest of this document describes. A GitHub Copilot mirror also ships in
+rest of this document describes. A GitHub Copilot CLI mirror also ships in
 `agents/lane-topology/copilot/`, with the same nine bodies and translated
 frontmatter; see [`AGENTS.md`](AGENTS.md#copilot-format--synchronization) in this
-directory for the frontmatter mapping and how to install it as Copilot custom
-agents.
+directory for the frontmatter mapping. Copy the profiles into `~/.copilot/agents/`
+and start the CLI with `copilot --agent=conductor --model=claude-sonnet-5.5`. The
+session must use an explicit model to preserve the specialists' model pins. The
+Conductor's Routing Table constrains dispatch targets by prompt in the Copilot CLI.
 
 > [!IMPORTANT]
-> **The two formats are not interchangeable at the frontmatter level.** OpenCode's
-> `model`, `permissions`, `mode`, and `hidden` properties have no equivalent in
-> Copilot's agent schema — each format carries its own translated frontmatter, and
-> only the body (the prompt) is shared between them.
+> **The two formats require separate frontmatter configurations.** Each client
+> uses its own model IDs, tool permissions, and invocation fields. The body (the
+> prompt) is shared between them.
 >
 > Subagents in `opencode/` ship `hidden: false`, and under OpenCode V2 they must:
 > V2's `hidden: true` removes an agent from the subagent catalog the Conductor

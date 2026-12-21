@@ -5,7 +5,8 @@ description: >
   whatever lane the work is already in whenever the security band is critical.
   Returns PASS / FIX / ESCALATE with findings by severity.
 tools: ["read", "search", "execute"]
-model: Claude Opus 5.5 (copilot)
+model: claude-opus-5.5
+modelPolicy: required
 user-invocable: false
 ---
 
