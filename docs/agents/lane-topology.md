@@ -178,9 +178,18 @@ Start a session with the Conductor and its explicit model:
 copilot --agent=conductor --model=claude-opus-5.5
 ```
 
-Auto model selection makes subagents inherit the session model, so use an explicit
-model to maintain cross-family review. The CLI's `task` tool supports custom agent
-dispatch. The Conductor's prompt restricts dispatch to the Lane roster.
+Auto model selection makes subagents inherit the session model. Keep
+`continueOnAutoMode` set to `false` (the default) in the effective Copilot CLI
+settings to prevent automatic fallback on model rate limits. If the session
+switches to Auto, pause dispatch and restore the explicit Conductor model before
+continuing. Count a Verifier result from an affected session as cross-family only
+after confirming the actual models used by the producers and the Verifier match
+their pins. If any model is unknown or different, rerun the affected work and
+verification after restoring the explicit model. See the
+[Copilot CLI configuration settings](https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-config-dir-reference#configuration-file-settings).
+
+The CLI's `task` tool supports custom agent dispatch. The Conductor's prompt
+restricts dispatch to the Lane roster.
 See the [Copilot CLI custom agents reference](https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-command-reference#custom-agents-reference).
 
 > [!NOTE]
