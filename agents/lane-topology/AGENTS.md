@@ -47,7 +47,7 @@ a bug.
 
 | File | Identifier | Model | Family | Tools | Role |
 |---|---|---|---|---|---|
-| `conductor.md` | `conductor` | `claude-opus-5.5` | Claude | read, subagent, skill, edit→ledger + `AGENTS.md`/`CLAUDE.md`, shell (scoped: git/gh) | Classify, dispatch, ledger, human interface, shipping |
+| `conductor.md` | `conductor` | `claude-opus-5.5` | Claude | read, subagent, edit→ledger + `AGENTS.md`/`CLAUDE.md`, shell (scoped: git/gh) | Classify, dispatch, ledger, human interface, shipping |
 | `planner.md` | `planner` | `claude-opus-5.5` | Claude | read, grep, edit→`.agent-output/**` | Socratic planning, design, ADs, requirements |
 | `investigator.md` | `investigator` | `gpt-6.2-sol` | GPT | read, grep, shell, edit→`.agent-output/**` | Read-only comprehension and root cause |
 | `builder.md` | `builder` | `gpt-6.2-sol` | GPT | read, edit, shell, grep | Implementation |
@@ -88,7 +88,7 @@ it to be hidden from.
 
 ## External Dependency — the `about-me` skill
 
-The Conductor loads a skill named **`about-me`** as step 1 of its Session Start
+The Conductor reads the personal **`about-me`** profile file as step 1 of its Session Start
 sequence. It carries the working context and philosophy of the person running the
 session, and it shapes brief construction, question framing, and escalation tone.
 
@@ -113,10 +113,12 @@ without personal context — degraded, not broken.
 > without generating a profile is running without this calibration, so the creator
 > should be offered during setup rather than silently substituted as personal context.
 
-Why it is loaded explicitly rather than left to discovery: skills use **progressive
-disclosure**, so a skill loads when the model judges it relevant. `about-me` is always
-relevant, and its relevance is never visible from the request text — so nothing would
-ever trigger it. An always-on skill has to be named at session start.
+Read the personal file directly from a trusted personal location. A project can
+publish a skill of the same name, and Copilot project skills take precedence over
+personal skills and can pre-approve tools. The Conductor denies the OpenCode
+`skill` action and omits the Copilot `skill` tool. Its session start lists the
+trusted personal locations and skips the profile if its origin cannot be confirmed.
+See [Copilot CLI skill locations and tool approvals](https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/add-skills).
 
 > [!NOTE]
 > `planner` is the other candidate for this skill — it is the only other agent that
@@ -280,7 +282,6 @@ Only the aliases this roster actually uses:
 | `grep` | `"search"` |
 | `webfetch` / `websearch` | `"web"` |
 | `subagent` | `"agent"` |
-| `skill` | `"skill"` |
 
 ### Model ID mapping
 
@@ -402,7 +403,7 @@ change and say what replaced it.
    Default-Allow Is The Trap).
 
 2. **The Conductor produces nothing and reviews nothing.** No source reads, no grep,
-   no test runs, no artifacts, no reviews. Its `read` is for the ledger and artifact
+   no test runs, no artifacts, no reviews. Its `read` is for the personal profile, ledger, and artifact
    files; its `edit` is for the ledger. This is what keeps its context routing-shaped
    over a long session.
 
