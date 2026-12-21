@@ -351,6 +351,9 @@ Four tiers, assigned by consequence and frequency — not by seniority.
 **The Conductor shares the heaviest model tier.** It runs on every turn and holds
 the longest-lived context, so choosing Opus increases the cost of orchestration.
 Its role remains focused on the classifier, brief writing, and verdict handling.
+Watch for misclassified lanes, repeated brief clarification, and ledger drift.
+Tighten the classifier when routing errors recur, and reconsider the Sonnet tier
+if Opus fails to reduce brief rework or ledger drift enough to justify its cost.
 
 **The Mechanic exists purely as a cost tier.** Typo fixes and version bumps don't need
 a coding model, and they run many times a day. The risk of a light model is that it
