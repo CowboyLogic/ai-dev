@@ -144,6 +144,11 @@ cognitive job or a distinct cost tier.
 
 ### The Conductor does not do the work
 
+At session start it reads the personal `about-me` profile from a trusted personal
+location. If the profile is unavailable, it continues without personal context.
+Both client formats disable name-based skill loading for the Conductor to avoid
+loading a project-controlled profile with the same name.
+
 It does not read source. It does not grep. It does not run tests. It does not write
 code, plans, or docs. It does not review anything.
 

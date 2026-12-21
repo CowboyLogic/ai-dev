@@ -88,6 +88,11 @@ does not read source, write code, or review anything itself — every one of tho
 a dispatch, which is what keeps its context small enough to stay coherent over a
 long session.
 
+At startup, the Conductor reads the user's `about-me` profile directly from a
+trusted personal location. This protects the profile from project-level skill
+name collisions and tool approvals. If the trusted profile is unavailable, the
+Conductor continues without personal context.
+
 ---
 
 ## Verification Is Executed, Not Claimed

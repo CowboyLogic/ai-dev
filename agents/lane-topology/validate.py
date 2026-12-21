@@ -242,6 +242,7 @@ def main() -> int:
 
     # 3d. The Conductor ships, so its allowlist is the one that must be exact.
     cond_rules = rules_of["conductor"]
+    check(not granted(cond_rules, "skill"), "conductor must deny name-based skill loading")
     for cmd, want in [
         ("git checkout -b fix/x", "allow"),
         ("git checkout -- .", "deny"),          # discards work as surely as reset
@@ -341,6 +342,7 @@ def main() -> int:
             continue
         cfm, _ = frontmatter(mirror)
         tools = set(cfm.get("tools") or [])
+        check("*" not in tools, f"{name}: wildcard Copilot tool grant bypasses role restrictions")
         rules = rules_of[name]
         for key, alias in TOOL_MAP.items():
             if not mentions(rules, key):
