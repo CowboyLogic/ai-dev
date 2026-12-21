@@ -47,7 +47,7 @@ a bug.
 
 | File | Identifier | Model | Family | Tools | Role |
 |---|---|---|---|---|---|
-| `conductor.md` | `conductor` | `claude-sonnet-5.5` | Claude | read, subagent, skill, edit→ledger + `AGENTS.md`/`CLAUDE.md`, shell (scoped: git/gh) | Classify, dispatch, ledger, human interface, shipping |
+| `conductor.md` | `conductor` | `claude-opus-5.5` | Claude | read, subagent, skill, edit→ledger + `AGENTS.md`/`CLAUDE.md`, shell (scoped: git/gh) | Classify, dispatch, ledger, human interface, shipping |
 | `planner.md` | `planner` | `claude-opus-5.5` | Claude | read, grep, edit→`.agent-output/**` | Socratic planning, design, ADs, requirements |
 | `investigator.md` | `investigator` | `gpt-6.2-sol` | GPT | read, grep, shell, edit→`.agent-output/**` | Read-only comprehension and root cause |
 | `builder.md` | `builder` | `gpt-6.2-sol` | GPT | read, edit, shell, grep | Implementation |
@@ -286,13 +286,12 @@ Only the aliases this roster actually uses:
 
 | OpenCode `model` | Copilot `model` |
 |---|---|
-| `github-copilot/claude-sonnet-5.5` | `claude-sonnet-5.5` |
 | `github-copilot/claude-opus-5.5` | `claude-opus-5.5` |
 | `github-copilot/gpt-6.2-sol` | `gpt-6.2-sol` |
 | `github-copilot/gpt-6-luna` | `gpt-6-luna` |
 | `github-copilot/gemini-4-hydrogen` | `gemini-4-hydrogen` |
 
-Start the CLI with `copilot --agent=conductor --model=claude-sonnet-5.5`.
+Start the CLI with `copilot --agent=conductor --model=claude-opus-5.5`.
 Selecting Auto for the session makes subagents inherit its resolved model,
 which breaks the cross-family review invariant. See the
 [Copilot CLI custom agents reference](https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-command-reference#custom-agents-reference).
@@ -645,7 +644,7 @@ re-sent most often. It is a standing candidate for the skills refactor below.
 > The model pin is the one thing that genuinely cannot become a skill, and it is
 > load-bearing here: dynamically spawned agents inherit the session model, which
 > would collapse both the cross-family review control (invariants 3 and 4) and the
-> six-tier cost ladder into a single model.
+> four-tier cost ladder into a single model.
 
 ---
 
