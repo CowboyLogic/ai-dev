@@ -257,7 +257,7 @@ added here.
 | `name` | *(derived from filename)* | Copilot has no `name:` requirement; the filename (`<identifier>.agent.md`) carries it. |
 | `description` | `description` | Copied verbatim. |
 | `model` | `model` | Use the bare Copilot CLI model ID, without the provider prefix. |
-| — | `modelPolicy: required` | All nine agents require their authored model; unavailable models cause dispatch to fail. |
+| — | `model-policy: required` | All nine agents require their authored model; unavailable models cause dispatch to fail. |
 | `permissions` | `tools` | See Tool Mapping below. |
 | `mode: primary` | *(omit `user-invocable`, defaults to shown)* | Only `conductor` is primary. |
 | `mode: subagent` | `user-invocable: false` | All eight subagents. |
@@ -290,6 +290,10 @@ Only the aliases this roster actually uses:
 | `github-copilot/gpt-6.2-sol` | `gpt-6.2-sol` |
 | `github-copilot/gpt-6-luna` | `gpt-6-luna` |
 | `github-copilot/gemini-4-hydrogen` | `gemini-4-hydrogen` |
+
+Use the hyphenated YAML field `model-policy: required` documented for
+[Copilot CLI agent profiles](https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/create-custom-agents-for-cli).
+Copilot CLI 1.0.129 ignores the camel-case `modelPolicy` frontmatter field.
 
 Start the CLI with `copilot --agent=conductor --model=claude-opus-5.5`.
 Selecting Auto for the session makes subagents inherit its resolved model,
@@ -597,7 +601,7 @@ every agent is a dispatch, a handoff, and a place for context to be lost.
    the dispatch identifier, and there is no `name:` property. Ship `hidden: false`
    (see OpenCode Discovery Notes)
 2. Copy the body verbatim to `copilot/<identifier>.agent.md`, applying the Copilot
-   CLI frontmatter mapping above, including `modelPolicy: required`.
+   CLI frontmatter mapping above, including `model-policy: required`.
 3. Add it to the roster table above, with its model family
 4. Check invariants 3 and 4 against its model family
 5. Add it to the Conductor's routing table (body — covers both formats once synced)

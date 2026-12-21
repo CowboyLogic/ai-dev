@@ -296,7 +296,8 @@ def main() -> int:
         provider, _, model_id = str(fm.get("model", "")).partition("/")
         check(provider == "github-copilot" and bool(model_id), f"{name}: invalid Copilot provider pin")
         check(cfm.get("model") == model_id, f"{name}: Copilot model must be '{model_id}'")
-        check(cfm.get("modelPolicy") == "required", f"{name}: Copilot modelPolicy must be required")
+        check(cfm.get("model-policy") == "required", f"{name}: Copilot model-policy must be required")
+        check("modelPolicy" not in cfm, f"{name}: Copilot CLI ignores camel-case modelPolicy frontmatter")
         check("models" not in cfm, f"{name}: Copilot models list overrides the model pin")
         check("agents" not in cfm, f"{name}: Copilot CLI does not support the agents allowlist")
         check(

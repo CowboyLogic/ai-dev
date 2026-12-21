@@ -5,7 +5,7 @@ description: >
   dependencies. Fast and cheap by design. Stops the moment a change requires thought.
 tools: ["read", "edit", "execute"]
 model: gpt-6-luna
-modelPolicy: required
+model-policy: required
 user-invocable: false
 ---
 

@@ -6,7 +6,7 @@ description: >
   Returns PASS / FIX / ESCALATE with findings by severity.
 tools: ["read", "search", "execute"]
 model: claude-opus-5.5
-modelPolicy: required
+model-policy: required
 user-invocable: false
 ---
 

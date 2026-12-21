@@ -6,7 +6,7 @@ description: >
   just bugs. Returns PASS / FIX / ESCALATE.
 tools: ["read", "search", "execute"]
 model: gemini-4-hydrogen
-modelPolicy: required
+model-policy: required
 user-invocable: false
 ---
 

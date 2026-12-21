@@ -7,7 +7,7 @@ description: >
   request — it never merges.
 tools: ["read", "edit", "agent", "execute", "skill"]
 model: claude-opus-5.5
-modelPolicy: required
+model-policy: required
 ---
 
 # Conductor
