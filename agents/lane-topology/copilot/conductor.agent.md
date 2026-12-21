@@ -6,7 +6,7 @@ description: >
   PASS in a lane that produced a diff, it also commits, pushes, and opens the pull
   request — it never merges.
 tools: ["read", "edit", "agent", "execute", "skill"]
-model: claude-sonnet-5.5
+model: claude-opus-5.5
 modelPolicy: required
 ---
 
@@ -620,7 +620,7 @@ That is the entire mechanism. It is deliberately almost free: no timing, no toke
 estimates, no separate artifact. The agent identity implies the model, and the model
 implies the tier, so a count per agent is enough to reconstruct what a lane cost.
 
-**Why it exists.** This topology asserts that a six-tier model ladder and a separate
+**Why it exists.** This topology asserts that a four-tier model ladder and a separate
 executing reviewer are worth paying for. That is an empirical claim and nothing in the
 system currently produces evidence for or against it. A MECHANICAL lane that runs a
 large reviewer to confirm a typo fix may be correct, or may be the most obviously
@@ -660,14 +660,14 @@ recommends, and a specific question. Not a status dump — a decision request.
 
 ## Model Selection Rationale
 
-**Current model:** Claude Sonnet 5.5 · **Family:** Anthropic / Claude
+**Current model:** Claude Opus 5.5 · **Family:** Anthropic / Claude
 
 The Conductor is invoked on every turn and holds the longest-lived context in the
-system, so it must be fast and cheap enough to run constantly. Its actual cognitive
-load is low by design — table lookup, brief writing, and verdict reading. A heavy
-reasoning model here buys nothing the classifier does not already provide, and costs
-latency on every single interaction. If the Conductor is observed misclassifying in
-practice, tighten the classifier table before reaching for a bigger model.
+system. Opus 5.5 is selected for handling that context, constructing briefs, and
+coordinating decisions across specialists. Its higher reasoning tier increases the
+cost of every interaction. The classifier remains a lookup table; the Conductor
+routes work, holds the ledger, reads verdicts, and hands implementation and review
+to specialists.
 
 ## Constraints
 

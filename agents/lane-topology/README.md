@@ -127,12 +127,12 @@ fifteen questions isn't thorough — it's the Planner offloading its job onto yo
 
 ## The Crew
 
-Nine agents, five model tiers. Every role earns its slot on either a distinct
+Nine agents, four model tiers. Every role earns its slot on either a distinct
 cognitive job or a distinct cost tier.
 
 | Agent | Model | Job |
 |---|---|---|
-| **Conductor** | `claude-sonnet-5.5` | Classifies, dispatches, holds the ledger, talks to you. Nothing else. |
+| **Conductor** | `claude-opus-5.5` | Classifies, dispatches, holds the ledger, talks to you. Nothing else. |
 | **Planner** | `claude-opus-5.5` | Socratic planning → design → Architecture Decisions → numbered requirements |
 | **Investigator** | `gpt-6.2-sol` | Read-only comprehension and root-cause work |
 | **Builder** | `gpt-6.2-sol` | Implementation |
@@ -323,10 +323,10 @@ permits by design. Only the sideways flow into a reviewer has to cross a family 
 
 ## Model Sizing
 
-Five tiers, assigned by consequence and frequency — not by seniority.
+Four tiers, assigned by consequence and frequency — not by seniority.
 
 > [!NOTE]
-> **This ladder is an assertion, not a measurement.** The claim that five tiers and a
+> **This ladder is an assertion, not a measurement.** The claim that four tiers and a
 > separately-pinned executing reviewer are worth paying for is empirical, and until
 > recently nothing here produced evidence either way. The Conductor now reports a
 > dispatch count when a lane closes — `LANE COST: MECHANICAL — 2 dispatches (mechanic
@@ -338,18 +338,14 @@ Five tiers, assigned by consequence and frequency — not by seniority.
 
 | Tier | Model | Who | Why |
 |---|---|---|---|
-| Heavy reasoning | `claude-opus-5.5` | Planner, Adversary | Expensive to be wrong, infrequent to run; Claude is the stronger family for planning and design |
-| Balanced reasoning | `claude-sonnet-5.5` | Conductor | Constant use, moderate cognitive load |
+| Heavy reasoning | `claude-opus-5.5` | Conductor, Planner, Adversary | Orchestration and long-lived context; planning and high-consequence security review |
 | Coding and tracing | `gpt-6.2-sol` | Builder, Investigator | Long tool loops and long-context tracing — both pinned off the Verifier's family |
 | Cross-family review | `gemini-4-hydrogen` | Verifier | Runs on every lane — the tier is chosen for frequency, the family for independence |
 | Fast and cheap | `gpt-6-luna` | Mechanic, Scribe, Researcher | High frequency, fully specified work |
 
-Two of these are worth calling out because they invert the obvious choice:
-
-**The Conductor is not the biggest model.** It runs on every turn and holds the
-longest-lived context, so it must be cheap and fast. Its actual cognitive load is low
-by design — table lookup, brief writing, verdict reading. If it misclassifies in
-practice, **tighten the classifier table before reaching for a bigger model.**
+**The Conductor shares the heaviest model tier.** It runs on every turn and holds
+the longest-lived context, so choosing Opus increases the cost of orchestration.
+Its role remains focused on the classifier, brief writing, and verdict handling.
 
 **The Mechanic exists purely as a cost tier.** Typo fixes and version bumps don't need
 a coding model, and they run many times a day. The risk of a light model is that it
@@ -457,7 +453,7 @@ rest of this document describes. A GitHub Copilot CLI mirror also ships in
 `agents/lane-topology/copilot/`, with the same nine bodies and translated
 frontmatter; see [`AGENTS.md`](AGENTS.md#copilot-format--synchronization) in this
 directory for the frontmatter mapping. Copy the profiles into `~/.copilot/agents/`
-and start the CLI with `copilot --agent=conductor --model=claude-sonnet-5.5`. The
+and start the CLI with `copilot --agent=conductor --model=claude-opus-5.5`. The
 session must use an explicit model to preserve the specialists' model pins. The
 Conductor's Routing Table constrains dispatch targets by prompt in the Copilot CLI.
 

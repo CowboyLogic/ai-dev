@@ -71,7 +71,7 @@ findings between agents without re-deriving them.
 <!-- artifact-sync:roster:start -->
 | Agent | Model | Role | Source |
 |---|---|---|---|
-| **Conductor** | `github-copilot/claude-sonnet-5.5` | Primary interactive agent | [conductor.md](https://github.com/CowboyLogic/ai-dev/blob/main/agents/lane-topology/opencode/conductor.md) |
+| **Conductor** | `github-copilot/claude-opus-5.5` | Primary interactive agent | [conductor.md](https://github.com/CowboyLogic/ai-dev/blob/main/agents/lane-topology/opencode/conductor.md) |
 | **Adversary** | `github-copilot/claude-opus-5.5` | Security review | [adversary.md](https://github.com/CowboyLogic/ai-dev/blob/main/agents/lane-topology/opencode/adversary.md) |
 | **Builder** | `github-copilot/gpt-6.2-sol` | Implementation | [builder.md](https://github.com/CowboyLogic/ai-dev/blob/main/agents/lane-topology/opencode/builder.md) |
 | **Investigator** | `github-copilot/gpt-6.2-sol` | Codebase comprehension and root-cause analysis | [investigator.md](https://github.com/CowboyLogic/ai-dev/blob/main/agents/lane-topology/opencode/investigator.md) |
@@ -170,7 +170,7 @@ cp "$HOME/src/ai-dev/agents/lane-topology/copilot/verifier.agent.md" "$HOME/.cop
 Start a session with the Conductor and its explicit model:
 
 ```bash
-copilot --agent=conductor --model=claude-sonnet-5.5
+copilot --agent=conductor --model=claude-opus-5.5
 ```
 
 Auto model selection makes subagents inherit the session model, so use an explicit
