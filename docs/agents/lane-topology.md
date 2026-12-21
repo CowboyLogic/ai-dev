@@ -195,6 +195,9 @@ verification after restoring the explicit model. See the
 
 The CLI's `task` tool supports custom agent dispatch. The Conductor's prompt
 restricts dispatch to the Lane roster.
+All eight specialists set `include-custom-instructions: true` so they load the
+repository's conventions and promoted facts. Leave custom instructions enabled
+throughout the Lane session.
 See the [Copilot CLI custom agents reference](https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-command-reference#custom-agents-reference).
 
 > [!NOTE]

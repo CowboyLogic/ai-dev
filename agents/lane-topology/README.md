@@ -472,6 +472,9 @@ accepting an affected verdict; rerun the affected work and verification if any
 resolved model is unknown or different.
 The Conductor's Routing Table constrains dispatch targets by prompt in the Copilot
 CLI.
+All eight specialists opt in to repository custom instructions so they receive
+project conventions and promoted facts. Leave custom instructions enabled when
+starting the Lane CLI session.
 
 > [!IMPORTANT]
 > **The two formats require separate frontmatter configurations.** Each client

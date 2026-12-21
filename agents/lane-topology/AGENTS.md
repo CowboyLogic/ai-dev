@@ -263,12 +263,16 @@ added here.
 | `permissions` | `tools` | See Tool Mapping below. |
 | `mode: primary` | *(omit `user-invocable`, defaults to shown)* | Only `conductor` is primary. |
 | `mode: subagent` | `user-invocable: false` | All eight subagents. |
+| — | `include-custom-instructions: true` | All eight specialists load the repository's instructions, including promoted facts. |
 | `hidden` | *(no equivalent — omit)* | OpenCode's `hidden` controls listings, `@` discovery, and (V2) the subagent catalog; subagents ship `hidden: false`. Copilot's nearest concept, `user-invocable`, is already carrying the primary/subagent distinction above. |
 
 The Copilot CLI exposes delegation through the `task` tool (`"agent"` alias). It
 does not support the Local VS Code `agents:` allowlist. The Conductor's Routing
 Table and closed-roster instructions govern which eight agents it may dispatch.
 The eight specialists omit the delegation tool from their `tools` lists.
+The CLI requires explicit opt-in for repository instructions in delegated agents.
+Keep `include-custom-instructions: true` on the specialists and leave the session's
+`--no-custom-instructions` option unused so the Facts Protocol remains effective.
 
 ### Tool mapping
 

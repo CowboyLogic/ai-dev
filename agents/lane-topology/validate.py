@@ -305,6 +305,11 @@ def main() -> int:
             cfm.get("user-invocable", True) is (fm.get("mode") == "primary"),
             f"{name}: Copilot user-invocable disagrees with OpenCode mode",
         )
+        if fm.get("mode") == "subagent":
+            check(
+                cfm.get("include-custom-instructions") is True,
+                f"{name}: Copilot subagent must include repository instructions",
+            )
         m = re.search(r"^\*\*(?:Current model|Model):\*\*\s*([^·\n]+)", body, re.M)
         check(
             bool(m) and m.group(1).strip().lower().replace(" ", "-") == model_id,
