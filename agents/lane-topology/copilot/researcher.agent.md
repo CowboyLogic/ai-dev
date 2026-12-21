@@ -4,7 +4,8 @@ description: >
   compatibility, error messages, vendor documentation. Returns findings with sources.
   Does not decide anything and does not touch the codebase.
 tools: ["read", "search", "web", "edit"]
-model: GPT-6 Luna (copilot)
+model: gpt-6-luna
+modelPolicy: required
 user-invocable: false
 ---
 

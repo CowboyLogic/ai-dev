@@ -54,6 +54,7 @@ TOOL_MAP = {
     "webfetch": "web",
     "websearch": "web",
     "subagent": "agent",
+    "skill": "skill",
 }
 
 # OpenCode V2 base policy. Every agent starts with it, and agent rules are appended
@@ -61,7 +62,6 @@ TOOL_MAP = {
 # trap, and V2 kept it: it is now an explicit first rule instead of an implicit default.
 BASE_POLICY = [
     {"action": "*", "resource": "*", "effect": "allow"},
-    {"action": "external_directory", "resource": "*", "effect": "ask"},
     {"action": "read", "resource": "*.env", "effect": "ask"},
     {"action": "read", "resource": "*.env.*", "effect": "ask"},
     {"action": "read", "resource": "*.env.example", "effect": "allow"},
@@ -286,22 +286,28 @@ def main() -> int:
         if fm.get("mode") == "subagent":
             check("hidden" in fm, "subagent missing 'hidden'", name)
 
-    # 4b. The Copilot frontmatter label and the body's "Current model:" agree.
-    #     These drifted apart on the two GPT agents — spaces in the header, hyphens
-    #     in the rationale — which is invisible until someone scans one and trusts it.
-    for name in agents:
+    # 4b. Copilot CLI uses bare model IDs and a required model policy. Check the
+    #     canonical pin, the human-readable rationale, and the CLI-only header.
+    for name, (fm, _) in agents.items():
         mirror = COPILOT / f"{name}.agent.md"
         if not mirror.exists():
             continue
         cfm, body = frontmatter(mirror)
-        label = str(cfm.get("model", "")).replace(" (copilot)", "").strip()
+        provider, _, model_id = str(fm.get("model", "")).partition("/")
+        check(provider == "github-copilot" and bool(model_id), f"{name}: invalid Copilot provider pin")
+        check(cfm.get("model") == model_id, f"{name}: Copilot model must be '{model_id}'")
+        check(cfm.get("modelPolicy") == "required", f"{name}: Copilot modelPolicy must be required")
+        check("models" not in cfm, f"{name}: Copilot models list overrides the model pin")
+        check("agents" not in cfm, f"{name}: Copilot CLI does not support the agents allowlist")
+        check(
+            cfm.get("user-invocable", True) is (fm.get("mode") == "primary"),
+            f"{name}: Copilot user-invocable disagrees with OpenCode mode",
+        )
         m = re.search(r"^\*\*(?:Current model|Model):\*\*\s*([^·\n]+)", body, re.M)
-        if m and label:
-            check(
-                m.group(1).strip() == label,
-                f"{name}: frontmatter model '{label}'",
-                f"body says '{m.group(1).strip()}'",
-            )
+        check(
+            bool(m) and m.group(1).strip().lower().replace(" ", "-") == model_id,
+            f"{name}: model rationale must name '{model_id}'",
+        )
 
     # 5. Cross-family review (invariants 3 and 4). The Investigator counts as a
     #    producer: its MAP enters the Verifier's brief and the Verifier is told not to

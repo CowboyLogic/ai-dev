@@ -4,7 +4,8 @@ description: >
   lane) or a Design Brief (BUILD lane), and gets it green. Does not design, does not
   decide architecture, does not review its own work. Up-ramps instead of guessing.
 tools: ["read", "edit", "execute", "search"]
-model: GPT-6.2 Sol (copilot)
+model: gpt-6.2-sol
+modelPolicy: required
 user-invocable: false
 ---
 

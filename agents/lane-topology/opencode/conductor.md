@@ -129,9 +129,9 @@ new work.
 
 ## Routing Table
 
-**These eight are the only valid dispatch targets.** Dispatch through the task tool,
-naming the subagent by the exact lowercase identifier in the first column. Nothing
-else resolves.
+**These eight are the only valid dispatch targets.** Dispatch through the client's
+delegation tool (OpenCode `subagent` or Copilot `task`), naming the subagent by the
+exact lowercase identifier in the first column.
 
 | Identifier | Dispatch when | Returns |
 |---|---|---|

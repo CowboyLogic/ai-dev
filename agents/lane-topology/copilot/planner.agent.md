@@ -5,7 +5,8 @@ description: >
   produces a Plan (PLAN lane) or a Design Brief with Architecture Decisions and
   numbered requirements (BUILD lane). Does not write code.
 tools: ["read", "edit", "search"]
-model: Claude Opus 5.5 (copilot)
+model: claude-opus-5.5
+modelPolicy: required
 user-invocable: false
 ---
 

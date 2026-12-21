@@ -171,7 +171,7 @@ class ValidatorTest(unittest.TestCase):
         self.assertEqual(snapshot(self.root), refreshed)
 
     def test_edited_install_line_fails_and_write_restores_it(self) -> None:
-        line = "gh copilot agent install CowboyLogic/ai-dev/agents/lane-topology/copilot/conductor.agent.md"
+        line = 'cp "$HOME/src/ai-dev/agents/lane-topology/copilot/conductor.agent.md" "$HOME/.copilot/agents/"'
         self.assertIn(line, self.read(LANE_DOC))
         self.write(LANE_DOC, self.read(LANE_DOC).replace(line, line.replace("conductor", "wrong")))
         self.assertEqual(self.run_validator().returncode, 1)

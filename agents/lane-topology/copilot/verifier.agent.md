@@ -5,7 +5,8 @@ description: >
   green" is a claim, and the Verifier is where it becomes evidence. Finds gaps, not
   just bugs. Returns PASS / FIX / ESCALATE.
 tools: ["read", "search", "execute"]
-model: Gemini 4 Hydrogen (copilot)
+model: gemini-4-hydrogen
+modelPolicy: required
 user-invocable: false
 ---
 

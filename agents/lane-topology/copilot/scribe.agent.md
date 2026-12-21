@@ -4,7 +4,8 @@ description: >
   was supposed to do. Runs at the close of the BUILD lane or on demand. Reads the
   implementation before writing a word about it.
 tools: ["read", "edit", "search"]
-model: GPT-6 Luna (copilot)
+model: gpt-6-luna
+modelPolicy: required
 user-invocable: false
 ---
 
