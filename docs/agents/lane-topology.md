@@ -148,22 +148,27 @@ See
 for the full mapping.
 
 From a local clone at `~/src/ai-dev`, copy the profiles into the CLI's user-level
-agent directory. For repository-specific installation, use `.github/agents/` in
-the target repository.
+agent directory, using `COPILOT_HOME` when set. For repository-specific installation,
+use `.github/agents/` in the target repository. Personal profiles take precedence
+over project profiles with the same agent ID, so update or move any conflicting
+personal profiles when using a project-specific roster. See the
+[Copilot CLI configuration directory](https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-config-dir-reference)
+and [custom agent locations](https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-command-reference#custom-agent-locations).
 
 <!-- artifact-sync:install:start -->
 ```bash
 # Install all 9 agents
-mkdir -p "$HOME/.copilot/agents"
-cp "$HOME/src/ai-dev/agents/lane-topology/copilot/conductor.agent.md" "$HOME/.copilot/agents/"
-cp "$HOME/src/ai-dev/agents/lane-topology/copilot/adversary.agent.md" "$HOME/.copilot/agents/"
-cp "$HOME/src/ai-dev/agents/lane-topology/copilot/builder.agent.md" "$HOME/.copilot/agents/"
-cp "$HOME/src/ai-dev/agents/lane-topology/copilot/investigator.agent.md" "$HOME/.copilot/agents/"
-cp "$HOME/src/ai-dev/agents/lane-topology/copilot/mechanic.agent.md" "$HOME/.copilot/agents/"
-cp "$HOME/src/ai-dev/agents/lane-topology/copilot/planner.agent.md" "$HOME/.copilot/agents/"
-cp "$HOME/src/ai-dev/agents/lane-topology/copilot/researcher.agent.md" "$HOME/.copilot/agents/"
-cp "$HOME/src/ai-dev/agents/lane-topology/copilot/scribe.agent.md" "$HOME/.copilot/agents/"
-cp "$HOME/src/ai-dev/agents/lane-topology/copilot/verifier.agent.md" "$HOME/.copilot/agents/"
+lane_copilot_agents_dir="${COPILOT_HOME:-$HOME/.copilot}/agents"
+mkdir -p "$lane_copilot_agents_dir"
+cp "$HOME/src/ai-dev/agents/lane-topology/copilot/conductor.agent.md" "$lane_copilot_agents_dir/"
+cp "$HOME/src/ai-dev/agents/lane-topology/copilot/adversary.agent.md" "$lane_copilot_agents_dir/"
+cp "$HOME/src/ai-dev/agents/lane-topology/copilot/builder.agent.md" "$lane_copilot_agents_dir/"
+cp "$HOME/src/ai-dev/agents/lane-topology/copilot/investigator.agent.md" "$lane_copilot_agents_dir/"
+cp "$HOME/src/ai-dev/agents/lane-topology/copilot/mechanic.agent.md" "$lane_copilot_agents_dir/"
+cp "$HOME/src/ai-dev/agents/lane-topology/copilot/planner.agent.md" "$lane_copilot_agents_dir/"
+cp "$HOME/src/ai-dev/agents/lane-topology/copilot/researcher.agent.md" "$lane_copilot_agents_dir/"
+cp "$HOME/src/ai-dev/agents/lane-topology/copilot/scribe.agent.md" "$lane_copilot_agents_dir/"
+cp "$HOME/src/ai-dev/agents/lane-topology/copilot/verifier.agent.md" "$lane_copilot_agents_dir/"
 ```
 <!-- artifact-sync:install:end -->
 

@@ -171,12 +171,20 @@ class ValidatorTest(unittest.TestCase):
         self.assertEqual(snapshot(self.root), refreshed)
 
     def test_edited_install_line_fails_and_write_restores_it(self) -> None:
-        line = 'cp "$HOME/src/ai-dev/agents/lane-topology/copilot/conductor.agent.md" "$HOME/.copilot/agents/"'
+        line = 'cp "$HOME/src/ai-dev/agents/lane-topology/copilot/conductor.agent.md" "$lane_copilot_agents_dir/"'
         self.assertIn(line, self.read(LANE_DOC))
         self.write(LANE_DOC, self.read(LANE_DOC).replace(line, line.replace("conductor", "wrong")))
         self.assertEqual(self.run_validator().returncode, 1)
         self.assertEqual(self.run_validator("--write").returncode, 0)
         self.assertIn(line, self.read(LANE_DOC))
+
+    def test_lane_install_uses_active_copilot_config_directory(self) -> None:
+        doc = self.read(LANE_DOC)
+        self.assertIn('lane_copilot_agents_dir="${COPILOT_HOME:-$HOME/.copilot}/agents"', doc)
+        self.assertIn('mkdir -p "$lane_copilot_agents_dir"', doc)
+        copies = re.findall(r'^cp .*lane-topology/copilot/.*$', doc, re.M)
+        self.assertEqual(len(copies), 9)
+        self.assertTrue(all(line.endswith(' "$lane_copilot_agents_dir/"') for line in copies))
 
     def test_new_topology_agent_appears_in_roster_and_install_blocks(self) -> None:
         shutil.copy2(self.root / LANE_CANONICAL, self.root / "agents/lane-topology/opencode/zeta.md")

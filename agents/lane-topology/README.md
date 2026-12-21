@@ -452,9 +452,12 @@ This section covers the OpenCode deployment — the canonical format and the one
 rest of this document describes. A GitHub Copilot CLI mirror also ships in
 `agents/lane-topology/copilot/`, with the same nine bodies and translated
 frontmatter; see [`AGENTS.md`](AGENTS.md#copilot-format--synchronization) in this
-directory for the frontmatter mapping. Copy the profiles into `~/.copilot/agents/`
-and start the CLI with `copilot --agent=conductor --model=claude-opus-5.5`. The
-session must use an explicit model to preserve the specialists' model pins. The
+directory for the frontmatter mapping. Copy the profiles into
+`${COPILOT_HOME:-$HOME/.copilot}/agents/` and start the CLI with
+`copilot --agent=conductor --model=claude-opus-5.5`. Personal profiles override
+project profiles with matching IDs; update or move conflicting personal profiles
+before using a project-specific roster. The session must use an explicit model
+to preserve the specialists' model pins. The
 Conductor's Routing Table constrains dispatch targets by prompt in the Copilot CLI.
 
 > [!IMPORTANT]
