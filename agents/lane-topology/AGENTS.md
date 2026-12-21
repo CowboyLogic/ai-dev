@@ -293,7 +293,14 @@ Only the aliases this roster actually uses:
 
 Start the CLI with `copilot --agent=conductor --model=claude-opus-5.5`.
 Selecting Auto for the session makes subagents inherit its resolved model,
-which breaks the cross-family review invariant. See the
+which breaks the cross-family review invariant. Keep the `continueOnAutoMode`
+setting `false` (the default) to prevent fallback to Auto when a model rate limit
+is reached. If the session switches to Auto, pause dispatch until the explicit
+Conductor model is restored. Accept a Verifier result from an affected session
+only after confirming the producers and Verifier used their pinned models;
+otherwise rerun the affected work and verification. See the
+[Copilot CLI configuration settings](https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-config-dir-reference#configuration-file-settings)
+and the
 [Copilot CLI custom agents reference](https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-command-reference#custom-agents-reference).
 
 ### Scoped `edit` does not port

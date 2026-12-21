@@ -456,9 +456,14 @@ directory for the frontmatter mapping. Copy the profiles into
 `${COPILOT_HOME:-$HOME/.copilot}/agents/` and start the CLI with
 `copilot --agent=conductor --model=claude-opus-5.5`. Personal profiles override
 project profiles with matching IDs; update or move conflicting personal profiles
-before using a project-specific roster. The session must use an explicit model
-to preserve the specialists' model pins. The
-Conductor's Routing Table constrains dispatch targets by prompt in the Copilot CLI.
+before using a project-specific roster. Keep `continueOnAutoMode: false` in the
+effective Copilot CLI settings to preserve explicit model selection during rate
+limits. If the session switches to Auto, pause and restore the explicit Conductor
+model. Confirm that the producers and Verifier used their pinned models before
+accepting an affected verdict; rerun the affected work and verification if any
+resolved model is unknown or different.
+The Conductor's Routing Table constrains dispatch targets by prompt in the Copilot
+CLI.
 
 > [!IMPORTANT]
 > **The two formats require separate frontmatter configurations.** Each client
