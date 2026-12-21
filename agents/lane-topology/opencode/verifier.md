@@ -4,7 +4,7 @@ description: >
   reader, the Verifier runs the build and the tests itself — a working agent's "it's
   green" is a claim, and the Verifier is where it becomes evidence. Finds gaps, not
   just bugs. Returns PASS / FIX / ESCALATE.
-model: github-copilot/gemini-3.8-flash
+model: github-copilot/gemini-4-hydrogen
 permissions:
   - { action: read, resource: "*", effect: allow }
   - { action: grep, resource: "*", effect: allow }
@@ -168,11 +168,11 @@ is done.
 
 ## Model Selection Rationale
 
-**Current model:** Gemini 3.8 Flash · **Family:** Google / Gemini
+**Current model:** Gemini 4 Hydrogen · **Family:** Google / Gemini
 
 Cross-family independence is the control this agent provides, and Gemini is
-cross-family from every producer in the topology without exception — the Planner,
-Scribe, and Mechanic (Claude), and the Builder and Investigator (GPT). One static pin,
+cross-family from every producer in the topology without exception — the Planner
+(Claude), and the Builder, Investigator, Scribe, Mechanic, and Researcher (GPT). One static pin,
 no routing table, no model switching, no gaps to track.
 
 The Investigator counts here even though it produces no reviewed artifact, because its
@@ -186,19 +186,14 @@ Claude agent missed is disproportionately the flaw a Claude reviewer also misses
 because either is weak, but because they are looking through the same lens. A
 different family is a genuinely different lens, and that difference is the control.
 
-**Why Flash rather than a Pro tier — the honest version.** Gemini is *forced* here:
-the producers span Claude and GPT, so the only third family available is Google's. But
-there is no GA Gemini Pro in the Copilot catalog — the Pro tier is preview-only, and
-this agent is the topology's main reliability property. Flash is the trade: a GA
-endpoint and a cheap one, on the agent that runs in **every single lane** and is
-therefore the highest-frequency dispatch in the system after the Conductor.
+**Why Hydrogen.** Gemini 4 Hydrogen is the GA replacement for the retired
+Gemini 3.8 Flash. Its fast tool use and lower token prices than Gemini 4 Carbon
+fit an agent that runs in every lane.
 
-**What that costs, stated plainly.** This agent's hardest job is not running the suite
-— that is tool use, and Flash is fine at it. It is hunting *gaps* against the original
-intent on plans and design briefs: noticing the requirement nobody wrote a test for,
-the decision the plan left dangling. That is reasoning-heavy and it is where a Flash
-tier is weakest. Expect the executed-verification property to hold and the gap-finding
-to be thinner than a Pro tier would give.
+**Review depth.** Executed verification depends on running the suite. Design review
+also requires finding gaps in the original intent, including missing test coverage
+and unresolved decisions. Gemini 4 Carbon offers a higher reasoning tier if
+Hydrogen repeatedly misses those gaps and the additional cost is justified.
 
 **The signal to watch:** `FIX` verdicts that are vague or non-actionable, `PASS` on an
 artifact with an obvious hole, or BUILD-lane `COVERAGE` that misses an uncovered
