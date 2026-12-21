@@ -7,6 +7,7 @@ tools: ["read", "edit", "execute", "search"]
 model: gpt-6.2-sol
 model-policy: required
 user-invocable: false
+include-custom-instructions: true
 ---
 
 # Builder

@@ -8,6 +8,7 @@ tools: ["read", "search", "execute"]
 model: gemini-4-hydrogen
 model-policy: required
 user-invocable: false
+include-custom-instructions: true
 ---
 
 # Verifier

@@ -8,6 +8,7 @@ tools: ["read", "search", "execute", "edit"]
 model: gpt-6.2-sol
 model-policy: required
 user-invocable: false
+include-custom-instructions: true
 ---
 
 # Investigator

@@ -7,6 +7,7 @@ tools: ["read", "edit", "execute"]
 model: gpt-6-luna
 model-policy: required
 user-invocable: false
+include-custom-instructions: true
 ---
 
 # Mechanic

@@ -8,6 +8,7 @@ tools: ["read", "edit", "search"]
 model: claude-opus-5.5
 model-policy: required
 user-invocable: false
+include-custom-instructions: true
 ---
 
 # Planner

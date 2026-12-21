@@ -7,6 +7,7 @@ tools: ["read", "search", "web", "edit"]
 model: gpt-6-luna
 model-policy: required
 user-invocable: false
+include-custom-instructions: true
 ---
 
 # Researcher
