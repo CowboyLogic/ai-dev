@@ -277,13 +277,16 @@ def render_install(
         f"# Install all {len(agents)} agents",
     ]
     if topology.name == "lane-topology":
-        lines.append('mkdir -p "$HOME/.copilot/agents"')
+        lines.extend([
+            'lane_copilot_agents_dir="${COPILOT_HOME:-$HOME/.copilot}/agents"',
+            'mkdir -p "$lane_copilot_agents_dir"',
+        ])
     for identifier, _ in ordered_agents(agents):
         file_name = pattern.replace("*", identifier)
         if topology.name == "lane-topology":
             lines.append(
                 f'cp "$HOME/src/ai-dev/agents/{topology.name}/copilot/{file_name}" '
-                '"$HOME/.copilot/agents/"'
+                '"$lane_copilot_agents_dir/"'
             )
         else:
             lines.append(
