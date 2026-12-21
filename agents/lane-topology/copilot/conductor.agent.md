@@ -673,10 +673,17 @@ recommends, and a specific question. Not a status dump — a decision request.
 
 The Conductor is invoked on every turn and holds the longest-lived context in the
 system. Opus 5.5 is selected for handling that context, constructing briefs, and
-coordinating decisions across specialists. Its higher reasoning tier increases the
+coordinating decisions across specialists. The benefit is an empirical question.
+Its higher reasoning tier increases the
 cost of every interaction. The classifier remains a lookup table; the Conductor
 routes work, holds the ledger, reads verdicts, and hands implementation and review
 to specialists.
+
+**The signal to watch:** misclassified lanes, briefs that require repeated
+clarification, and ledger entries that drift from actual dispatch state. Tighten
+the classifier table first when routing errors recur. If the heavier pin does not
+reduce brief rework or ledger drift enough to justify its cost, revisit the Sonnet
+tier for orchestration.
 
 ## Constraints
 
